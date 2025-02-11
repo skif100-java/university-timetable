@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Objects;
 
 import jakarta.persistence.*;
-//import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -24,7 +23,7 @@ public class Teacher extends Person {
 			)
 	private List<Course> courses = new ArrayList<>();
 	
-	private String dergee;
+	private String degree;
 	
 	@OneToMany(mappedBy = "teacher")
 	private List<Lesson> lessons = new ArrayList<>();
@@ -33,7 +32,7 @@ public class Teacher extends Person {
 	public int hashCode() {
 		final int prime = 31;
 		int result = super.hashCode();
-		result = prime * result + Objects.hash(courses, dergee, lessons);
+		result = prime * result + Objects.hash(courses, degree, lessons);
 		return result;
 	}
 
@@ -46,7 +45,7 @@ public class Teacher extends Person {
 		if (getClass() != obj.getClass())
 			return false;
 		Teacher other = (Teacher) obj;
-		return Objects.equals(courses, other.courses) && Objects.equals(dergee, other.dergee)
+		return Objects.equals(courses, other.courses) && Objects.equals(degree, other.degree)
 				&& Objects.equals(lessons, other.lessons);
 	}
 

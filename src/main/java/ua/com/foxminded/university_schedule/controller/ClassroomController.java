@@ -1,6 +1,5 @@
 package ua.com.foxminded.university_schedule.controller;
 
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,7 +11,6 @@ import ua.com.foxminded.university_schedule.service.ClassroomService;
 import java.util.List;
 import java.util.Optional;
 
-@Slf4j
 @Controller
 @RequestMapping("/classroom")
 public class ClassroomController {

@@ -12,11 +12,14 @@ public class Person {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "person_id")
 	private Integer id;
 	
 	private String firstName;
 	private String lastName;
 	private String email;
+
+	@Enumerated(EnumType.STRING)
 	private Role role;
 	private String password;
 }

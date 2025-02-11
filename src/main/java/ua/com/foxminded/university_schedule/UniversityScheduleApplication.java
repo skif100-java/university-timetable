@@ -11,4 +11,3 @@ public class UniversityScheduleApplication {
 		SpringApplication.run(UniversityScheduleApplication.class, args);
 	}
 }
-//read about DTO

@@ -1,9 +1,9 @@
 package ua.com.foxminded.university_schedule.controller;
 
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
-@RestController
+@Controller
 @RequestMapping("/teacher")
 public class TeacherController {
 }

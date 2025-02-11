@@ -1,11 +1,11 @@
 -- Insert into persons
 INSERT INTO university.persons (first_name, last_name, email, role, password)
 VALUES
-('John', 'Doe', 'johndoe@example.com', 'student', 'password123'),
-('Jane', 'Smith', 'janesmith@example.com', 'teacher', 'password123'),
-('Alice', 'Johnson', 'alicejohnson@example.com', 'student', 'password123'),
-('Bob', 'Brown', 'bobbrown@example.com', 'teacher', 'password123'),
-('Charlie', 'Davis', 'charliedavis@example.com', 'student', 'password123');
+('John', 'Doe', 'johndoe@example.com', 'STUDENT', 'password123'),
+('Jane', 'Smith', 'janesmith@example.com', 'TEACHER', 'password123'),
+('Alice', 'Johnson', 'alicejohnson@example.com', 'STUDENT', 'password123'),
+('Bob', 'Brown', 'bobbrown@example.com', 'TEACHER', 'password123'),
+('Charlie', 'Davis', 'charliedavis@example.com', 'STUDENT', 'password123');
 
 -- Insert into faculties
 INSERT INTO university.faculties (name)
