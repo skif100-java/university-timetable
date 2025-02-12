@@ -15,6 +15,7 @@ import lombok.*;
 @Entity
 @Table(name = "classrooms", schema = "university")
 @Builder
+@ToString
 public class Classroom {
 	
 	@Id
@@ -30,6 +31,7 @@ public class Classroom {
 	
 	@OneToMany(mappedBy = "classroom")
 	@JsonIgnore
+	@ToString.Exclude
 	private List<Lesson> lessons = new ArrayList<>();
 
 	@Override

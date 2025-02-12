@@ -19,11 +19,11 @@ VALUES
 -- Insert into groups
 INSERT INTO university.groups (name, faculty_id)
 VALUES
-('ENG101', 1),
-('MATH102', 2),
-('PHYS103', 3),
-('CS104', 4),
-('CHEM105', 5);
+('EN-11', 1),
+('MA-32', 2),
+('PH-06', 3),
+('CS-42', 4),
+('CH-10', 5);
 
 -- Insert into students
 INSERT INTO university.students (student_id, group_id)
@@ -44,22 +44,22 @@ VALUES
 -- Insert into teachers
 INSERT INTO university.teachers (teacher_id, degree)
 VALUES
-(2, 'PhD in Mathematics'),
-(4, 'PhD in Physics');
+(2, 'Professor'),
+(4, 'Doctor of Science');
 
 -- Insert into lessons
 INSERT INTO university.lessons (type, start_time, end_time, teacher_id, classroom_id)
 VALUES
-('Lecture', '08:00:00', '09:30:00', 2, 1),
-('Lab', '10:00:00', '11:30:00', 4, 2),
-('Lecture', '12:00:00', '13:30:00', 2, 4);
+('LECTURE', '08:00:00', '09:30:00', 2, 1),
+('LAB', '10:00:00', '11:30:00', 4, 2),
+('LECTURE', '12:00:00', '13:30:00', 2, 4);
 
 -- Insert into courses
 INSERT INTO university.courses (name, description)
 VALUES
-('Calculus I', 'Introduction to differential and integral calculus'),
-('Physics I', 'Basic principles of mechanics and thermodynamics'),
-('Programming I', 'Introduction to programming concepts using Java');
+('Computer Science', 'The study of algorithms, computing systems, and data processing'),
+('Physics', 'Basic principles of mechanics and thermodynamics'),
+('Programming', 'Introduction to programming concepts using Java');
 
 -- Insert into teachers_courses
 INSERT INTO university.teachers_courses (teacher_id, course_id)

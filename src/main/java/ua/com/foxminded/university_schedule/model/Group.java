@@ -15,9 +15,11 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.ToString;
 
 @Data
 @Entity
+@ToString
 @Table(name = "groups", schema = "university")
 
 public class Group {
@@ -30,6 +32,7 @@ public class Group {
 	private String name;
 	
 	@OneToMany(mappedBy = "group")
+	@ToString.Exclude
 	private List<Student> students = new ArrayList<>();
 	
 	@ManyToOne
@@ -42,6 +45,7 @@ public class Group {
 			joinColumns = @JoinColumn(name = "group_id"),
 			inverseJoinColumns = @JoinColumn(name = "course_id")
 			)
+	@ToString.Exclude
 	private List<Course> courses = new ArrayList<>();
 	
 	@ManyToMany
@@ -50,6 +54,7 @@ public class Group {
 			joinColumns = @JoinColumn(name = "group_id"),
 			inverseJoinColumns = @JoinColumn(name = "lesson_id")
 			)
+	@ToString.Exclude
 	private List<Lesson> lessons = new ArrayList<>();
 
 }

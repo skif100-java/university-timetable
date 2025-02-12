@@ -64,6 +64,6 @@ public class ClassroomServiceImpl implements ClassroomService {
 
     private void findByIdOrThrow(int id) {
         classroomRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Classroom", id));
+                .orElseThrow(() -> new EntityNotFoundException("Classroom not found: ", id));
     }
 }

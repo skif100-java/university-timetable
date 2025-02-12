@@ -11,9 +11,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.ToString;
 
 @Data
 @Entity
+@ToString
 @Table(name = "faculties", schema = "university")
 public class Faculty {
 	
@@ -25,6 +27,7 @@ public class Faculty {
 	private String name;
 	
 	@OneToMany(mappedBy = "faculty")
+	@ToString.Exclude
 	private List<Group> groups = new ArrayList<>();
 
 }

@@ -11,10 +11,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.ToString;
 
 @Data
 @Entity
-@Table(name = "course", schema = "university")
+@ToString
+@Table(name = "courses", schema = "university")
 public class Course {
 	
 	@Id
@@ -24,12 +26,14 @@ public class Course {
 	
 	private String name;
 	
-	private String descrition;
+	private String description;
 	
 	@ManyToMany(mappedBy = "courses")
+	@ToString.Exclude
 	private List<Teacher> teachers = new ArrayList<>();
 	
 	@ManyToMany(mappedBy = "courses")
+	@ToString.Exclude
 	private List<Group> groups = new ArrayList<>();
 
 }

@@ -4,26 +4,23 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
 import ua.com.foxminded.university_schedule.model.enums.LessonType;
 
 @Data
 @Entity
+@ToString
 @Table(name = "lessons", schema = "university")
 public class Lesson {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "lesson_id")
 	private Integer id;
-	
+
+	@Enumerated(EnumType.STRING)
 	private LessonType type;
 	
 	private LocalDateTime startTime;
@@ -31,13 +28,15 @@ public class Lesson {
 	
 	@ManyToOne
 	@JoinColumn(name = "teacher_id")
+	@ToString.Exclude
 	private Teacher teacher;
 	
 	@ManyToMany(mappedBy = "lessons")
+	@ToString.Exclude
 	private List<Group> groups = new ArrayList<>();
 	
 	@ManyToOne
-	@JoinColumn(name = "class_room_id")
+	@JoinColumn(name = "classroom_id")
 	private Classroom classroom;
 
 }
