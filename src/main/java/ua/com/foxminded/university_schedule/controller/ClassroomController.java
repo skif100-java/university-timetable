@@ -1,6 +1,5 @@
 package ua.com.foxminded.university_schedule.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -17,7 +16,6 @@ public class ClassroomController {
 
     private final ClassroomService classroomService;
 
-    @Autowired
     public ClassroomController(ClassroomService classroomService) {
         this.classroomService = classroomService;
     }

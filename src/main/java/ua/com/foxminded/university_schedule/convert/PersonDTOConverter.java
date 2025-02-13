@@ -1,7 +1,6 @@
 package ua.com.foxminded.university_schedule.convert;
 
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.model.Person;
@@ -12,8 +11,11 @@ import java.util.stream.Collectors;
 @Component
 public class PersonDTOConverter {
 
-    @Autowired
-    private ModelMapper modelMapper;
+    private final ModelMapper modelMapper;
+
+    public PersonDTOConverter(ModelMapper modelMapper) {
+        this.modelMapper = modelMapper;
+    }
 
     public PersonDTO convertToPersonDTO(Person person) {
         return modelMapper.map(person, PersonDTO.class);

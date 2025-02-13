@@ -14,7 +14,9 @@ import lombok.Setter;
 @Table(name = "teachers", schema = "university")
 @PrimaryKeyJoinColumn(name = "teacher_id")
 public class Teacher extends Person {
-	
+
+	private String degree;
+
 	@ManyToMany
 	@JoinTable(
 			name = "teachers_courses", schema = "university",
@@ -22,8 +24,6 @@ public class Teacher extends Person {
 			inverseJoinColumns = @JoinColumn(name = "course_id")
 			)
 	private List<Course> courses = new ArrayList<>();
-	
-	private String degree;
 	
 	@OneToMany(mappedBy = "teacher")
 	private List<Lesson> lessons = new ArrayList<>();

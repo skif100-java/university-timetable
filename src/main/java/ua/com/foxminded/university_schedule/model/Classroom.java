@@ -34,13 +34,4 @@ public class Classroom {
 	@ToString.Exclude
 	private List<Lesson> lessons = new ArrayList<>();
 
-	@Override
-	public String toString() {
-		return "Classroom{" +
-				"id=" + id +
-				", roomNumber=" + roomNumber +
-				", floor=" + floor +
-				", lessons=" + lessons +
-				'}';
-	}
 }
