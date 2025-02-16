@@ -10,7 +10,7 @@ import ua.com.foxminded.university_schedule.service.FacultyService;
 import java.util.List;
 
 @Controller
-@RequestMapping("/faculties")
+@RequestMapping("/faculty")
 public class FacultyController {
 
     private final FacultyService facultyService;
@@ -23,7 +23,6 @@ public class FacultyController {
     public String getAll(Model model) {
         List<FacultyDTO> faculties = facultyService.getAllAsDTOS();
         model.addAttribute("faculties", faculties);
-        model.addAttribute("newFaculties", new FacultyDTO());
-        return "faculties";
+        return "faculty";
     }
 }

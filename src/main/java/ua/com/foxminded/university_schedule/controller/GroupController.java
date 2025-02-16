@@ -10,7 +10,7 @@ import ua.com.foxminded.university_schedule.service.GroupService;
 import java.util.List;
 
 @Controller
-@RequestMapping("/groups")
+@RequestMapping("/group")
 public class GroupController {
 
     private final GroupService groupService;
@@ -23,6 +23,6 @@ public class GroupController {
     public String getAll(Model model) {
         List<GroupDTO> groups = groupService.getAllAsDTO();
         model.addAttribute("groups", groups);
-        return "groups";
+        return "group";
     }
 }

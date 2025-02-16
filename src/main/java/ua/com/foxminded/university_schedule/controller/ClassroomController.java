@@ -24,7 +24,6 @@ public class ClassroomController {
     String getClassrooms(Model model) {
         List<ClassroomDTO> classrooms = classroomService.findAllAsDTO();
         model.addAttribute("classrooms", classrooms);
-        model.addAttribute("newClassroom", new ClassroomDTO());
         return "classroom";
     }
 

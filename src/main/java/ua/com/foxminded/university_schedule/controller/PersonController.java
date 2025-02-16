@@ -10,7 +10,7 @@ import ua.com.foxminded.university_schedule.service.PersonService;
 import java.util.List;
 
 @Controller
-@RequestMapping("/persons")
+@RequestMapping("/person")
 public class PersonController {
 
     private final PersonService personService;
@@ -23,7 +23,6 @@ public class PersonController {
     public String getPersons(Model model) {
         List<PersonDTO> personDTOS = personService.findAllAsDTO();
         model.addAttribute("persons", personDTOS);
-        model.addAttribute("newPerson", new PersonDTO());
-        return "persons";
+        return "person";
     }
 }
