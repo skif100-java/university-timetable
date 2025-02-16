@@ -4,11 +4,16 @@ package ua.com.foxminded.university_schedule.model;
 import java.util.Objects;
 
 import jakarta.persistence.*;
-//import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import ua.com.foxminded.university_schedule.model.enums.Role;
+
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "students", schema = "university")
 @PrimaryKeyJoinColumn(name = "student_id")
@@ -17,6 +22,11 @@ public class Student extends Person {
 	@ManyToOne
 	@JoinColumn(name = "group_id")
 	private Group group;
+
+	public Student(String firstName, String lastName, String email, String password, Role role) {
+		super(firstName, lastName, email, password, role);
+	}
+
 
 	@Override
 	public int hashCode() {

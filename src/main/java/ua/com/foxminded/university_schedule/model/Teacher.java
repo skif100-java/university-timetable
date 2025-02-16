@@ -5,12 +5,17 @@ import java.util.List;
 import java.util.Objects;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import ua.com.foxminded.university_schedule.model.enums.Role;
 
 @Getter
 @Setter
 @Entity
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "teachers", schema = "university")
 @PrimaryKeyJoinColumn(name = "teacher_id")
 public class Teacher extends Person {
@@ -27,6 +32,11 @@ public class Teacher extends Person {
 	
 	@OneToMany(mappedBy = "teacher")
 	private List<Lesson> lessons = new ArrayList<>();
+
+	public Teacher(String firstName, String lastName, String degree, String email, String password, Role role) {
+		super(firstName, lastName, email, password, role);
+		this.degree = degree;
+	}
 
 	@Override
 	public int hashCode() {
