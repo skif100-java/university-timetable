@@ -23,7 +23,6 @@ import lombok.ToString;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@ToString
 @Table(name = "groups", schema = "university")
 
 public class Group {

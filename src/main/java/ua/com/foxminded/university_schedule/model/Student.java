@@ -4,14 +4,10 @@ package ua.com.foxminded.university_schedule.model;
 import java.util.Objects;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import ua.com.foxminded.university_schedule.model.enums.Role;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity

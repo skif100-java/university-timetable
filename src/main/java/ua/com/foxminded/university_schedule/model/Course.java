@@ -19,7 +19,6 @@ import lombok.ToString;
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
 @Table(name = "courses", schema = "university")
 public class Course {
 	

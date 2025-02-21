@@ -15,7 +15,6 @@ import lombok.ToString;
 
 @Data
 @Entity
-@ToString
 @Table(name = "faculties", schema = "university")
 public class Faculty {
 	

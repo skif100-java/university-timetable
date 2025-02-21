@@ -1,14 +1,12 @@
 package ua.com.foxminded.university_schedule.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
 import ua.com.foxminded.university_schedule.model.Course;
 import ua.com.foxminded.university_schedule.model.Lesson;
 
 import java.util.List;
 
-@Getter
-@Setter
+@Data
 public class TeacherDTO extends PersonDTO{
 
     private String degree;

@@ -11,7 +11,6 @@ import ua.com.foxminded.university_schedule.model.enums.LessonType;
 
 @Data
 @Entity
-@ToString
 @Table(name = "lessons", schema = "university")
 public class Lesson {
 	

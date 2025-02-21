@@ -1,15 +1,11 @@
 package ua.com.foxminded.university_schedule.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import ua.com.foxminded.university_schedule.model.Classroom;
 import ua.com.foxminded.university_schedule.model.Teacher;
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class LessonsDTO {

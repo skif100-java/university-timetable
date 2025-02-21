@@ -8,14 +8,11 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Data
-@Getter
-@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "classrooms", schema = "university")
 @Builder
-@ToString
 public class Classroom {
 	
 	@Id

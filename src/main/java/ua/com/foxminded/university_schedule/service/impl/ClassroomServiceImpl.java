@@ -3,6 +3,8 @@ package ua.com.foxminded.university_schedule.service.impl;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.ClassroomDTOConverter;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
@@ -42,10 +44,11 @@ public class ClassroomServiceImpl implements ClassroomService {
     }
 
     @Override
-    public List<ClassroomDTO> findAllAsDTO() {
-        List<Classroom> classrooms = classroomRepository.findAll();
-        LOGGER.info("Retrieved all classrooms. Total count: {}", classrooms.size());
-        return classroomDTOConverter.convertToClassroomDTO(classrooms);
+    public Page<ClassroomDTO> findAllAsDTO(Pageable pageable) {
+        Page<Classroom> classrooms = classroomRepository.findAll(pageable);
+        LOGGER.info("Retrieved classrooms. Page: {}, Size: {}, Total count: {}", classrooms.getNumber(), classrooms.getSize(),
+                classrooms.getTotalElements());
+        return classrooms.map(classroomDTOConverter::convertToClassroomDTO);
     }
 
     @Override
