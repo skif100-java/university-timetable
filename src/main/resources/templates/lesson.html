@@ -25,7 +25,7 @@
       <td th:text="${lesson.typeLesson}"></td>
       <td th:text="${#temporals.format(lesson.startTime, 'dd.MM.yyyy HH:mm')}"></td>
       <td th:text="${#temporals.format(lesson.endTime, 'dd.MM.yyyy HH:mm')}"></td>
-      <td th:text="${lesson.teacher?.firstName + ' ' + lesson.teacher?.lastName}"></td>
+      <td th:text="${lesson.personDTO?.firstName + ' ' + lesson.personDTO?.lastName}"></td>
       <td th:text="${lesson.classroom?.roomNumber}"></td>
     </tr>
     </tbody>

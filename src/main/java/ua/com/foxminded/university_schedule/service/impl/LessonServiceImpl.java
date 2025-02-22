@@ -26,7 +26,7 @@ public class LessonServiceImpl implements LessonService {
 
     @Override
     public List<LessonsDTO> getAllLessonsDTO() {
-        return lessonsDTOConverter.convertLessonsToDTOs(findAll());
+        return lessonsDTOConverter.convertLessonsDTOWithTeacher(findAll());
     }
 
     @Override

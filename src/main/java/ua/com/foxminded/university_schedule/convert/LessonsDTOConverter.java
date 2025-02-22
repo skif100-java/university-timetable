@@ -12,9 +12,11 @@ import java.util.stream.Collectors;
 public class LessonsDTOConverter {
 
     private final ModelMapper modelMapper;
+    private final TeacherToPersonDTOConverter teacherToPersonDTOConverter;
 
-    public LessonsDTOConverter(ModelMapper modelMapper) {
+    public LessonsDTOConverter(ModelMapper modelMapper, TeacherToPersonDTOConverter teacherToPersonDTOConverter) {
         this.modelMapper = modelMapper;
+        this.teacherToPersonDTOConverter = teacherToPersonDTOConverter;
     }
 
     public LessonsDTO convertToLessonDTO(Lesson lesson) {
@@ -24,6 +26,22 @@ public class LessonsDTOConverter {
     public List<LessonsDTO> convertLessonsToDTOs(List<Lesson> lessons) {
         return lessons.stream()
                 .map(this::convertToLessonDTO)
+                .collect(Collectors.toList());
+    }
+
+    public LessonsDTO convertToLessonDTOWithTeacher(Lesson lesson) {
+        LessonsDTO lessonsDTOs = new LessonsDTO();
+        lessonsDTOs.setTypeLesson(lesson.getType().name());
+        lessonsDTOs.setStartTime(lesson.getStartTime());
+        lessonsDTOs.setEndTime(lesson.getEndTime());
+        lessonsDTOs.setPersonDTO(teacherToPersonDTOConverter.convert(lesson.getTeacher()));
+        lessonsDTOs.setClassroom(lesson.getClassroom());
+        return lessonsDTOs;
+    }
+
+    public List<LessonsDTO> convertLessonsDTOWithTeacher(List<Lesson> lessons) {
+        return lessons.stream()
+                .map(this::convertToLessonDTOWithTeacher)
                 .collect(Collectors.toList());
     }
 }

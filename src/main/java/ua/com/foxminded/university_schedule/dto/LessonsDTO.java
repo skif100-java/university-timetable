@@ -2,7 +2,6 @@ package ua.com.foxminded.university_schedule.dto;
 
 import lombok.*;
 import ua.com.foxminded.university_schedule.model.Classroom;
-import ua.com.foxminded.university_schedule.model.Teacher;
 import java.time.LocalDateTime;
 
 @Data
@@ -14,6 +13,7 @@ public class LessonsDTO {
     private String typeLesson;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
-    private Teacher teacher;
+    private PersonDTO personDTO;
     private Classroom classroom;
 }
+//потрібно створити клас який буде перетворювати Teacher в PersonDTO

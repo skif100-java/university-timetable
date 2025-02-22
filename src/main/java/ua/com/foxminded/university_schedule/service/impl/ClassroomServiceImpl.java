@@ -52,9 +52,11 @@ public class ClassroomServiceImpl implements ClassroomService {
     }
 
     @Override
-    public Optional<Classroom> findByIdAsDTO(int id) {
+    public Optional<ClassroomDTO> findByIdAsDTO(int id) {
+        findByIdOrThrow(id);
+        Optional<Classroom> classroom = classroomRepository.findById(id);
         LOGGER.info("Retrieved  ID: {}", id);
-        return classroomRepository.findById(id);
+        return classroom.map(classroomDTOConverter::convertToClassroomDTO);
     }
 
     @Override

@@ -16,7 +16,7 @@ public interface ClassroomService {
 
     void save(Classroom classroom);
 
-    Optional<Classroom> findByIdAsDTO(int id);
+    Optional<ClassroomDTO> findByIdAsDTO(int id);
 
     void delete(int id);
 
