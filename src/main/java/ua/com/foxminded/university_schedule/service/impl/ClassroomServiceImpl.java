@@ -13,7 +13,6 @@ import ua.com.foxminded.university_schedule.model.Classroom;
 import ua.com.foxminded.university_schedule.repository.ClassroomRepository;
 import ua.com.foxminded.university_schedule.service.ClassroomService;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -41,7 +40,7 @@ public class ClassroomServiceImpl implements ClassroomService {
         Page<Classroom> classrooms = classroomRepository.findAll(pageable);
         LOGGER.info("Retrieved classrooms. Page: {}, Size: {}, Total count: {}", classrooms.getNumber(), classrooms.getSize(),
                 classrooms.getTotalElements());
-        return classrooms.map(classroomDTOConverter::convertToClassroomDTO);
+        return classrooms.map(classroomDTOConverter::convert);
     }
 
     @Override
@@ -49,7 +48,7 @@ public class ClassroomServiceImpl implements ClassroomService {
         findByIdOrThrow(id);
         Optional<Classroom> classroom = classroomRepository.findById(id);
         LOGGER.info("Retrieved  ID: {}", id);
-        return classroom.map(classroomDTOConverter::convertToClassroomDTO);
+        return classroom.map(classroomDTOConverter::convert);
     }
 
     @Override

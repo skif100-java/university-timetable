@@ -2,6 +2,8 @@ package ua.com.foxminded.university_schedule.service.impl;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.FacultyDTOConverter;
 import ua.com.foxminded.university_schedule.dto.FacultyDTO;
@@ -9,7 +11,6 @@ import ua.com.foxminded.university_schedule.model.Faculty;
 import ua.com.foxminded.university_schedule.repository.FacultyRepository;
 import ua.com.foxminded.university_schedule.service.FacultyService;
 
-import java.util.List;
 
 @Service
 public class FacultyServiceImpl implements FacultyService {
@@ -24,14 +25,11 @@ public class FacultyServiceImpl implements FacultyService {
         this.facultyDTOConverter = facultyDTOConverter;
     }
 
-    private List<Faculty> findAll() {
-        List<Faculty> faculties = facultyRepository.findAll();
-        LOGGER.info("Retrieved all faculties. Total count: {}", faculties.size());
-        return faculties;
-    }
-
     @Override
-    public List<FacultyDTO> getAllAsDTO() {
-        return facultyDTOConverter.convertFaculties(findAll());
+    public Page<FacultyDTO> findAllAsDTO(Pageable pageable) {
+        Page<Faculty> faculties = facultyRepository.findAll(pageable);
+        LOGGER.info("Retrieved faculties. Page: {}, Size: {}, Total count: {}", faculties.getNumber(), faculties.getSize(),
+                faculties.getTotalElements());
+        return faculties.map(facultyDTOConverter::convert);
     }
 }

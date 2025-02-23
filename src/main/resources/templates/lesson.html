@@ -36,6 +36,24 @@
     </tr>
     </tbody>
   </table>
+  <div>
+    <span>Page: </span>
+    <span th:text="${currentPage + 1}"></span>
+    <span> of </span>
+    <span th:text="${totalPages}"></span>
+  </div>
+  <div>
+    <a th:if="${currentPage > 0}"
+       th:href="@{/lesson(page=${currentPage - 1}, size=${sizePage})}">Previous</a>
+    <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+           <a th:href="@{/lesson(page=${i}, size=${sizePage})}"
+              th:text="${i + 1}"
+              th:classappend="${i == currentPage} ? 'active' : ''"></a>
+       </span>
+    <a th:if="${currentPage < totalPages - 1}"
+       th:href="@{/lesson(page=${currentPage + 1}, size=${sizePage})}">Next</a>
+  </div>
+</div>
 </div>
 
 </body>

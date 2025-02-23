@@ -1,12 +1,13 @@
 package ua.com.foxminded.university_schedule.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
 
-import java.util.List;
 
 @Service
 public interface CourseService {
 
-    public List<CourseDTO> findAllAsDTO();
+    public Page<CourseDTO> findAllAsDTO(Pageable pageable);
 }

@@ -17,17 +17,13 @@ public class ClassroomDTOConverter {
 
     private final ModelMapper modelMapper;
 
-    public ClassroomDTO convertToClassroomDTO(Classroom classroom) {
+    public ClassroomDTO convert(Classroom classroom) {
         return modelMapper.map(classroom, ClassroomDTO.class);
     }
 
-    public Classroom convertToClassroom(ClassroomDTO classroomDTO) {
-        return modelMapper.map(classroomDTO, Classroom.class);
-    }
-
-    public List<ClassroomDTO> convertToClassroomDTO(List<Classroom> classrooms) {
+    public List<ClassroomDTO> convertClassrooms(List<Classroom> classrooms) {
         return classrooms.stream()
-                .map(this::convertToClassroomDTO)
+                .map(this::convert)
                 .collect(Collectors.toList());
     }
 }

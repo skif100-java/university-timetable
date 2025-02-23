@@ -2,6 +2,8 @@ package ua.com.foxminded.university_schedule.service.impl;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.CourseDTOConverter;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
@@ -25,9 +27,10 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public List<CourseDTO> findAllAsDTO() {
-        List<Course> courses = courseRepository.findAll();
-        LOGGER.info("Retrieved all courses. Total count: {}", courses.size());
-        return courseDTOConverter.convertCoursesToDTO(courses);
+    public Page<CourseDTO> findAllAsDTO(Pageable pageable) {
+        Page<Course> coursesPage = courseRepository.findAll(pageable);
+        LOGGER.info("Retrieved courses. Page: {}, Size: {}, Total count: {}", coursesPage.getNumber(), coursesPage.getSize(),
+                coursesPage.getTotalElements());
+        return coursesPage.map(courseDTOConverter::converter);
     }
 }

@@ -26,7 +26,7 @@ public class TeacherDTOConverter implements Converter<Teacher, TeacherDTO> {
         teacherDTO.setLastName(teacher.getLastName());
         teacherDTO.setEmail(teacher.getEmail());
         teacherDTO.setDegree(teacher.getDegree());
-        teacherDTO.setCoursesDTO(courseDTOConverter.convertCoursesToDTO(teacher.getCourses()));
+        teacherDTO.setCoursesDTO(courseDTOConverter.convertCourses(teacher.getCourses()));
         teacherDTO.setLessonsDTO(lessonsDTOConverter.convertLessons(teacher.getLessons()));
        return teacherDTO;
     }

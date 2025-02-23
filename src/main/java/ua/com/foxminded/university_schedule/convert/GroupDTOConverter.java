@@ -24,7 +24,7 @@ public class GroupDTOConverter implements Converter<Group, GroupDTO> {
     public GroupDTO convert(Group group) {
         GroupDTO groupDTO = new GroupDTO();
         groupDTO.setName(group.getName());
-        groupDTO.setCoursesDTO(courseDTOConverter.convertCoursesToDTO(group.getCourses()));
+        groupDTO.setCoursesDTO(courseDTOConverter.convertCourses(group.getCourses()));
         groupDTO.setPersonsDTO(studentToPersonDTOConverter.convertStudents(group.getStudents()));
         return groupDTO;
     }

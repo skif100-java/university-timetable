@@ -32,7 +32,7 @@ public class LessonsDTOConverter implements Converter<Lesson, LessonDTO> {
         lessonDTOs.setStartTime(lesson.getStartTime());
         lessonDTOs.setEndTime(lesson.getEndTime());
         lessonDTOs.setPersonDTO(teacherToPersonDTOConverter.convert(lesson.getTeacher()));
-        lessonDTOs.setClassroomDTO(classroomDTOConverter.convertToClassroomDTO(lesson.getClassroom()));
+        lessonDTOs.setClassroomDTO(classroomDTOConverter.convert(lesson.getClassroom()));
         lessonDTOs.setGroupsDTO(groupDTOConverter.convertGroups(lesson.getGroups()));
         return lessonDTOs;
     }

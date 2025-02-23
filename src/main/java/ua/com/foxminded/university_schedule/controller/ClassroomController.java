@@ -23,20 +23,21 @@ public class ClassroomController {
     }
 
     @GetMapping
-    String getClassrooms(Model model, @RequestParam(defaultValue = "0") int page,
-                         @RequestParam(defaultValue = "10") int size) {
+    String getAll(Model model,
+                  @RequestParam(defaultValue = "0") int page,
+                  @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<ClassroomDTO> classroomsPage = classroomService.findAllAsDTO(pageable);
         model.addAttribute("classrooms", classroomsPage.getContent());
         model.addAttribute("totalPages", classroomsPage.getTotalPages());
-        model.addAttribute("pageSize", size);
+        model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
         return "classroom";
     }
 
 
     @PostMapping("/add")
-    public String addClassroom(@ModelAttribute ClassroomDTO classroomDTO) {
+    public String add(@ModelAttribute ClassroomDTO classroomDTO) {
         classroomService.save(Classroom.builder()
                 .roomNumber(classroomDTO.getRoomNumber())
                 .floor(classroomDTO.getFloor())

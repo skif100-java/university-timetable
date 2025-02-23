@@ -1,13 +1,15 @@
 package ua.com.foxminded.university_schedule.controller;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.service.PersonService;
-
-import java.util.List;
 
 @Controller
 @RequestMapping("/person")
@@ -20,9 +22,15 @@ public class PersonController {
     }
 
     @GetMapping
-    public String getPersons(Model model) {
-        List<PersonDTO> personDTOS = personService.findAllAsDTO();
-        model.addAttribute("persons", personDTOS);
+    public String getAll(Model model,
+                         @RequestParam(defaultValue = "0") int page,
+                         @RequestParam(defaultValue = "4") int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<PersonDTO> personsPage = personService.findAllAsDTO(pageable);
+        model.addAttribute("persons", personsPage.getContent());
+        model.addAttribute("totalPages", personsPage.getTotalPages());
+        model.addAttribute("sizePage", size);
+        model.addAttribute("currentPage", page);
         return "person";
     }
 }

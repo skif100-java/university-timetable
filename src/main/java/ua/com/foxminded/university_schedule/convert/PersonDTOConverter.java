@@ -17,17 +17,13 @@ public class PersonDTOConverter {
         this.modelMapper = modelMapper;
     }
 
-    public PersonDTO convertToPersonDTO(Person person) {
+    public PersonDTO convert(Person person) {
         return modelMapper.map(person, PersonDTO.class);
     }
 
-    public Person convertPersonDTOToPerson(PersonDTO personDTO) {
-        return modelMapper.map(personDTO, Person.class);
-    }
-
-    public List<PersonDTO> convertToPersonDTO(List<Person> persons) {
+    public List<PersonDTO> convert(List<Person> persons) {
         return persons.stream()
-                .map(this::convertToPersonDTO)
+                .map(this::convert)
                 .collect(Collectors.toList());
     }
 }
