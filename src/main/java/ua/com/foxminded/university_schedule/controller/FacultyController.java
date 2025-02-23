@@ -21,7 +21,7 @@ public class FacultyController {
 
     @GetMapping
     public String getAll(Model model) {
-        List<FacultyDTO> faculties = facultyService.getAllAsDTOS();
+        List<FacultyDTO> faculties = facultyService.getAllAsDTO();
         model.addAttribute("faculties", faculties);
         return "faculty";
     }

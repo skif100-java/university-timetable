@@ -18,6 +18,7 @@
       <th scope="col">End Time</th>
       <th scope="col">Teacher</th>
       <th scope="col">Room Number</th>
+      <th scope="col">Groups</th>
     </tr>
     </thead>
     <tbody>
@@ -26,7 +27,12 @@
       <td th:text="${#temporals.format(lesson.startTime, 'dd.MM.yyyy HH:mm')}"></td>
       <td th:text="${#temporals.format(lesson.endTime, 'dd.MM.yyyy HH:mm')}"></td>
       <td th:text="${lesson.personDTO?.firstName + ' ' + lesson.personDTO?.lastName}"></td>
-      <td th:text="${lesson.classroom?.roomNumber}"></td>
+      <td th:text="${lesson.classroomDTO?.roomNumber}"></td>
+      <td>
+        <ul>
+          <li th:each="group : ${lesson.groupsDTO}" th:text="${group.name}"></li>
+        </ul>
+      </td>
     </tr>
     </tbody>
   </table>

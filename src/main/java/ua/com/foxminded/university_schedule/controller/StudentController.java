@@ -21,7 +21,7 @@ public class StudentController {
 
     @GetMapping
     public String getAllAsDTOS(Model model) {
-        List<StudentDTO> students = studentService.getAllStudentsDTO();
+        List<StudentDTO> students = studentService.findAllAsDTO();
         model.addAttribute("students", students);
         return "student";
     }

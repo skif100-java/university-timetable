@@ -21,7 +21,7 @@ public class CourseController {
 
     @GetMapping
     public String getAllCourses(Model model) {
-        List<CourseDTO> courses = courseService.getAllAsDTO();
+        List<CourseDTO> courses = courseService.findAllAsDTO();
         model.addAttribute("courses", courses);
         return "course";
     }

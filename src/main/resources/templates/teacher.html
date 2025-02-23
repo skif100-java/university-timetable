@@ -30,17 +30,17 @@
       <td th:text="${teacher.degree}"></td>
       <td>
         <ul>
-          <li th:each="lesson : ${teacher.lessons}" th:text="${lesson.id}"></li>
+          <li th:each="lesson : ${teacher.lessonsDTO}" th:text="${lesson.id}"></li>
         </ul>
       </td>
       <td>
         <ul>
-          <li th:each="course : ${teacher.courses}" th:text="${course.name}"></li>
+          <li th:each="course : ${teacher.coursesDTO}" th:text="${course.name}"></li>
         </ul>
       </td>
       <td>
         <ul>
-          <li th:each="course : ${teacher.courses}" th:text="${course.description}"></li>
+          <li th:each="course : ${teacher.coursesDTO}" th:text="${course.description}"></li>
         </ul>
       </td>
     </tr>

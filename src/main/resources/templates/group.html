@@ -14,7 +14,8 @@
     <thead>
     <tr>
       <th scope="col">Group Name</th>
-      <th scope="col">Course</th>
+      <th scope="col">Courses</th>
+      <th scope="col">Students</th>
     </tr>
     </thead>
     <tbody>
@@ -23,7 +24,12 @@
       <td th:text="${group.name}"></td>
       <td>
         <ul>
-          <li th:each="course : ${group.courses}" th:text="${course.name}"></li>
+          <li th:each="course : ${group.coursesDTO}" th:text="${course.name}"></li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li th:each="person : ${group.personsDTO}" th:text="${person.firstName + ' ' + person.lastName}"></li>
         </ul>
       </td>
     </tbody>

@@ -26,11 +26,6 @@ public class TeacherController {
         return "teacher";
     }
 
-    @GetMapping("/getAll")
-    public List<Teacher> getAll() {
-        return teacherService.findAll();
-    }
-
     @PostMapping("/id")
     public Teacher getTeacher(@RequestParam int id) {
         return teacherService.findById(id).get();

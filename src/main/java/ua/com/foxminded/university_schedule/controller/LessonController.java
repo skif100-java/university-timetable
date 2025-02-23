@@ -4,7 +4,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import ua.com.foxminded.university_schedule.dto.LessonsDTO;
+import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.service.LessonService;
 
 import java.util.List;
@@ -21,7 +21,7 @@ public class LessonController {
 
     @GetMapping
     public String getAllLessons(Model model) {
-        List<LessonsDTO> lessons = lessonService.getAllLessonsDTO();
+        List<LessonDTO> lessons = lessonService.findAllAsDTO();
         model.addAttribute("lessons", lessons);
         return "lesson";
     }

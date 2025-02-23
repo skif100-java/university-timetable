@@ -58,7 +58,7 @@ public class Group {
 	
 	@ManyToMany
 	@JoinTable(
-			name = "group_lessons", schema = "university",
+			name = "groups_lessons", schema = "university",
 			joinColumns = @JoinColumn(name = "group_id"),
 			inverseJoinColumns = @JoinColumn(name = "lesson_id")
 			)

@@ -21,7 +21,7 @@ public class GroupController {
 
     @GetMapping
     public String getAll(Model model) {
-        List<GroupDTO> groups = groupService.getAllAsDTO();
+        List<GroupDTO> groups = groupService.findAllAsDTO();
         model.addAttribute("groups", groups);
         return "group";
     }

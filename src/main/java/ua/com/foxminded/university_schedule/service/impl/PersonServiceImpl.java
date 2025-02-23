@@ -26,11 +26,6 @@ public class PersonServiceImpl implements PersonService {
     }
 
     @Override
-    public List<Person> findAll() {
-        return personRepository.findAll();
-    }
-
-    @Override
     public Optional<Person> findByEmail(String email) {
         return personRepository.findByEmail(email);
     }

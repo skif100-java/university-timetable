@@ -30,13 +30,6 @@ public class ClassroomServiceImpl implements ClassroomService {
     }
 
     @Override
-    public List<Classroom> findAll() {
-        List<Classroom> classrooms = classroomRepository.findAll();
-        LOGGER.info("Retrieved all classrooms. Total count: {}", classrooms.size());
-        return classroomRepository.findAll();
-    }
-
-    @Override
     @Transactional
     public void save(Classroom classroom) {
         LOGGER.debug("Saved {}", classroom.getRoomNumber());

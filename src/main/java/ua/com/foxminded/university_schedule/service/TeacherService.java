@@ -10,8 +10,6 @@ import java.util.Optional;
 @Service
 public interface TeacherService {
 
-    List<Teacher> findAll();
-
     List<TeacherDTO> findAllAsDTOS();
 
     Optional<Teacher> findById(int id);

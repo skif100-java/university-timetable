@@ -24,19 +24,10 @@ public class GroupServiceImpl implements GroupService {
         this.groupDTOConverter = groupDTOConverter;
     }
 
-    private List<Group> findAll() {
+    @Override
+    public List<GroupDTO> findAllAsDTO() {
         List<Group> groups = groupRepository.findAll();
         LOGGER.info("Retrieved all groups. Total count: {}", groups.size());
-        return groups;
-    }
-
-    @Override
-    public List<Group> getAll() {
-        return findAll();
-    }
-
-    @Override
-    public List<GroupDTO> getAllAsDTO() {
-        return groupDTOConverter.convertGroupsToDTO(findAll());
+        return groupDTOConverter.convertGroups(groups);
     }
 }

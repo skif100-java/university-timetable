@@ -24,19 +24,10 @@ public class StudentServiceImpl implements StudentService {
         this.studentDTOConverter = studentDTOConverter;
     }
 
-
-    private List<Student> findAll() {
+    @Override
+    public List<StudentDTO> findAllAsDTO() {
         List<Student> students = studentRepository.findAll();
         LOGGER.info("Retrieved all students. Total count: {}", students.size());
-        return students;
-    }
-
-    @Override
-    public List<StudentDTO> getAllStudentsDTO() {
-        return studentDTOConverter.convertListToDTOS(findAll());
-    }
-    @Override
-    public List<Student> getAllStudents() {
-        return findAll();
+        return studentDTOConverter.convertStudents(students);
     }
 }

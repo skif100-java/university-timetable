@@ -1,6 +1,6 @@
 package ua.com.foxminded.university_schedule.convert;
 
-import org.modelmapper.ModelMapper;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 import ua.com.foxminded.university_schedule.dto.FacultyDTO;
 import ua.com.foxminded.university_schedule.model.Faculty;
@@ -9,21 +9,25 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-public class FacultyDTOConverter {
+public class FacultyDTOConverter implements Converter<Faculty, FacultyDTO> {
 
-    private final ModelMapper modelMapper;
+    private final GroupDTOConverter groupDTOConverter;
 
-    public FacultyDTOConverter(ModelMapper modelMapper) {
-        this.modelMapper = modelMapper;
+    public FacultyDTOConverter(GroupDTOConverter groupDTOConverter) {
+        this.groupDTOConverter = groupDTOConverter;
     }
 
-    public FacultyDTO convertToDTO(Faculty faculty) {
-        return modelMapper.map(faculty, FacultyDTO.class);
+    @Override
+    public FacultyDTO convert(Faculty faculty) {
+        FacultyDTO facultyDTO = new FacultyDTO();
+        facultyDTO.setName(faculty.getName());
+        facultyDTO.setGroupsDTO(groupDTOConverter.convertGroups(faculty.getGroups()));
+        return facultyDTO;
     }
 
-    public List<FacultyDTO> convertListToDTOS(List<Faculty> faculties) {
+    public List<FacultyDTO> convertFaculties(List<Faculty> faculties) {
         return faculties.stream()
-                .map(this::convertToDTO)
+                .map(this::convert)
                 .collect(Collectors.toList());
     }
 }

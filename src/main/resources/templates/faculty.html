@@ -14,11 +14,17 @@
     <thead>
     <tr>
       <th scope="col">Name Faculty</th>
+      <th scope="col">Groups</th>
     </tr>
     </thead>
     <tbody>
     <tr th:each="faculty : ${faculties}">
       <td th:text="${faculty.name}"></td>
+      <td>
+        <ul>
+          <li th:each="group : ${faculty.groupsDTO}" th:text="${group.name}"></li>
+        </ul>
+      </td>
     </tr>
     </tbody>
   </table>

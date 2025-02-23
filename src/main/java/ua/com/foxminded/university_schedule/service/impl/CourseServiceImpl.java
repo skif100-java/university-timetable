@@ -24,19 +24,10 @@ public class CourseServiceImpl implements CourseService {
         this.courseDTOConverter = courseDTOConverter;
     }
 
-    private List<Course> findAll() {
+    @Override
+    public List<CourseDTO> findAllAsDTO() {
         List<Course> courses = courseRepository.findAll();
         LOGGER.info("Retrieved all courses. Total count: {}", courses.size());
-        return courses;
-    }
-
-    @Override
-    public List<Course> getAllCourses() {
-        return findAll();
-    }
-
-    @Override
-    public List<CourseDTO> getAllAsDTO() {
-        return courseDTOConverter.convertCoursesToDTO(findAll());
+        return courseDTOConverter.convertCoursesToDTO(courses);
     }
 }

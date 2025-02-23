@@ -6,13 +6,10 @@ import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
 import ua.com.foxminded.university_schedule.model.Classroom;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
 public interface ClassroomService {
-
-    List<Classroom> findAll();
 
     void save(Classroom classroom);
 

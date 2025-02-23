@@ -1,6 +1,6 @@
 package ua.com.foxminded.university_schedule.convert;
 
-import org.modelmapper.ModelMapper;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
 import ua.com.foxminded.university_schedule.model.Teacher;
@@ -9,21 +9,31 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
-public class TeacherDTOConverter {
+public class TeacherDTOConverter implements Converter<Teacher, TeacherDTO> {
 
-    private final ModelMapper modelMapper;
+    private final CourseDTOConverter courseDTOConverter;
+    private final LessonsDTOConverter lessonsDTOConverter;
 
-    public TeacherDTOConverter(ModelMapper modelMapper) {
-        this.modelMapper = modelMapper;
+    public TeacherDTOConverter(CourseDTOConverter courseDTOConverter, LessonsDTOConverter lessonsDTOConverter) {
+        this.courseDTOConverter = courseDTOConverter;
+        this.lessonsDTOConverter = lessonsDTOConverter;
     }
 
-    public TeacherDTO convertToTeacherDTO(Teacher teacher) {
-       return modelMapper.map(teacher, TeacherDTO.class);
+    @Override
+    public TeacherDTO convert(Teacher teacher) {
+        TeacherDTO teacherDTO = new TeacherDTO();
+        teacherDTO.setFirstName(teacher.getFirstName());
+        teacherDTO.setLastName(teacher.getLastName());
+        teacherDTO.setEmail(teacher.getEmail());
+        teacherDTO.setDegree(teacher.getDegree());
+        teacherDTO.setCoursesDTO(courseDTOConverter.convertCoursesToDTO(teacher.getCourses()));
+        teacherDTO.setLessonsDTO(lessonsDTOConverter.convertLessons(teacher.getLessons()));
+       return teacherDTO;
     }
 
-    public List<TeacherDTO> convertToTeacherToDTO(List<Teacher> teachers) {
+    public List<TeacherDTO> convertTeachers(List<Teacher> teachers) {
         return teachers.stream()
-                .map(this::convertToTeacherDTO)
+                .map(this::convert)
                 .collect(Collectors.toList());
     }
 }

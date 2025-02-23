@@ -27,17 +27,10 @@ public class TeacherServiceImpl implements TeacherService {
     }
 
     @Override
-    public List<Teacher> findAll() {
-        List<Teacher> teachers = teacherRepository.findAll();
-        LOGGER.info("Retrieved all teachers. Total count: {}", teachers.size());
-        return teachers;
-    }
-
-    @Override
     public List<TeacherDTO> findAllAsDTOS() {
         List<Teacher> teachers = teacherRepository.findAll();
         LOGGER.info("Retrieved all teachers. Total count: {}", teachers.size());
-        return teacherDTOConverter.convertToTeacherToDTO(teachers);
+        return teacherDTOConverter.convertTeachers(teachers);
     }
 
     @Override

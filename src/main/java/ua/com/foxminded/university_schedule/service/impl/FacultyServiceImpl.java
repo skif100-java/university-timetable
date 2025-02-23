@@ -31,12 +31,7 @@ public class FacultyServiceImpl implements FacultyService {
     }
 
     @Override
-    public List<FacultyDTO> getAllAsDTOS() {
-        return facultyDTOConverter.convertListToDTOS(findAll());
-    }
-
-    @Override
-    public List<Faculty> getAll() {
-        return findAll();
+    public List<FacultyDTO> getAllAsDTO() {
+        return facultyDTOConverter.convertFaculties(findAll());
     }
 }
