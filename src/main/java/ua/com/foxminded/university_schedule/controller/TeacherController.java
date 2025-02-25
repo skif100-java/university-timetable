@@ -7,7 +7,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
-import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 
 import java.util.Optional;

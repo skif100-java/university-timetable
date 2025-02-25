@@ -11,7 +11,6 @@ import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.repository.PersonRepository;
 import ua.com.foxminded.university_schedule.service.PersonService;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service

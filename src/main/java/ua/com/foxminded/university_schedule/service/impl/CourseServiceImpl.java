@@ -11,8 +11,6 @@ import ua.com.foxminded.university_schedule.model.Course;
 import ua.com.foxminded.university_schedule.repository.CourseRepository;
 import ua.com.foxminded.university_schedule.service.CourseService;
 
-import java.util.List;
-
 @Service
 public class CourseServiceImpl implements CourseService {
 

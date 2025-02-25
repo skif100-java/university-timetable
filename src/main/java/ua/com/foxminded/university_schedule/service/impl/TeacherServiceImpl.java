@@ -12,7 +12,6 @@ import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
