@@ -7,7 +7,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
-import ua.com.foxminded.university_schedule.model.Classroom;
 import ua.com.foxminded.university_schedule.service.ClassroomService;
 
 import java.util.Optional;
@@ -38,7 +37,7 @@ public class ClassroomController {
 
     @PostMapping("/add")
     public String add(@ModelAttribute ClassroomDTO classroomDTO) {
-        classroomService.save(Classroom.builder()
+        classroomService.save(ClassroomDTO.builder()
                 .name(classroomDTO.getName())
                 .floor(classroomDTO.getFloor())
                 .build());
@@ -48,12 +47,12 @@ public class ClassroomController {
     @GetMapping("/get")
     public String getId(Model model, @RequestParam int id) {
         Optional<ClassroomDTO> classroom = classroomService.findByIdAsDTO(id);
-        model.addAttribute("classrooms", classroom.get());
-        return "classroom";
+        model.addAttribute("classroom", classroom.get());
+        return "classroom-details";
     }
 
     @DeleteMapping("/delete")
     public void delete(@RequestParam int id) {
-        classroomService.delete(id);
+        classroomService.deleteById(id);
     }
 }

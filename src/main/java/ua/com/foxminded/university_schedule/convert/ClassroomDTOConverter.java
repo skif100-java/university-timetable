@@ -21,6 +21,10 @@ public class ClassroomDTOConverter {
         return modelMapper.map(classroom, ClassroomDTO.class);
     }
 
+    public Classroom convert(ClassroomDTO classroomDTO) {
+        return modelMapper.map(classroomDTO, Classroom.class);
+    }
+
     public List<ClassroomDTO> convertClassrooms(List<Classroom> classrooms) {
         return classrooms.stream()
                 .map(this::convert)

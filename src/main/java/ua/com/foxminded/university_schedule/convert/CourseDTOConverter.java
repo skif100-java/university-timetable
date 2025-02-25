@@ -17,13 +17,17 @@ public class CourseDTOConverter {
         this.modelMapper = modelMapper;
     }
 
-    public CourseDTO converter(Course course) {
+    public CourseDTO convert(Course course) {
         return modelMapper.map(course, CourseDTO.class);
+    }
+
+    public Course convert(CourseDTO courseDTO) {
+        return modelMapper.map(courseDTO, Course.class);
     }
 
     public List<CourseDTO> convertCourses(List<Course> courses) {
         return courses.stream()
-                .map(this::converter)
+                .map(this::convert)
                 .collect(Collectors.toList());
     }
 }

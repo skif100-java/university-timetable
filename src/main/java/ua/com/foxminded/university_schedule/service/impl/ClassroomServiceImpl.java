@@ -31,10 +31,10 @@ public class ClassroomServiceImpl implements ClassroomService {
 
     @Override
     @Transactional
-    public void save(Classroom classroom) {
-        checkIfClassroomExists(classroom);
-        LOGGER.debug("Saved {}", classroom.getName());
-        classroomRepository.save(classroom);
+    public void save(ClassroomDTO classroomDTO) {
+        checkIfExists(classroomDTO);
+        LOGGER.info("Saved classroom {}", classroomDTO.getName());
+        classroomRepository.save(classroomDTOConverter.convert(classroomDTO));
     }
 
     @Override
@@ -48,27 +48,27 @@ public class ClassroomServiceImpl implements ClassroomService {
     @Override
     public Optional<ClassroomDTO> findByIdAsDTO(int id) {
         findByIdOrThrow(id);
+        LOGGER.info("Retrieved classroom with ID: {}", id);
         Optional<Classroom> classroom = classroomRepository.findById(id);
-        LOGGER.info("Retrieved  ID: {}", id);
         return classroom.map(classroomDTOConverter::convert);
     }
 
     @Override
     @Transactional
-    public void delete(int id) {
+    public void deleteById(int id) {
         findByIdOrThrow(id);
         classroomRepository.deleteById(id);
-        LOGGER.info("Deleted ID: {}", id);
+        LOGGER.info("Deleted classroom with ID: {}", id);
     }
 
     private void findByIdOrThrow(int id) {
         classroomRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Classroom not found: ", id));
+                .orElseThrow(() -> new EntityNotFoundException("Classroom", id));
     }
 
-    private void checkIfClassroomExists(Classroom classroom) {
-       if (classroomRepository.findByName(classroom.getName()).isPresent()) {
-           throw new EntityAlreadyExistsException("Classroom", classroom.getName());
+    private void checkIfExists(ClassroomDTO classroomDTO) {
+       if (classroomRepository.findByName(classroomDTO.getName()).isPresent()) {
+           throw new EntityAlreadyExistsException("Classroom", classroomDTO.getName());
        }
     }
 }

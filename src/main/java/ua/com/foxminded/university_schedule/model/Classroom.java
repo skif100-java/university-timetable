@@ -12,7 +12,6 @@ import lombok.*;
 @NoArgsConstructor
 @Entity
 @Table(name = "classrooms", schema = "university")
-@Builder
 public class Classroom {
 	
 	@Id

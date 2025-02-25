@@ -4,18 +4,17 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
-import ua.com.foxminded.university_schedule.model.Classroom;
 
 import java.util.Optional;
 
 @Service
 public interface ClassroomService {
 
-    void save(Classroom classroom);
+    void save(ClassroomDTO classroomDTO);
 
     Optional<ClassroomDTO> findByIdAsDTO(int id);
 
-    void delete(int id);
+    void deleteById(int id);
 
     Page<ClassroomDTO> findAllAsDTO(Pageable pageable);
 }
