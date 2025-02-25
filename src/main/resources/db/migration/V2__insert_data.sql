@@ -33,13 +33,14 @@ VALUES
 (5, 3);
 
 -- Insert into classrooms
-INSERT INTO university.classrooms (room_number, floor)
+INSERT INTO university.classrooms (name, floor)
 VALUES
-(101, 1),
-(102, 1),
-(201, 2),
-(202, 2),
-(301, 3);
+('B101', 1),
+('B102', 1),
+('C201', 2),
+('C202', 2),
+('C301', 3),
+('D401', 4);
 
 -- Insert into teachers
 INSERT INTO university.teachers (teacher_id, degree)

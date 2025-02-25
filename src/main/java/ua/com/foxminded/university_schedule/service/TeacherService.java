@@ -4,7 +4,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
-import ua.com.foxminded.university_schedule.model.Teacher;
 
 import java.util.Optional;
 
@@ -13,5 +12,5 @@ public interface TeacherService {
 
     Page<TeacherDTO> findAllAsDTOS(Pageable pageable);
 
-    Optional<Teacher> findById(int id);
+    Optional<TeacherDTO> findByIdAsDTO(int id);
 }

@@ -20,8 +20,8 @@ public class Classroom {
 	@Column(name = "classroom_id")
 	private Integer id;
 
-	@Column(name = "room_number")
-	private int roomNumber;
+	@Column(name = "name")
+	private String name;
 
 	@Column(name = "floor")
 	private int floor;

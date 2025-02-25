@@ -8,6 +8,6 @@ import lombok.*;
 @Data
 public class ClassroomDTO {
 
-   private int roomNumber;
+   private String name;
    private int floor;
 }

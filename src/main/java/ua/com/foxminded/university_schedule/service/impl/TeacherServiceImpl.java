@@ -37,14 +37,15 @@ public class TeacherServiceImpl implements TeacherService {
     }
 
     @Override
-    public Optional<Teacher> findById(int id) {
+    public Optional<TeacherDTO> findByIdAsDTO(int id) {
         findByIdOrThrow(id);
-        LOGGER.info("Teacher found: {}", id);
-        return teacherRepository.findById(id);
+        Optional<Teacher> teacher = teacherRepository.findById(id);
+        LOGGER.info("Teacher found with ID: {}", id);
+        return teacher.map(teacherDTOConverter::convert);
     }
 
     private void findByIdOrThrow(int id) {
         teacherRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Teacher not found: ", id));
+                .orElseThrow(() -> new EntityNotFoundException("Teacher not found with ID: ", id));
     }
 }

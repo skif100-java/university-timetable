@@ -14,13 +14,13 @@
     <table class="table table-dark">
         <thead>
         <tr>
-            <th scope="col">Room Number</th>
+            <th scope="col">Room Name</th>
             <th scope="col">Floor</th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="classroom : ${classrooms}">
-            <td th:text="${classroom.roomNumber}"></td>
+            <td th:text="${classroom.name}"></td>
             <td th:text="${classroom.floor}"></td>
         </tr>
         </tbody>

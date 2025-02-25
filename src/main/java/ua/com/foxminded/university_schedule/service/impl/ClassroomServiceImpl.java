@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.ClassroomDTOConverter;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
+import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Classroom;
 import ua.com.foxminded.university_schedule.repository.ClassroomRepository;
@@ -31,7 +32,8 @@ public class ClassroomServiceImpl implements ClassroomService {
     @Override
     @Transactional
     public void save(Classroom classroom) {
-        LOGGER.debug("Saved {}", classroom.getRoomNumber());
+        checkIfClassroomExists(classroom);
+        LOGGER.debug("Saved {}", classroom.getName());
         classroomRepository.save(classroom);
     }
 
@@ -62,5 +64,11 @@ public class ClassroomServiceImpl implements ClassroomService {
     private void findByIdOrThrow(int id) {
         classroomRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Classroom not found: ", id));
+    }
+
+    private void checkIfClassroomExists(Classroom classroom) {
+       if (classroomRepository.findByName(classroom.getName()).isPresent()) {
+           throw new EntityAlreadyExistsException("Classroom", classroom.getName());
+       }
     }
 }

@@ -39,7 +39,7 @@ public class ClassroomController {
     @PostMapping("/add")
     public String add(@ModelAttribute ClassroomDTO classroomDTO) {
         classroomService.save(Classroom.builder()
-                .roomNumber(classroomDTO.getRoomNumber())
+                .name(classroomDTO.getName())
                 .floor(classroomDTO.getFloor())
                 .build());
         return "redirect:/classroom";

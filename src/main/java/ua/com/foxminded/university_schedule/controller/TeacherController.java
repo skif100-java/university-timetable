@@ -10,6 +10,8 @@ import ua.com.foxminded.university_schedule.dto.TeacherDTO;
 import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 
+import java.util.Optional;
+
 @Controller
 @RequestMapping("/teacher")
 public class TeacherController {
@@ -33,8 +35,10 @@ public class TeacherController {
         return "teacher";
     }
 
-    @PostMapping("/id")
-    public Teacher getId(@RequestParam int id) {
-        return teacherService.findById(id).get();
+    @GetMapping("/id")
+    public String getId(Model model, @RequestParam int id) {
+        Optional<TeacherDTO> teacher = teacherService.findByIdAsDTO(id);
+        model.addAttribute("teacher", teacher.get());
+        return "teacher-details";
     }
 }
