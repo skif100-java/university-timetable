@@ -33,8 +33,8 @@ public class CourseServiceImpl implements CourseService {
     @Transactional
     public void save(CourseDTO courseDTO) {
         checkIfExists(courseDTO);
-        LOGGER.debug("Saved course {}", courseDTO.getName());
         courseRepository.save(courseDTOConverter.convert(courseDTO));
+        LOGGER.debug("Saved course {}", courseDTO.getName());
     }
 
     @Override

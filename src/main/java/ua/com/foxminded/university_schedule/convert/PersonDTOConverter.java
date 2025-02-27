@@ -21,6 +21,10 @@ public class PersonDTOConverter {
         return modelMapper.map(person, PersonDTO.class);
     }
 
+    public Person convert(PersonDTO personDTO) {
+        return modelMapper.map(personDTO, Person.class);
+    }
+
     public List<PersonDTO> convert(List<Person> persons) {
         return persons.stream()
                 .map(this::convert)

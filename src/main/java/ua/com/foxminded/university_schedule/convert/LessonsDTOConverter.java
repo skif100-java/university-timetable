@@ -5,6 +5,7 @@ import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.model.Lesson;
+import ua.com.foxminded.university_schedule.model.enums.LessonType;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -15,13 +16,25 @@ public class LessonsDTOConverter implements Converter<Lesson, LessonDTO> {
     private final TeacherToPersonDTOConverter teacherToPersonDTOConverter;
     private final ClassroomDTOConverter classroomDTOConverter;
     private final GroupDTOConverter groupDTOConverter;
-
+    private final PersonDTOToTeacher personDTOToTeacher;
     public LessonsDTOConverter(TeacherToPersonDTOConverter teacherToPersonDTOConverter,
                                ClassroomDTOConverter classroomDTOConverter,
-                               @Lazy GroupDTOConverter groupDTOConverter) {
+                               @Lazy GroupDTOConverter groupDTOConverter,
+                               PersonDTOToTeacher personDTOToTeacher) {
         this.teacherToPersonDTOConverter = teacherToPersonDTOConverter;
         this.classroomDTOConverter = classroomDTOConverter;
         this.groupDTOConverter = groupDTOConverter;
+        this.personDTOToTeacher = personDTOToTeacher;
+    }
+
+    public Lesson convert(LessonDTO lessonDTO) {
+        Lesson lesson = new Lesson();
+        lesson.setType(LessonType.valueOf(lessonDTO.getTypeLesson()));
+        lesson.setStartTime(lessonDTO.getStartTime());
+        lesson.setEndTime(lessonDTO.getEndTime());
+        lesson.setTeacher(personDTOToTeacher.convert(lessonDTO.getPersonDTO()));
+        lesson.setClassroom(classroomDTOConverter.convert(lessonDTO.getClassroomDTO()));
+        return  lesson;
     }
 
     @Override

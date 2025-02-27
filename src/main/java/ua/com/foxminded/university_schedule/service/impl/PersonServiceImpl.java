@@ -7,6 +7,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.PersonDTOConverter;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
+import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
+import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.repository.PersonRepository;
 import ua.com.foxminded.university_schedule.service.PersonService;
@@ -27,8 +29,17 @@ public class PersonServiceImpl implements PersonService {
     }
 
     @Override
-    public Optional<Person> findByEmail(String email) {
-        return personRepository.findByEmail(email);
+    public PersonDTO findByEmailAsDTO(String email) {
+        Person person = personRepository.findByEmail(email)
+                .orElseThrow(() -> new EntityAlreadyExistsException("Person", email));
+        return personDTOConverter.convert(person);
+    }
+
+    @Override
+    public void save(PersonDTO personDTO) {
+        checkIfExists(personDTO);
+        LOGGER.debug("Person saved");
+        personRepository.save(personDTOConverter.convert(personDTO));
     }
 
     @Override
@@ -37,5 +48,37 @@ public class PersonServiceImpl implements PersonService {
         LOGGER.info("Retrieved persons. Page: {}, Size: {}, Total count: {}", persons.getNumber(), persons.getSize(),
                 persons.getTotalElements());
         return persons.map(personDTOConverter::convert);
+    }
+
+    @Override
+    public Optional<PersonDTO> findByIdAsDTO(int id) {
+        findByIdOrThrow(id);
+        Optional<Person> person = personRepository.findById(id);
+        LOGGER.info("Retrieved person");
+        return person.map(personDTOConverter::convert);
+    }
+
+    @Override
+    public void deleteById(int id) {
+        findByIdOrThrow(id);
+        personRepository.deleteById(id);
+        LOGGER.info("Person was deleted");
+    }
+
+    private void checkIfExists(Person person) {
+        if (personRepository.findByEmail(person.getEmail()).isPresent()) {
+            throw new EntityAlreadyExistsException("Person", person.getEmail());
+        }
+    }
+
+    private void checkIfExists(PersonDTO personDTO) {
+        if (personRepository.findByEmail(personDTO.getEmail()).isPresent()) {
+            throw new EntityAlreadyExistsException("Person", personDTO.getEmail());
+        }
+    }
+
+
+    private void findByIdOrThrow(int id) {
+        personRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Person", id));
     }
 }

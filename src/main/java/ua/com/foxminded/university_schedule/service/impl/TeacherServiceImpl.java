@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.TeacherDTOConverter;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
+import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
@@ -28,6 +29,13 @@ public class TeacherServiceImpl implements TeacherService {
     }
 
     @Override
+    public void save(TeacherDTO teacherDTO) {
+        checkIfExistsEmail(teacherDTO.getEmail());
+        teacherRepository.save(teacherDTOConverter.convert(teacherDTO));
+        LOGGER.debug("Saved teacher");
+    }
+
+    @Override
     public Page<TeacherDTO> findAllAsDTOS(Pageable pageable) {
         Page<Teacher> teachers = teacherRepository.findAll(pageable);
         LOGGER.info("Retrieved teachers. Page: {}, Size: {}, Total count: {}", teachers.getNumber(), teachers.getSize(),
@@ -41,6 +49,19 @@ public class TeacherServiceImpl implements TeacherService {
         Optional<Teacher> teacher = teacherRepository.findById(id);
         LOGGER.info("Teacher found with ID: {}", id);
         return teacher.map(teacherDTOConverter::convert);
+    }
+
+    @Override
+    public Teacher findByEmail(String email) {
+        LOGGER.info("Retrieving teacher's email");
+        return teacherRepository.findByEmail(email).orElseThrow(() -> new EntityAlreadyExistsException("Teacher", email));
+    }
+
+    @Override
+    public void checkIfExistsEmail(String email) {
+        if (teacherRepository.findByEmail(email).isPresent()) {
+            throw new EntityAlreadyExistsException("Teacher", "email");
+        }
     }
 
     private void findByIdOrThrow(int id) {

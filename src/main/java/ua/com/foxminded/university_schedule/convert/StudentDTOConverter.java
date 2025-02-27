@@ -22,6 +22,7 @@ public class StudentDTOConverter implements Converter<Student, StudentDTO> {
         StudentDTO studentDTO = new StudentDTO();
         studentDTO.setFirstName(student.getFirstName());
         studentDTO.setLastName(student.getLastName());
+        studentDTO.setEmail(student.getEmail());
         studentDTO.setGroupDTO(groupDTOConverter.convert(student.getGroup()));
         return studentDTO;
     }

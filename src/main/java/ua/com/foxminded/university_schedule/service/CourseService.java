@@ -1,6 +1,5 @@
 package ua.com.foxminded.university_schedule.service;
 
-import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;

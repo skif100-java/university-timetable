@@ -1,5 +1,6 @@
 package ua.com.foxminded.university_schedule.convert;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
@@ -13,11 +14,18 @@ public class GroupDTOConverter implements Converter<Group, GroupDTO> {
 
    private final CourseDTOConverter courseDTOConverter;
    private final StudentToPersonDTOConverter studentToPersonDTOConverter;
+   private final ModelMapper modelMapper;
 
     public GroupDTOConverter(CourseDTOConverter courseDTOConverter,
-                             StudentToPersonDTOConverter studentToPersonDTOConverter) {
+                             StudentToPersonDTOConverter studentToPersonDTOConverter,
+                             ModelMapper modelMapper) {
         this.courseDTOConverter = courseDTOConverter;
         this.studentToPersonDTOConverter = studentToPersonDTOConverter;
+        this.modelMapper = modelMapper;
+    }
+
+    public Group convert(GroupDTO groupDTO) {
+        return modelMapper.map(groupDTO, Group.class);
     }
 
     @Override

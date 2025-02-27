@@ -7,6 +7,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.StudentDTOConverter;
 import ua.com.foxminded.university_schedule.dto.StudentDTO;
+import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
+import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Student;
 import ua.com.foxminded.university_schedule.repository.StudentRepository;
 import ua.com.foxminded.university_schedule.service.StudentService;
@@ -25,10 +27,41 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    public void save(Student student) {
+        checkIfExists(student);
+        studentRepository.save(student);
+        LOGGER.debug("Student was saved");
+    }
+
+    @Override
     public Page<StudentDTO> findAllAsDTO(Pageable pageable) {
         Page<Student> students = studentRepository.findAll(pageable);
         LOGGER.info("Retrieved students. Page: {}, Size: {}, Total count: {}", students.getNumber(), students.getSize(),
                 students.getTotalElements());
         return students.map(studentDTOConverter::convert);
+    }
+
+    @Override
+    public StudentDTO findByIdAsDTO(int id) {
+        Student student = findByIdOrThrow(id);
+        LOGGER.info("Retrieved student with ID: {}", id);
+        return studentDTOConverter.convert(student);
+    }
+
+    @Override
+    public void deletById(int id) {
+        findByIdOrThrow(id);
+        studentRepository.deleteById(id);
+        LOGGER.info("Student was deleted with ID: {}", id);
+    }
+
+    private Student findByIdOrThrow(int id) {
+        return studentRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Student", id));
+    }
+
+    private void checkIfExists(Student student) {
+        if (studentRepository.findByEmail(student.getEmail()).isPresent()) {
+            throw new EntityAlreadyExistsException("Student", student.getEmail());
+        }
     }
 }
