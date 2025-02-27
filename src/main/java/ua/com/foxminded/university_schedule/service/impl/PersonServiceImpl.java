@@ -17,6 +17,7 @@ import ua.com.foxminded.university_schedule.service.PersonService;
 public class PersonServiceImpl implements PersonService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PersonServiceImpl.class);
+    private static final String PERSON = "Person";
 
     private final PersonRepository personRepository;
     private final PersonDTOConverter personDTOConverter;
@@ -29,7 +30,7 @@ public class PersonServiceImpl implements PersonService {
     @Override
     public PersonDTO findByEmailAsDTO(String email) {
         Person person = personRepository.findByEmail(email)
-                .orElseThrow(() -> new EntityAlreadyExistsException("Person", email));
+                .orElseThrow(() -> new EntityAlreadyExistsException(PERSON, email));
         return personDTOConverter.convert(person);
     }
 
@@ -62,20 +63,14 @@ public class PersonServiceImpl implements PersonService {
         LOGGER.info("Person was deleted");
     }
 
-    private void checkIfExists(Person person) {
-        if (personRepository.findByEmail(person.getEmail()).isPresent()) {
-            throw new EntityAlreadyExistsException("Person", person.getEmail());
-        }
-    }
-
     private void checkIfExists(PersonDTO personDTO) {
         if (personRepository.findByEmail(personDTO.getEmail()).isPresent()) {
-            throw new EntityAlreadyExistsException("Person", personDTO.getEmail());
+            throw new EntityAlreadyExistsException(PERSON, personDTO.getEmail());
         }
     }
 
 
     private Person findByIdOrThrow(int id) {
-       return personRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Person", id));
+       return personRepository.findById(id).orElseThrow(() -> new EntityNotFoundException(PERSON, id));
     }
 }
