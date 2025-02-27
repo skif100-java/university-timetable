@@ -26,4 +26,5 @@ public class Teacher extends Person {
 	
 	@OneToMany(mappedBy = "teacher")
 	private List<Lesson> lessons = new ArrayList<>();
+
 }

@@ -38,4 +38,10 @@ public class Course {
 	@ManyToMany(mappedBy = "courses")
 	@ToString.Exclude
 	private List<Group> groups = new ArrayList<>();
+
+	public Course(Integer id, String name, String description) {
+		this.id = id;
+		this.name = name;
+		this.description = description;
+	}
 }
