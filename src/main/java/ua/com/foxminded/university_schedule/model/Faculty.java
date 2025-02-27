@@ -28,5 +28,4 @@ public class Faculty {
 	@OneToMany(mappedBy = "faculty")
 	@ToString.Exclude
 	private List<Group> groups = new ArrayList<>();
-
 }

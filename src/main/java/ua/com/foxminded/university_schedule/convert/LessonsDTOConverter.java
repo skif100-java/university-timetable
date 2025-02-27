@@ -17,14 +17,18 @@ public class LessonsDTOConverter implements Converter<Lesson, LessonDTO> {
     private final ClassroomDTOConverter classroomDTOConverter;
     private final GroupDTOConverter groupDTOConverter;
     private final PersonDTOToTeacher personDTOToTeacher;
+    private final CourseDTOConverter courseDTOConverter;
+
     public LessonsDTOConverter(TeacherToPersonDTOConverter teacherToPersonDTOConverter,
                                ClassroomDTOConverter classroomDTOConverter,
                                @Lazy GroupDTOConverter groupDTOConverter,
-                               PersonDTOToTeacher personDTOToTeacher) {
+                               PersonDTOToTeacher personDTOToTeacher,
+                               CourseDTOConverter courseDTOConverter) {
         this.teacherToPersonDTOConverter = teacherToPersonDTOConverter;
         this.classroomDTOConverter = classroomDTOConverter;
         this.groupDTOConverter = groupDTOConverter;
         this.personDTOToTeacher = personDTOToTeacher;
+        this.courseDTOConverter = courseDTOConverter;
     }
 
     public Lesson convert(LessonDTO lessonDTO) {
@@ -34,6 +38,7 @@ public class LessonsDTOConverter implements Converter<Lesson, LessonDTO> {
         lesson.setEndTime(lessonDTO.getEndTime());
         lesson.setTeacher(personDTOToTeacher.convert(lessonDTO.getPersonDTO()));
         lesson.setClassroom(classroomDTOConverter.convert(lessonDTO.getClassroomDTO()));
+        lesson.setCourse(courseDTOConverter.convert(lessonDTO.getCourseDTO()));
         return  lesson;
     }
 
@@ -47,6 +52,7 @@ public class LessonsDTOConverter implements Converter<Lesson, LessonDTO> {
         lessonDTOs.setPersonDTO(teacherToPersonDTOConverter.convert(lesson.getTeacher()));
         lessonDTOs.setClassroomDTO(classroomDTOConverter.convert(lesson.getClassroom()));
         lessonDTOs.setGroupsDTO(groupDTOConverter.convertGroups(lesson.getGroups()));
+        lessonDTOs.setCourseDTO(courseDTOConverter.convert(lesson.getCourse()));
         return lessonDTOs;
     }
 

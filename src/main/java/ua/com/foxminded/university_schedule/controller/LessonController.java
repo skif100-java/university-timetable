@@ -24,7 +24,7 @@ public class LessonController {
     @GetMapping
     public String getAll(Model model,
                          @RequestParam(defaultValue = "0") int page,
-                         @RequestParam(defaultValue = "2") int size) {
+                         @RequestParam(defaultValue = "4") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<LessonDTO> lessonsPage = lessonService.findAllAsDTO(pageable);
         model.addAttribute("lessons", lessonsPage.getContent());

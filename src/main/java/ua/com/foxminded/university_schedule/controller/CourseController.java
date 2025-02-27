@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
 import ua.com.foxminded.university_schedule.service.CourseService;
 
-import java.util.Optional;
-
 @Controller
 @RequestMapping("/course")
 public class CourseController {

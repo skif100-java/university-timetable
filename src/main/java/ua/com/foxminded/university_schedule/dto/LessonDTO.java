@@ -16,4 +16,5 @@ public class LessonDTO {
     private PersonDTO personDTO;
     private ClassroomDTO classroomDTO;
     private List<GroupDTO> groupsDTO;
+    private CourseDTO courseDTO;
 }

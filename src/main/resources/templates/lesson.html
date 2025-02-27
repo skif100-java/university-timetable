@@ -19,6 +19,7 @@
       <th scope="col">Teacher</th>
       <th scope="col">Room Name</th>
       <th scope="col">Groups</th>
+      <th scope="col">Course</th>
     </tr>
     </thead>
     <tbody>
@@ -33,6 +34,7 @@
           <li th:each="group : ${lesson.groupsDTO}" th:text="${group.name}"></li>
         </ul>
       </td>
+      <td th:text="${lesson.courseDTO.name}"></td>
     </tr>
     </tbody>
   </table>

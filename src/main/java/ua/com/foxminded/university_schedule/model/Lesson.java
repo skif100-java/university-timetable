@@ -38,4 +38,7 @@ public class Lesson {
 	@JoinColumn(name = "classroom_id")
 	private Classroom classroom;
 
+	@ManyToOne
+	@JoinColumn(name = "course_id")
+	private Course course;
 }
