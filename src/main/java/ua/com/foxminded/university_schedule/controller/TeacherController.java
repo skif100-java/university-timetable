@@ -36,8 +36,8 @@ public class TeacherController {
 
     @GetMapping("/get")
     public String getId(Model model, @RequestParam int id) {
-        Optional<TeacherDTO> teacher = teacherService.findByIdAsDTO(id);
-        model.addAttribute("teacher", teacher.get());
+        TeacherDTO teacherDTO = teacherService.findByIdAsDTO(id);
+        model.addAttribute("teacher", teacherDTO);
         return "teacher-details";
     }
 }

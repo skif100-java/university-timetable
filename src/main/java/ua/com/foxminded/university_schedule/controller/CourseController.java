@@ -45,8 +45,8 @@ public class CourseController {
 
     @GetMapping("/get")
     public String getId(Model model, @RequestParam int id) {
-        Optional<CourseDTO> courseDTO = courseService.findByIdAsDTO(id);
-        model.addAttribute("course", courseDTO.get());
+        CourseDTO courseDTO = courseService.findByIdAsDTO(id);
+        model.addAttribute("course", courseDTO);
         return "course-details";
     }
 

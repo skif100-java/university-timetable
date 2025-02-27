@@ -14,8 +14,6 @@ import ua.com.foxminded.university_schedule.model.Course;
 import ua.com.foxminded.university_schedule.repository.CourseRepository;
 import ua.com.foxminded.university_schedule.service.CourseService;
 
-import java.util.Optional;
-
 @Service
 public class CourseServiceImpl implements CourseService {
 
@@ -38,11 +36,10 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public Optional<CourseDTO> findByIdAsDTO(int id) {
-        findByIdOrThrow(id);
+    public CourseDTO findByIdAsDTO(int id) {
+        Course course = findByIdOrThrow(id);
         LOGGER.info("Retrieved course with ID: {}", id);
-        Optional<Course> course = courseRepository.findById(id);
-        return course.map(courseDTOConverter::convert);
+        return courseDTOConverter.convert(course);
     }
 
     @Override
@@ -61,8 +58,8 @@ public class CourseServiceImpl implements CourseService {
         LOGGER.info("Deleted course with ID: {}", id);
     }
 
-    private void findByIdOrThrow(int id) {
-        courseRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Course", id));
+    private Course findByIdOrThrow(int id) {
+        return courseRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Course", id));
     }
 
     private void checkIfExists(CourseDTO courseDTO) {

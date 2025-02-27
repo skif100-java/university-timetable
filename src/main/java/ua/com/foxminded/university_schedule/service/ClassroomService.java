@@ -6,14 +6,12 @@ import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
 import ua.com.foxminded.university_schedule.model.Classroom;
 
-import java.util.Optional;
-
 @Service
 public interface ClassroomService {
 
     void save(ClassroomDTO classroomDTO);
 
-    Optional<ClassroomDTO> findByIdAsDTO(int id);
+    ClassroomDTO findByIdAsDTO(int id);
 
     void deleteById(int id);
 

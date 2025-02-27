@@ -6,8 +6,6 @@ import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
 import ua.com.foxminded.university_schedule.model.Teacher;
 
-import java.util.Optional;
-
 @Service
 public interface TeacherService {
 
@@ -15,7 +13,7 @@ public interface TeacherService {
 
     void save(TeacherDTO teacherDTO);
 
-    Optional<TeacherDTO> findByIdAsDTO(int id);
+    TeacherDTO findByIdAsDTO(int id);
 
     Teacher findByEmail(String email);
 

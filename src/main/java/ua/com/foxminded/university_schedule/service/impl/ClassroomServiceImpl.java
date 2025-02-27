@@ -14,8 +14,6 @@ import ua.com.foxminded.university_schedule.model.Classroom;
 import ua.com.foxminded.university_schedule.repository.ClassroomRepository;
 import ua.com.foxminded.university_schedule.service.ClassroomService;
 
-import java.util.Optional;
-
 @Service
 public class ClassroomServiceImpl implements ClassroomService {
     private static final Logger LOGGER = LoggerFactory.getLogger(ClassroomServiceImpl.class);
@@ -47,11 +45,10 @@ public class ClassroomServiceImpl implements ClassroomService {
     }
 
     @Override
-    public Optional<ClassroomDTO> findByIdAsDTO(int id) {
-        findByIdOrThrow(id);
-        Optional<Classroom> classroom = classroomRepository.findById(id);
+    public ClassroomDTO findByIdAsDTO(int id) {
+        Classroom classroom = findByIdOrThrow(id);
         LOGGER.info("Retrieved classroom with ID: {}", id);
-        return classroom.map(classroomDTOConverter::convert);
+        return classroomDTOConverter.convert(classroom);
     }
 
     @Override
@@ -62,8 +59,8 @@ public class ClassroomServiceImpl implements ClassroomService {
         LOGGER.info("Deleted classroom with ID: {}", id);
     }
 
-    private void findByIdOrThrow(int id) {
-        classroomRepository.findById(id)
+    private Classroom findByIdOrThrow(int id) {
+        return classroomRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Classroom", id));
     }
 

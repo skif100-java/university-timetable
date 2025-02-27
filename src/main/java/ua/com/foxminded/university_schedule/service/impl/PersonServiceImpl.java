@@ -13,8 +13,6 @@ import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.repository.PersonRepository;
 import ua.com.foxminded.university_schedule.service.PersonService;
 
-import java.util.Optional;
-
 @Service
 public class PersonServiceImpl implements PersonService {
 
@@ -51,11 +49,10 @@ public class PersonServiceImpl implements PersonService {
     }
 
     @Override
-    public Optional<PersonDTO> findByIdAsDTO(int id) {
-        findByIdOrThrow(id);
-        Optional<Person> person = personRepository.findById(id);
+    public PersonDTO findByIdAsDTO(int id) {
+        Person person = findByIdOrThrow(id);
         LOGGER.info("Retrieved person");
-        return person.map(personDTOConverter::convert);
+        return personDTOConverter.convert(person);
     }
 
     @Override
@@ -78,7 +75,7 @@ public class PersonServiceImpl implements PersonService {
     }
 
 
-    private void findByIdOrThrow(int id) {
-        personRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Person", id));
+    private Person findByIdOrThrow(int id) {
+       return personRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Person", id));
     }
 }

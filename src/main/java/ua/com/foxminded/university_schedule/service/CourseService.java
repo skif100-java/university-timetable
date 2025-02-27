@@ -5,15 +5,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
 
-import java.util.Optional;
-
 
 @Service
 public interface CourseService {
 
     void save(CourseDTO courseDTO);
 
-    Optional<CourseDTO> findByIdAsDTO(int id);
+    CourseDTO findByIdAsDTO(int id);
 
     Page<CourseDTO> findAllAsDTO(Pageable pageable);
 

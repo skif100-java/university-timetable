@@ -13,8 +13,6 @@ import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 
-import java.util.Optional;
-
 @Service
 public class TeacherServiceImpl implements TeacherService {
 
@@ -44,11 +42,10 @@ public class TeacherServiceImpl implements TeacherService {
     }
 
     @Override
-    public Optional<TeacherDTO> findByIdAsDTO(int id) {
-        findByIdOrThrow(id);
-        Optional<Teacher> teacher = teacherRepository.findById(id);
+    public TeacherDTO findByIdAsDTO(int id) {
+        Teacher teacher = findByIdOrThrow(id);
         LOGGER.info("Teacher found with ID: {}", id);
-        return teacher.map(teacherDTOConverter::convert);
+        return teacherDTOConverter.convert(teacher);
     }
 
     @Override
@@ -64,8 +61,8 @@ public class TeacherServiceImpl implements TeacherService {
         }
     }
 
-    private void findByIdOrThrow(int id) {
-        teacherRepository.findById(id)
+    private Teacher findByIdOrThrow(int id) {
+        return teacherRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Teacher not found with ID: ", id));
     }
 }

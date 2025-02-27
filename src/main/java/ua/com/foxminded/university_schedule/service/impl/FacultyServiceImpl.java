@@ -13,8 +13,6 @@ import ua.com.foxminded.university_schedule.model.Faculty;
 import ua.com.foxminded.university_schedule.repository.FacultyRepository;
 import ua.com.foxminded.university_schedule.service.FacultyService;
 
-import java.util.Optional;
-
 
 @Service
 public class FacultyServiceImpl implements FacultyService {
@@ -45,11 +43,10 @@ public class FacultyServiceImpl implements FacultyService {
     }
 
     @Override
-    public Optional<FacultyDTO> findByIdAsDTO(int id) {
-        findByIdOtThrow(id);
+    public FacultyDTO findByIdAsDTO(int id) {
+        Faculty faculty = findByIdOtThrow(id);
         LOGGER.info("Retrieved faculty with ID: {}", id);
-        Optional<Faculty> faculty = facultyRepository.findById(id);
-        return faculty.map(facultyDTOConverter::convert);
+        return facultyDTOConverter.convert(faculty);
     }
 
     @Override
@@ -59,8 +56,8 @@ public class FacultyServiceImpl implements FacultyService {
         LOGGER.info("Faculty with ID: {} was deleted", id);
     }
 
-    private void findByIdOtThrow(int id) {
-        facultyRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Faculty", id));
+    private Faculty findByIdOtThrow(int id) {
+        return facultyRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Faculty", id));
     }
 
     private void checkIfExists(String name) {

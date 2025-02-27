@@ -15,8 +15,6 @@ import ua.com.foxminded.university_schedule.service.ClassroomService;
 import ua.com.foxminded.university_schedule.service.LessonService;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 
-import java.util.Optional;
-
 @Service
 public class LessonServiceImpl implements LessonService {
 
@@ -44,10 +42,10 @@ public class LessonServiceImpl implements LessonService {
     }
 
     @Override
-    public Optional<LessonDTO> findByIdAsDTO(int id) {
-        findByIdOrThrow(id);
-        Optional<Lesson> lesson = lessonRepository.findById(id);
-        return lesson.map(lessonsDTOConverter::convert);
+    public LessonDTO findByIdAsDTO(int id) {
+        Lesson lesson = findByIdOrThrow(id);
+        LOGGER.info("Retrieve lessons with ID: {}", id);
+        return lessonsDTOConverter.convert(lesson);
     }
 
     @Override
@@ -65,8 +63,8 @@ public class LessonServiceImpl implements LessonService {
         LOGGER.info("Lesson was deleted");
     }
 
-    private void findByIdOrThrow(int id) {
-        lessonRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Lessons", id));
+    private Lesson findByIdOrThrow(int id) {
+        return lessonRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Lessons", id));
     }
 
     private void checkIfExists(Lesson lesson) {

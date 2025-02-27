@@ -5,8 +5,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 
-import java.util.Optional;
-
 @Service
 public interface PersonService {
 
@@ -16,7 +14,7 @@ public interface PersonService {
 
     Page<PersonDTO> findAllAsDTO(Pageable pageable);
 
-    Optional<PersonDTO> findByIdAsDTO(int id);
+    PersonDTO findByIdAsDTO(int id);
 
     void deleteById(int id);
 }

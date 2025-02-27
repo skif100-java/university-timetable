@@ -13,8 +13,6 @@ import ua.com.foxminded.university_schedule.model.Group;
 import ua.com.foxminded.university_schedule.repository.GroupRepository;
 import ua.com.foxminded.university_schedule.service.GroupService;
 
-import java.util.Optional;
-
 @Service
 public class GroupServiceImpl implements GroupService {
 
@@ -36,11 +34,10 @@ public class GroupServiceImpl implements GroupService {
     }
 
     @Override
-    public Optional<GroupDTO> findByIdAsDTO(int id) {
-        findByIdOrThrow(id);
-        Optional<Group> group = groupRepository.findById(id);
+    public GroupDTO findByIdAsDTO(int id) {
+        Group group = findByIdOrThrow(id);
         LOGGER.info("Retrieved group with ID: {}", id);
-        return group.map(groupDTOConverter::convert);
+        return groupDTOConverter.convert(group);
     }
 
     @Override
@@ -57,8 +54,8 @@ public class GroupServiceImpl implements GroupService {
         }
     }
 
-    private void findByIdOrThrow(int id) {
-        groupRepository.findById(id)
+    private Group findByIdOrThrow(int id) {
+        return groupRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Group", id));
     }
 }
