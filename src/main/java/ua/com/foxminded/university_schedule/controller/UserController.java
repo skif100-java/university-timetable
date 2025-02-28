@@ -6,11 +6,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
-@RequestMapping("/mainPage")
-public class MainController {
+@RequestMapping("/user")
+public class UserController {
 
-    @GetMapping
-    public String mainPage(Model model) {
-        return "index/userIndex";
+    @GetMapping("/login")
+    public String getLoginForm(Model model) {
+        return "index/userLogin";
     }
 }
