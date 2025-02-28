@@ -22,7 +22,7 @@ public class TeacherController {
     @GetMapping
     public String getAll(Model model,
                          @RequestParam(defaultValue = "0") int page,
-                         @RequestParam(defaultValue = "1") int size) {
+                         @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<TeacherDTO> teachersPage = teacherService.findAllAsDTOS(pageable);
         model.addAttribute("teachers", teachersPage.getContent());

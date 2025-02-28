@@ -28,8 +28,9 @@ public class GroupServiceImpl implements GroupService {
 
     @Override
     public void save(GroupDTO groupDTO) {
-        checkIfExists(groupDTO);
-        groupRepository.save(groupDTOConverter.convert(groupDTO));
+        Group group = groupDTOConverter.convert(groupDTO);
+        checkIfExists(group);
+        groupRepository.save(group);
         LOGGER.info("Group saved");
     }
 
@@ -48,9 +49,9 @@ public class GroupServiceImpl implements GroupService {
         return groups.map(groupDTOConverter::convert);
     }
 
-    private void checkIfExists(GroupDTO groupDTO) {
-        if (groupRepository.findByName(groupDTO.getName()).isPresent()) {
-            throw new EntityAlreadyExistsException("Group", groupDTO.getName());
+    public void checkIfExists(Group group) {
+        if (groupRepository.findByName(group.getName()).isPresent()) {
+            throw new EntityAlreadyExistsException("Group", group.getName());
         }
     }
 

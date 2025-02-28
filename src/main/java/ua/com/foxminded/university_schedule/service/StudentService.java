@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.StudentDTO;
 import ua.com.foxminded.university_schedule.model.Student;
 
+import java.util.List;
+
 @Service
 public interface StudentService {
 
@@ -15,5 +17,7 @@ public interface StudentService {
 
     void save(Student student);
 
-    void deletById(int id);
+    void deleteById(int id);
+
+    List<Student> findByGroupName(String groupName);
 }

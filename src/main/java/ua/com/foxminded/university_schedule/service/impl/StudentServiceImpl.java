@@ -10,8 +10,11 @@ import ua.com.foxminded.university_schedule.dto.StudentDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Student;
+import ua.com.foxminded.university_schedule.repository.GroupRepository;
 import ua.com.foxminded.university_schedule.repository.StudentRepository;
 import ua.com.foxminded.university_schedule.service.StudentService;
+
+import java.util.List;
 
 @Service
 public class StudentServiceImpl implements StudentService {
@@ -20,10 +23,12 @@ public class StudentServiceImpl implements StudentService {
 
     private final StudentRepository studentRepository;
     private final StudentDTOConverter studentDTOConverter;
+    private final GroupRepository groupRepository;
 
-    public StudentServiceImpl(StudentRepository studentRepository, StudentDTOConverter studentDTOConverter) {
+    public StudentServiceImpl(StudentRepository studentRepository, StudentDTOConverter studentDTOConverter, GroupRepository groupRepository) {
         this.studentRepository = studentRepository;
         this.studentDTOConverter = studentDTOConverter;
+        this.groupRepository = groupRepository;
     }
 
     @Override
@@ -49,10 +54,19 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
-    public void deletById(int id) {
+    public void deleteById(int id) {
         findByIdOrThrow(id);
         studentRepository.deleteById(id);
         LOGGER.info("Student was deleted with ID: {}", id);
+    }
+
+    @Override
+    public List<Student> findByGroupName(String groupName) {
+        if (groupRepository.findByName(groupName).isPresent()) {
+            throw new EntityAlreadyExistsException("Group", groupName);
+        }
+        LOGGER.info("Retrieved students of group: {}", groupName);
+        return studentRepository.findByGroupName(groupName);
     }
 
     private Student findByIdOrThrow(int id) {

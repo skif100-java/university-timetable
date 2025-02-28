@@ -25,7 +25,7 @@ public class GroupController {
     @GetMapping
     public String getAll(Model model,
                          @RequestParam(defaultValue = "0") int page,
-                         @RequestParam(defaultValue = "2") int size) {
+                         @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<GroupDTO> groupsPage = groupService.findAllAsDTO(pageable);
         model.addAttribute("groups", groupsPage.getContent());

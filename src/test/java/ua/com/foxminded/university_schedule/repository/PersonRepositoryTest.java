@@ -18,7 +18,7 @@ class PersonRepositoryTest {
     private PersonRepository personRepository;
 
     @Test
-    void findByEmail_() {
+    void findByEmail_ShouldReturnPerson_WhenEmailExists() {
     String expectedEmail = "johndoe@example.com";
         Optional<Person> foundPerson = personRepository.findByEmail(expectedEmail);
           assertEquals(expectedEmail, foundPerson.get().getEmail());

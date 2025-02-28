@@ -24,7 +24,7 @@ public class PersonController {
     @GetMapping
     public String getAll(Model model,
                          @RequestParam(defaultValue = "0") int page,
-                         @RequestParam(defaultValue = "4") int size) {
+                         @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<PersonDTO> personsPage = personService.findAllAsDTO(pageable);
         model.addAttribute("persons", personsPage.getContent());

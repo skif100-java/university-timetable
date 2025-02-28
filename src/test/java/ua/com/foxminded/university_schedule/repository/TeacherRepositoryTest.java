@@ -21,7 +21,7 @@ class TeacherRepositoryTest {
     private TeacherRepository teacherRepository;
 
     @Test
-    void findByCourses() {
+    void findByCourses_ShouldGetListCoursesOfTeacher_WhenTeacherHasTheseCourses() {
         int teacherId = 4;
         List<Course> expectedCourses = new ArrayList<>();
         expectedCourses.add(new Course(2, "Physics",
