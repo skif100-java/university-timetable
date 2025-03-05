@@ -17,6 +17,4 @@ public interface CourseService {
     Page<CourseDTO> findAllAsDTO(Pageable pageable);
 
     void deleteById(int id);
-
-    void checkIfExists(Course course);
 }

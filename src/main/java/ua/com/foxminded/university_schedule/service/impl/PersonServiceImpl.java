@@ -31,14 +31,14 @@ public class PersonServiceImpl implements PersonService {
     public PersonDTO findByEmailAsDTO(String email) {
         Person person = personRepository.findByEmail(email)
                 .orElseThrow(() -> new EntityAlreadyExistsException(PERSON, email));
-        return personDTOConverter.convert(person);
+        return personDTOConverter.toPersonDTO(person);
     }
 
     @Override
     public void save(PersonDTO personDTO) {
         checkIfExists(personDTO);
         LOGGER.debug("Person saved");
-        personRepository.save(personDTOConverter.convert(personDTO));
+        personRepository.save(personDTOConverter.toPerson(personDTO));
     }
 
     @Override
@@ -46,14 +46,14 @@ public class PersonServiceImpl implements PersonService {
         Page<Person> persons = personRepository.findAll(pageable);
         LOGGER.info("Retrieved persons. Page: {}, Size: {}, Total count: {}", persons.getNumber(), persons.getSize(),
                 persons.getTotalElements());
-        return persons.map(personDTOConverter::convert);
+        return persons.map(personDTOConverter::toPersonDTO);
     }
 
     @Override
     public PersonDTO findByIdAsDTO(int id) {
         Person person = findByIdOrThrow(id);
         LOGGER.info("Retrieved person");
-        return personDTOConverter.convert(person);
+        return personDTOConverter.toPersonDTO(person);
     }
 
     @Override

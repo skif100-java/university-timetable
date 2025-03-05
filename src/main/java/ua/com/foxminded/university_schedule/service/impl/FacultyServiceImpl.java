@@ -30,7 +30,7 @@ public class FacultyServiceImpl implements FacultyService {
     @Override
     public void save(FacultyDTO facultyDTO) {
         checkIfExists(facultyDTO.getName());
-        facultyRepository.save(facultyDTOConverter.convert(facultyDTO));
+        facultyRepository.save(facultyDTOConverter.toFaculty(facultyDTO));
         LOGGER.debug("Saved faculty");
     }
 
@@ -39,14 +39,14 @@ public class FacultyServiceImpl implements FacultyService {
         Page<Faculty> faculties = facultyRepository.findAll(pageable);
         LOGGER.info("Retrieved faculties. Page: {}, Size: {}, Total count: {}", faculties.getNumber(), faculties.getSize(),
                 faculties.getTotalElements());
-        return faculties.map(facultyDTOConverter::convert);
+        return faculties.map(facultyDTOConverter::toFacultyDTO);
     }
 
     @Override
     public FacultyDTO findByIdAsDTO(int id) {
         Faculty faculty = findByIdOtThrow(id);
         LOGGER.info("Retrieved faculty with ID: {}", id);
-        return facultyDTOConverter.convert(faculty);
+        return facultyDTOConverter.toFacultyDTO(faculty);
     }
 
     @Override

@@ -1,33 +1,16 @@
 package ua.com.foxminded.university_schedule.convert;
 
-import org.modelmapper.ModelMapper;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
 import ua.com.foxminded.university_schedule.model.Classroom;
 
-import java.util.List;
-import java.util.stream.Collectors;
+@Mapper(componentModel = "spring")
+public interface ClassroomDTOConverter {
 
-@Component
-public class ClassroomDTOConverter {
+    @Mapping(source = "lessons", target = "lessonsDTO")
+    ClassroomDTO toClassroomDTO(Classroom classroom);
 
-    public ClassroomDTOConverter(ModelMapper modelMapper) {
-        this.modelMapper = modelMapper;
-    }
-
-    private final ModelMapper modelMapper;
-
-    public ClassroomDTO convert(Classroom classroom) {
-        return modelMapper.map(classroom, ClassroomDTO.class);
-    }
-
-    public Classroom convert(ClassroomDTO classroomDTO) {
-        return modelMapper.map(classroomDTO, Classroom.class);
-    }
-
-    public List<ClassroomDTO> convertClassrooms(List<Classroom> classrooms) {
-        return classrooms.stream()
-                .map(this::convert)
-                .collect(Collectors.toList());
-    }
+    @Mapping(source = "lessonsDTO", target = "lessons")
+    Classroom toClassroom(ClassroomDTO classroomDTO);
 }

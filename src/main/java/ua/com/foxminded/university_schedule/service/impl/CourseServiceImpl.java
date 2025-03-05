@@ -30,7 +30,7 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional
     public void save(CourseDTO courseDTO) {
-        Course course = courseDTOConverter.convert(courseDTO);
+        Course course = courseDTOConverter.toCourse(courseDTO);
         checkIfExists(course);
         courseRepository.save(course);
         LOGGER.debug("Saved course {}", courseDTO.getName());
@@ -40,7 +40,7 @@ public class CourseServiceImpl implements CourseService {
     public CourseDTO findByIdAsDTO(int id) {
         Course course = findByIdOrThrow(id);
         LOGGER.info("Retrieved course with ID: {}", id);
-        return courseDTOConverter.convert(course);
+        return courseDTOConverter.toCourseDTO(course);
     }
 
     @Override
@@ -48,7 +48,7 @@ public class CourseServiceImpl implements CourseService {
         Page<Course> coursesPage = courseRepository.findAll(pageable);
         LOGGER.info("Retrieved courses. Page: {}, Size: {}, Total count: {}", coursesPage.getNumber(), coursesPage.getSize(),
                 coursesPage.getTotalElements());
-        return coursesPage.map(courseDTOConverter::convert);
+        return coursesPage.map(courseDTOConverter::toCourseDTO);
     }
 
     @Transactional
@@ -63,8 +63,7 @@ public class CourseServiceImpl implements CourseService {
         return courseRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Course", id));
     }
 
-    @Override
-    public void checkIfExists(Course course) {
+    private void checkIfExists(Course course) {
         if (courseRepository.findByName(course.getName()).isPresent()) {
             throw  new EntityAlreadyExistsException("Course", course.getName());
         }

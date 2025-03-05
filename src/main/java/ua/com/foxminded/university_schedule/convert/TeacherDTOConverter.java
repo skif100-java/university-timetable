@@ -1,46 +1,19 @@
 package ua.com.foxminded.university_schedule.convert;
 
-import org.modelmapper.ModelMapper;
-import org.springframework.core.convert.converter.Converter;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
 import ua.com.foxminded.university_schedule.model.Teacher;
 
-import java.util.List;
-import java.util.stream.Collectors;
+@Mapper(componentModel = "spring", uses = {CourseDTOConverter.class, LessonsDTOConverter.class})
+public interface TeacherDTOConverter {
 
-@Component
-public class TeacherDTOConverter implements Converter<Teacher, TeacherDTO> {
+    @Mapping(source = "courses", target = "coursesDTO")
+    @Mapping(source = "lessons", target = "lessonsDTO")
+    TeacherDTO toTeacherDTO(Teacher teacher);
 
-    private final CourseDTOConverter courseDTOConverter;
-    private final LessonsDTOConverter lessonsDTOConverter;
-    private final ModelMapper modelMapper;
+    @Mapping(source = "coursesDTO", target = "courses")
+    @Mapping(source = "lessonsDTO", target = "lessons")
+    Teacher toTeacher(TeacherDTO teacherDTO);
 
-    public TeacherDTOConverter(CourseDTOConverter courseDTOConverter, LessonsDTOConverter lessonsDTOConverter, ModelMapper modelMapper) {
-        this.courseDTOConverter = courseDTOConverter;
-        this.lessonsDTOConverter = lessonsDTOConverter;
-        this.modelMapper = modelMapper;
-    }
-
-    public Teacher convert(TeacherDTO teacherDTO) {
-        return modelMapper.map(teacherDTO, Teacher.class);
-    }
-
-    @Override
-    public TeacherDTO convert(Teacher teacher) {
-        TeacherDTO teacherDTO = new TeacherDTO();
-        teacherDTO.setFirstName(teacher.getFirstName());
-        teacherDTO.setLastName(teacher.getLastName());
-        teacherDTO.setEmail(teacher.getEmail());
-        teacherDTO.setDegree(teacher.getDegree());
-        teacherDTO.setCoursesDTO(courseDTOConverter.convertCourses(teacher.getCourses()));
-        teacherDTO.setLessonsDTO(lessonsDTOConverter.convertLessons(teacher.getLessons()));
-       return teacherDTO;
-    }
-
-    public List<TeacherDTO> convertTeachers(List<Teacher> teachers) {
-        return teachers.stream()
-                .map(this::convert)
-                .collect(Collectors.toList());
-    }
 }

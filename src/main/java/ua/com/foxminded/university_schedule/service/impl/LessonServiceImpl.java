@@ -38,7 +38,7 @@ public class LessonServiceImpl implements LessonService {
 
     @Override
     public void save(LessonDTO lessonDTO) {
-        Lesson lesson = lessonsDTOConverter.convert(lessonDTO);
+        Lesson lesson = lessonsDTOConverter.toLesson(lessonDTO);
         checkIfExists(lesson);
         lessonRepository.save(lesson);
         LOGGER.debug("Saved lesson");
@@ -48,7 +48,7 @@ public class LessonServiceImpl implements LessonService {
     public LessonDTO findByIdAsDTO(int id) {
         Lesson lesson = findByIdOrThrow(id);
         LOGGER.info("Retrieve lessons with ID: {}", id);
-        return lessonsDTOConverter.convert(lesson);
+        return lessonsDTOConverter.toLessonDTO(lesson);
     }
 
     @Override
@@ -56,7 +56,7 @@ public class LessonServiceImpl implements LessonService {
         Page<Lesson> lessons = lessonRepository.findAll(pageable);
         LOGGER.info("Retrieved lessons. Page: {}, Size: {}, Total count: {}", lessons.getNumber(), lessons.getSize(),
                 lessons.getTotalElements());
-        return lessons.map(lessonsDTOConverter::convert);
+        return lessons.map(lessonsDTOConverter::toLessonDTO);
     }
 
     @Override
@@ -72,10 +72,7 @@ public class LessonServiceImpl implements LessonService {
 
     private void checkIfExists(Lesson lesson) {
        teacherService.checkIfExistsEmail(lesson.getTeacher().getEmail());
-       classroomService.checkIfExists(lesson.getClassroom());
-       courseService.checkIfExists(lesson.getCourse());
-        if (lessonRepository.findByTeacherAndStartTimeAndEndTimeAndClassroomAndCourse(lesson.getTeacher(), lesson.getStartTime(), lesson.getEndTime(),
-                lesson.getClassroom(), lesson.getCourse()).isPresent()) {
+        if (lessonRepository.findByTeacherAndStartTime(lesson.getTeacher(), lesson.getStartTime()).isPresent()) {
             throw new EntityAlreadyExistsException("Lessons", "Teacher, Time and Classroom");
         }
     }

@@ -30,7 +30,7 @@ public class ClassroomServiceImpl implements ClassroomService {
     @Override
     @Transactional
     public void save(ClassroomDTO classroomDTO) {
-        Classroom classroom = classroomDTOConverter.convert(classroomDTO);
+        Classroom classroom = classroomDTOConverter.toClassroom(classroomDTO);
         checkIfExists(classroom);
         classroomRepository.save(classroom);
         LOGGER.info("Saved classroom {}", classroom.getName());
@@ -41,14 +41,14 @@ public class ClassroomServiceImpl implements ClassroomService {
         Page<Classroom> classrooms = classroomRepository.findAll(pageable);
         LOGGER.info("Retrieved classrooms. Page: {}, Size: {}, Total count: {}", classrooms.getNumber(), classrooms.getSize(),
                 classrooms.getTotalElements());
-        return classrooms.map(classroomDTOConverter::convert);
+        return classrooms.map(classroomDTOConverter::toClassroomDTO);
     }
 
     @Override
     public ClassroomDTO findByIdAsDTO(int id) {
         Classroom classroom = findByIdOrThrow(id);
         LOGGER.info("Retrieved classroom with ID: {}", id);
-        return classroomDTOConverter.convert(classroom);
+        return classroomDTOConverter.toClassroomDTO(classroom);
     }
 
     @Override
@@ -64,8 +64,7 @@ public class ClassroomServiceImpl implements ClassroomService {
                 .orElseThrow(() -> new EntityNotFoundException("Classroom", id));
     }
 
-    @Override
-    public void checkIfExists(Classroom classroom) {
+    private void checkIfExists(Classroom classroom) {
        if (classroomRepository.findByName(classroom.getName()).isPresent()) {
            throw new EntityAlreadyExistsException("Classroom", classroom.getName());
        }

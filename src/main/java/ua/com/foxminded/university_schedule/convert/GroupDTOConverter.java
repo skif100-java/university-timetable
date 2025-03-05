@@ -1,45 +1,18 @@
 package ua.com.foxminded.university_schedule.convert;
 
-import org.modelmapper.ModelMapper;
-import org.springframework.core.convert.converter.Converter;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.model.Group;
 
-import java.util.List;
-import java.util.stream.Collectors;
+@Mapper(componentModel = "spring")
+public interface GroupDTOConverter {
 
-@Component
-public class GroupDTOConverter implements Converter<Group, GroupDTO> {
+    @Mapping(source = "courses", target = "coursesDTO")
+    @Mapping(source = "students", target = "personsDTO")
+    GroupDTO toGroupDTO(Group group);
 
-   private final CourseDTOConverter courseDTOConverter;
-   private final StudentToPersonDTOConverter studentToPersonDTOConverter;
-   private final ModelMapper modelMapper;
-
-    public GroupDTOConverter(CourseDTOConverter courseDTOConverter,
-                             StudentToPersonDTOConverter studentToPersonDTOConverter,
-                             ModelMapper modelMapper) {
-        this.courseDTOConverter = courseDTOConverter;
-        this.studentToPersonDTOConverter = studentToPersonDTOConverter;
-        this.modelMapper = modelMapper;
-    }
-
-    public Group convert(GroupDTO groupDTO) {
-        return modelMapper.map(groupDTO, Group.class);
-    }
-
-    @Override
-    public GroupDTO convert(Group group) {
-        GroupDTO groupDTO = new GroupDTO();
-        groupDTO.setName(group.getName());
-        groupDTO.setCoursesDTO(courseDTOConverter.convertCourses(group.getCourses()));
-        groupDTO.setPersonsDTO(studentToPersonDTOConverter.convertStudents(group.getStudents()));
-        return groupDTO;
-    }
-
-    public List<GroupDTO> convertGroups(List<Group> groups) {
-        return groups.stream()
-                .map(this::convert)
-                .collect(Collectors.toList());
-    }
+    @Mapping(source = "coursesDTO", target = "courses")
+    @Mapping(source = "personsDTO", target = "students")
+    Group toGroup(GroupDTO groupDTO);
 }

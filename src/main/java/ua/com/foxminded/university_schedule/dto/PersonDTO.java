@@ -1,18 +1,15 @@
 package ua.com.foxminded.university_schedule.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
+@SuperBuilder
 public class PersonDTO {
 
     private String firstName;
     private String lastName;
     private String email;
-
 }

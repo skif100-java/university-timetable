@@ -29,7 +29,7 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     public void save(TeacherDTO teacherDTO) {
         checkIfExistsEmail(teacherDTO.getEmail());
-        teacherRepository.save(teacherDTOConverter.convert(teacherDTO));
+        teacherRepository.save(teacherDTOConverter.toTeacher(teacherDTO));
         LOGGER.debug("Saved teacher");
     }
 
@@ -38,14 +38,14 @@ public class TeacherServiceImpl implements TeacherService {
         Page<Teacher> teachers = teacherRepository.findAll(pageable);
         LOGGER.info("Retrieved teachers. Page: {}, Size: {}, Total count: {}", teachers.getNumber(), teachers.getSize(),
                 teachers.getTotalElements());
-        return teachers.map(teacherDTOConverter::convert);
+        return teachers.map(teacherDTOConverter::toTeacherDTO);
     }
 
     @Override
     public TeacherDTO findByIdAsDTO(int id) {
         Teacher teacher = findByIdOrThrow(id);
         LOGGER.info("Teacher found with ID: {}", id);
-        return teacherDTOConverter.convert(teacher);
+        return teacherDTOConverter.toTeacherDTO(teacher);
     }
 
     @Override

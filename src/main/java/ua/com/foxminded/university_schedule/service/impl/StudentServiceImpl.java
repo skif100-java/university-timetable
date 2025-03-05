@@ -43,14 +43,14 @@ public class StudentServiceImpl implements StudentService {
         Page<Student> students = studentRepository.findAll(pageable);
         LOGGER.info("Retrieved students. Page: {}, Size: {}, Total count: {}", students.getNumber(), students.getSize(),
                 students.getTotalElements());
-        return students.map(studentDTOConverter::convert);
+        return students.map(studentDTOConverter::toStudentDTO);
     }
 
     @Override
     public StudentDTO findByIdAsDTO(int id) {
         Student student = findByIdOrThrow(id);
         LOGGER.info("Retrieved student with ID: {}", id);
-        return studentDTOConverter.convert(student);
+        return studentDTOConverter.toStudentDTO(student);
     }
 
     @Override

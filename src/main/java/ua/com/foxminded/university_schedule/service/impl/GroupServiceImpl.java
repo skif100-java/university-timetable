@@ -28,7 +28,7 @@ public class GroupServiceImpl implements GroupService {
 
     @Override
     public void save(GroupDTO groupDTO) {
-        Group group = groupDTOConverter.convert(groupDTO);
+        Group group = groupDTOConverter.toGroup(groupDTO);
         checkIfExists(group);
         groupRepository.save(group);
         LOGGER.info("Group saved");
@@ -38,7 +38,7 @@ public class GroupServiceImpl implements GroupService {
     public GroupDTO findByIdAsDTO(int id) {
         Group group = findByIdOrThrow(id);
         LOGGER.info("Retrieved group with ID: {}", id);
-        return groupDTOConverter.convert(group);
+        return groupDTOConverter.toGroupDTO(group);
     }
 
     @Override
@@ -46,7 +46,7 @@ public class GroupServiceImpl implements GroupService {
         Page<Group> groups = groupRepository.findAll(pageable);
         LOGGER.info("Retrieved groups. Page: {}, Size: {}, Total count: {}", groups.getNumber(), groups.getSize(),
                 groups.getTotalElements());
-        return groups.map(groupDTOConverter::convert);
+        return groups.map(groupDTOConverter::toGroupDTO);
     }
 
     public void checkIfExists(Group group) {
