@@ -11,8 +11,6 @@ import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsExceptio
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Lesson;
 import ua.com.foxminded.university_schedule.repository.LessonRepository;
-import ua.com.foxminded.university_schedule.service.ClassroomService;
-import ua.com.foxminded.university_schedule.service.CourseService;
 import ua.com.foxminded.university_schedule.service.LessonService;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 
@@ -24,16 +22,11 @@ public class LessonServiceImpl implements LessonService {
     private final LessonRepository lessonRepository;
     private final LessonsDTOConverter lessonsDTOConverter;
     private final TeacherService teacherService;
-    private final ClassroomService classroomService;
-    private final CourseService courseService;
 
-    public LessonServiceImpl(LessonRepository lessonRepository, LessonsDTOConverter lessonsDTOConverter, TeacherService teacherService,
-                             ClassroomService classroomService, CourseService courseService) {
+    public LessonServiceImpl(LessonRepository lessonRepository, LessonsDTOConverter lessonsDTOConverter, TeacherService teacherService) {
         this.lessonRepository = lessonRepository;
         this.lessonsDTOConverter = lessonsDTOConverter;
         this.teacherService = teacherService;
-        this.classroomService = classroomService;
-        this.courseService = courseService;
     }
 
     @Override
