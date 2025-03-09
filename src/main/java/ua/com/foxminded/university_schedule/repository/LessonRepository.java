@@ -11,6 +11,5 @@ import java.util.Optional;
 @Repository
 public interface LessonRepository extends JpaRepository<Lesson, Integer> {
 
-    Optional<Lesson> findByTeacherAndStartTime(Teacher teacher,
-                                               LocalDateTime startTime);
+    Optional<Lesson> findByTeacherAndStartTime(Teacher teacher, LocalDateTime startTime);
 }

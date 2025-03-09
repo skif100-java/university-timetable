@@ -5,12 +5,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import ua.com.foxminded.university_schedule.model.enums.LessonType;
 
 @Data
 @Entity
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "lessons", schema = "university")
 public class Lesson {
 	
@@ -41,4 +45,9 @@ public class Lesson {
 	@ManyToOne
 	@JoinColumn(name = "course_id")
 	private Course course;
+
+	public Lesson(Teacher teacher, LocalDateTime startTime) {
+		this.teacher = teacher;
+		this.startTime = startTime;
+	}
 }

@@ -7,6 +7,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import ua.com.foxminded.university_schedule.model.Person;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static ua.com.foxminded.university_schedule.model.enums.Role.STUDENT;
 
 import java.util.Optional;
 
@@ -19,8 +20,21 @@ class PersonRepositoryTest {
 
     @Test
     void findByEmail_ShouldReturnPerson_WhenEmailExists() {
-    String expectedEmail = "johndoe@example.com";
+        Person expectedPerson = new Person("John", "Doe", "johndoe@example.com", STUDENT,  "password123");
+        Optional<Person> foundPerson = personRepository.findByEmail(expectedPerson.getEmail());
+
+        assertTrue(foundPerson.isPresent());
+        assertEquals(expectedPerson.getFirstName(), foundPerson.get().getFirstName());
+        assertEquals(expectedPerson.getLastName(), foundPerson.get().getLastName());
+        assertEquals(expectedPerson.getEmail(), foundPerson.get().getEmail());
+        assertEquals(expectedPerson.getRole(), foundPerson.get().getRole());
+        assertEquals(expectedPerson.getPassword(), foundPerson.get().getPassword());
+    }
+
+    @Test
+    void findByEmail_ShouldReturnEmptyPerson_WhenEmailNotExists() {
+        String expectedEmail = "emptymail@example.com";
         Optional<Person> foundPerson = personRepository.findByEmail(expectedEmail);
-          assertEquals(expectedEmail, foundPerson.get().getEmail());
+        assertTrue(foundPerson.isEmpty());
     }
 }

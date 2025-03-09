@@ -16,7 +16,8 @@ public class Student extends Person {
 	@JoinColumn(name = "group_id")
 	private Group group;
 
-	public Student(String firstName, String lastName, String email, String password, Role role) {
-		super(firstName, lastName, email, password, role);
+	public Student(String firstName, String lastName, String email, Role role, String password) {
+		super(firstName, lastName, email, role, password);
 	}
+
 }
