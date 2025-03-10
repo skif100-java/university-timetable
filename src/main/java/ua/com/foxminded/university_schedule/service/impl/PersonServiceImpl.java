@@ -1,5 +1,6 @@
 package ua.com.foxminded.university_schedule.service.impl;
 
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -35,6 +36,7 @@ public class PersonServiceImpl implements PersonService {
     }
 
     @Override
+    @Transactional
     public void save(PersonDTO personDTO) {
         checkIfExists(personDTO);
         LOGGER.debug("Person saved");
@@ -57,6 +59,7 @@ public class PersonServiceImpl implements PersonService {
     }
 
     @Override
+    @Transactional
     public void deleteById(int id) {
         findByIdOrThrow(id);
         personRepository.deleteById(id);

@@ -1,5 +1,6 @@
 package ua.com.foxminded.university_schedule.service.impl;
 
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -27,6 +28,7 @@ public class GroupServiceImpl implements GroupService {
     }
 
     @Override
+    @Transactional
     public void save(GroupDTO groupDTO) {
         Group group = groupDTOConverter.toGroup(groupDTO);
         checkIfExists(group);

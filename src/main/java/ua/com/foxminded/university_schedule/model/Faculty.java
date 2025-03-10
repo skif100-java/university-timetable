@@ -10,10 +10,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "faculties", schema = "university")
 public class Faculty {
@@ -28,4 +32,9 @@ public class Faculty {
 	@OneToMany(mappedBy = "faculty")
 	@ToString.Exclude
 	private List<Group> groups = new ArrayList<>();
+
+	public Faculty(Integer id, String name) {
+		this.id = id;
+		this.name = name;
+	}
 }

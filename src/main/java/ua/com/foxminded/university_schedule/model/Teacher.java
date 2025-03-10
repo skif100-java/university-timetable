@@ -27,11 +27,6 @@ public class Teacher extends Person {
 	
 	@OneToMany(mappedBy = "teacher")
 	private List<Lesson> lessons = new ArrayList<>();
-//
-//	public Teacher(String firstName, String lastName, String email, Role role, String password, String degree) {
-//		super(firstName, lastName, email, role, password);
-//		this.degree = degree;
-//	}
 
 	public Teacher(Integer id, String firstName, String lastName, String email, Role role, String password, String degree) {
 		super(id, firstName, lastName, email, role, password);

@@ -27,11 +27,6 @@ import lombok.ToString;
 
 public class Group {
 
-	public Group(Integer id, String name) {
-		this.id = id;
-		this.name = name;
-	}
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "group_id")
@@ -65,4 +60,8 @@ public class Group {
 	@ToString.Exclude
 	private List<Lesson> lessons = new ArrayList<>();
 
+	public Group(Integer id, String name) {
+		this.id = id;
+		this.name = name;
+	}
 }

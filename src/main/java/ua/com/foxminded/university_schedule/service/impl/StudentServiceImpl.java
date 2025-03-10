@@ -1,5 +1,6 @@
 package ua.com.foxminded.university_schedule.service.impl;
 
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -32,6 +33,7 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    @Transactional
     public void save(Student student) {
         checkIfExists(student);
         studentRepository.save(student);
@@ -54,6 +56,7 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    @Transactional
     public void deleteById(int id) {
         findByIdOrThrow(id);
         studentRepository.deleteById(id);

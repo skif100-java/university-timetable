@@ -30,4 +30,9 @@ public class Classroom {
 	@ToString.Exclude
 	private List<Lesson> lessons = new ArrayList<>();
 
+	public Classroom(Integer id, String name, int floor) {
+		this.id = id;
+		this.name = name;
+		this.floor = floor;
+	}
 }

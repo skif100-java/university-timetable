@@ -13,4 +13,9 @@ public class ClassroomDTO {
    private String name;
    private int floor;
    private List<LessonDTO> lessonsDTO;
+
+   public ClassroomDTO(String name, int floor) {
+      this.name = name;
+      this.floor = floor;
+   }
 }
