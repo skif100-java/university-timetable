@@ -11,11 +11,11 @@ import java.util.List;
 @Service
 public interface StudentService {
 
+    void save(StudentDTO studentDTO);
+
     Page<StudentDTO> findAllAsDTO(Pageable pageable);
 
     StudentDTO findByIdAsDTO(int id);
-
-    void save(Student student);
 
     void deleteById(int id);
 

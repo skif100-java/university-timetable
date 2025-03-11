@@ -9,7 +9,7 @@ import ua.com.foxminded.university_schedule.model.Teacher;
 @Service
 public interface TeacherService {
 
-    Page<TeacherDTO> findAllAsDTOS(Pageable pageable);
+    Page<TeacherDTO> findAllAsDTO(Pageable pageable);
 
     void save(TeacherDTO teacherDTO);
 
@@ -17,5 +17,5 @@ public interface TeacherService {
 
     Teacher findByEmail(String email);
 
-    void checkIfExistsEmail(String email);
+    void checkIfExists(Teacher teacher);
 }

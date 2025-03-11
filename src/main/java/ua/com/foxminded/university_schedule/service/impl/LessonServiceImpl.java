@@ -63,13 +63,13 @@ public class LessonServiceImpl implements LessonService {
     }
 
     private Lesson findByIdOrThrow(int id) {
-        return lessonRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Lessons", id));
+        return lessonRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Lesson", id));
     }
 
     private void checkIfExists(Lesson lesson) {
-       teacherService.checkIfExistsEmail(lesson.getTeacher().getEmail());
+       teacherService.checkIfExists(lesson.getTeacher());
         if (lessonRepository.findByTeacherAndStartTime(lesson.getTeacher(), lesson.getStartTime()).isPresent()) {
-            throw new EntityAlreadyExistsException("Lessons", "Teacher, Time and Classroom");
+            throw new EntityAlreadyExistsException("Lesson", "Teacher and Start time");
         }
     }
 }

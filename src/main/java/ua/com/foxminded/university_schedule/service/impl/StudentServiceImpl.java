@@ -32,9 +32,10 @@ public class StudentServiceImpl implements StudentService {
         this.groupRepository = groupRepository;
     }
 
-    @Override
     @Transactional
-    public void save(Student student) {
+    @Override
+    public void save(StudentDTO studentDTO) {
+        Student student = studentDTOConverter.toStudent(studentDTO);
         checkIfExists(student);
         studentRepository.save(student);
         LOGGER.debug("Student was saved");
@@ -65,8 +66,8 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public List<Student> findByGroupName(String groupName) {
-        if (groupRepository.findByName(groupName).isPresent()) {
-            throw new EntityAlreadyExistsException("Group", groupName);
+        if (groupRepository.findByName(groupName).isEmpty()) {
+            throw new EntityNotFoundException("Group", groupName);
         }
         LOGGER.info("Retrieved students of group: {}", groupName);
         return studentRepository.findByGroupName(groupName);

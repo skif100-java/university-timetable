@@ -51,7 +51,15 @@ public class GroupServiceImpl implements GroupService {
         return groups.map(groupDTOConverter::toGroupDTO);
     }
 
-    public void checkIfExists(Group group) {
+    @Transactional
+    @Override
+    public void deleteById(int id) {
+        findByIdOrThrow(id);
+        groupRepository.deleteById(id);
+        LOGGER.info("Deleted group with ID: {}", id);
+    }
+
+    private void checkIfExists(Group group) {
         if (groupRepository.findByName(group.getName()).isPresent()) {
             throw new EntityAlreadyExistsException("Group", group.getName());
         }

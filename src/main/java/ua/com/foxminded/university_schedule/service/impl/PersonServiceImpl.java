@@ -38,9 +38,10 @@ public class PersonServiceImpl implements PersonService {
     @Override
     @Transactional
     public void save(PersonDTO personDTO) {
-        checkIfExists(personDTO);
+        Person person = personDTOConverter.toPerson(personDTO);
+        checkIfExists(person);
         LOGGER.debug("Person saved");
-        personRepository.save(personDTOConverter.toPerson(personDTO));
+        personRepository.save(person);
     }
 
     @Override
@@ -66,12 +67,11 @@ public class PersonServiceImpl implements PersonService {
         LOGGER.info("Person was deleted");
     }
 
-    private void checkIfExists(PersonDTO personDTO) {
-        if (personRepository.findByEmail(personDTO.getEmail()).isPresent()) {
-            throw new EntityAlreadyExistsException(PERSON, personDTO.getEmail());
+    private void checkIfExists(Person person) {
+        if (personRepository.findByEmail(person.getEmail()).isPresent()) {
+            throw new EntityAlreadyExistsException(PERSON, person.getEmail());
         }
     }
-
 
     private Person findByIdOrThrow(int id) {
        return personRepository.findById(id).orElseThrow(() -> new EntityNotFoundException(PERSON, id));

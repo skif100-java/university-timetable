@@ -24,7 +24,7 @@ public class TeacherController {
                          @RequestParam(defaultValue = "0") int page,
                          @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<TeacherDTO> teachersPage = teacherService.findAllAsDTOS(pageable);
+        Page<TeacherDTO> teachersPage = teacherService.findAllAsDTO(pageable);
         model.addAttribute("teachers", teachersPage.getContent());
         model.addAttribute("totalPages", teachersPage.getTotalPages());
         model.addAttribute("sizePage", size);

@@ -18,6 +18,7 @@ import ua.com.foxminded.university_schedule.service.TeacherService;
 public class TeacherServiceImpl implements TeacherService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TeacherServiceImpl.class);
+    private static final String TEACHER = "Teacher";
 
     private final TeacherRepository teacherRepository;
     private final TeacherDTOConverter teacherDTOConverter;
@@ -30,13 +31,14 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     @Transactional
     public void save(TeacherDTO teacherDTO) {
-        checkIfExistsEmail(teacherDTO.getEmail());
-        teacherRepository.save(teacherDTOConverter.toTeacher(teacherDTO));
+        Teacher teacher = teacherDTOConverter.toTeacher(teacherDTO);
+        checkIfExists(teacher);
+        teacherRepository.save(teacher);
         LOGGER.debug("Saved teacher");
     }
 
     @Override
-    public Page<TeacherDTO> findAllAsDTOS(Pageable pageable) {
+    public Page<TeacherDTO> findAllAsDTO(Pageable pageable) {
         Page<Teacher> teachers = teacherRepository.findAll(pageable);
         LOGGER.info("Retrieved teachers. Page: {}, Size: {}, Total count: {}", teachers.getNumber(), teachers.getSize(),
                 teachers.getTotalElements());
@@ -53,18 +55,18 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     public Teacher findByEmail(String email) {
         LOGGER.info("Retrieving teacher's email");
-        return teacherRepository.findByEmail(email).orElseThrow(() -> new EntityAlreadyExistsException("Teacher", email));
+        return teacherRepository.findByEmail(email).orElseThrow(() -> new EntityNotFoundException(TEACHER, email));
     }
 
     @Override
-    public void checkIfExistsEmail(String email) {
-        if (teacherRepository.findByEmail(email).isPresent()) {
-            throw new EntityAlreadyExistsException("Teacher", "email");
+    public void checkIfExists(Teacher teacher) {
+        if (teacherRepository.findByEmail(teacher.getEmail()).isPresent()) {
+            throw new EntityAlreadyExistsException(TEACHER, teacher.getEmail());
         }
     }
 
     private Teacher findByIdOrThrow(int id) {
         return teacherRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Teacher not found with ID: ", id));
+                .orElseThrow(() -> new EntityNotFoundException(TEACHER, id));
     }
 }

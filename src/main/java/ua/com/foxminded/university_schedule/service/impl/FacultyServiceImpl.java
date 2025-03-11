@@ -14,7 +14,6 @@ import ua.com.foxminded.university_schedule.model.Faculty;
 import ua.com.foxminded.university_schedule.repository.FacultyRepository;
 import ua.com.foxminded.university_schedule.service.FacultyService;
 
-
 @Service
 public class FacultyServiceImpl implements FacultyService {
 
@@ -31,8 +30,9 @@ public class FacultyServiceImpl implements FacultyService {
     @Override
     @Transactional
     public void save(FacultyDTO facultyDTO) {
-        checkIfExists(facultyDTO.getName());
-        facultyRepository.save(facultyDTOConverter.toFaculty(facultyDTO));
+        Faculty faculty = facultyDTOConverter.toFaculty(facultyDTO);
+        checkIfExists(faculty);
+        facultyRepository.save(faculty);
         LOGGER.debug("Saved faculty");
     }
 
@@ -63,9 +63,9 @@ public class FacultyServiceImpl implements FacultyService {
         return facultyRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Faculty", id));
     }
 
-    private void checkIfExists(String name) {
-        if (facultyRepository.findByName(name).isPresent()) {
-            throw  new EntityAlreadyExistsException("Faculty", "name" + name);
+    private void checkIfExists(Faculty faculty) {
+        if (facultyRepository.findByName(faculty.getName()).isPresent()) {
+            throw  new EntityAlreadyExistsException("Faculty", faculty.getName());
         }
     }
 }

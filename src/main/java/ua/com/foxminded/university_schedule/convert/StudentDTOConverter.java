@@ -10,4 +10,7 @@ public interface StudentDTOConverter {
 
     @Mapping(source = "group", target = "groupDTO")
     StudentDTO toStudentDTO(Student student);
+
+    @Mapping(source = "groupDTO", target = "group")
+    Student toStudent(StudentDTO studentDTO);
 }

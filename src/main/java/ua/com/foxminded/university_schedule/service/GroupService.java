@@ -13,4 +13,6 @@ public interface GroupService {
     GroupDTO findByIdAsDTO(int id);
 
     Page<GroupDTO> findAllAsDTO(Pageable pageable);
+
+    void deleteById(int id);
 }
