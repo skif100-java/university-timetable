@@ -1,0 +1,18 @@
+package ua.com.foxminded.university_schedule.convert;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import ua.com.foxminded.university_schedule.dto.GroupDTO;
+import ua.com.foxminded.university_schedule.model.Group;
+
+@Mapper(componentModel = "spring")
+public interface GroupDTOConverter {
+
+    @Mapping(source = "courses", target = "coursesDTO")
+    @Mapping(source = "students", target = "personsDTO")
+    GroupDTO toGroupDTO(Group group);
+
+    @Mapping(source = "coursesDTO", target = "courses")
+    @Mapping(source = "personsDTO", target = "students")
+    Group toGroup(GroupDTO groupDTO);
+}
