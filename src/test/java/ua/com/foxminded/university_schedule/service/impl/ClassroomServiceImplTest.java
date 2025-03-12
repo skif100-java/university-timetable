@@ -126,7 +126,7 @@ class ClassroomServiceImplTest {
     }
 
     @Test
-    void deleteById_ShouldDeleteClassroom_WhenClassroomDoesNotExists() {
+    void deleteById_ShouldNotDeleteClassroom_WhenClassroomDoesNotExists() {
         when(mockClassroomRepository.findById(classroomId)).thenReturn(Optional.empty());
 
         EntityNotFoundException exception = assertThrows(EntityNotFoundException.class,

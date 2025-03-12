@@ -120,7 +120,7 @@ class GroupServiceImplTest {
     }
 
     @Test
-    void deleteById_ShouldGetDeletedGroup_WhenGroupIsExists() {
+    void deleteById_ShouldDeletedGroup_WhenGroupExists() {
         when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
 
         groupServiceImpl.deleteById(groupId);

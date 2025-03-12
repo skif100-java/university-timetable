@@ -149,7 +149,7 @@ class LessonServiceImplTest {
     }
 
     @Test
-    void deleteById_ShouldGetDeletedLesson_WhenLessonIsExists() {
+    void deleteById_ShouldDeletedLesson_WhenLessonExists() {
         when(mockLessonRepository.findById(lessonId)).thenReturn(Optional.of(lesson));
 
         lessonServiceImpl.deleteById(lessonId);

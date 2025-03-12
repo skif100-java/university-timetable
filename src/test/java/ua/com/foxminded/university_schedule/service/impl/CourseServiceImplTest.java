@@ -118,7 +118,7 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void deleteById_ShouldGetDeletedCourse_WhenCourseIsExists() {
+    void deleteById_ShouldDeleteCourse_WhenCourseExists() {
         when(mockCourseRepository.findById(courseId)).thenReturn(Optional.of(course));
 
         courseServiceImpl.deleteById(courseId);

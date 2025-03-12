@@ -147,7 +147,7 @@ class PersonServiceImplTest {
     }
 
     @Test
-    void deleteById_ShouldGetDeletedPerson_WhenPersonIsExists() {
+    void deleteById_ShouldDeletedPerson_WhenPersonExists() {
         when(mockPersonRepository.findById(personId)).thenReturn(Optional.of(person));
 
         personServiceImpl.deleteById(personId);

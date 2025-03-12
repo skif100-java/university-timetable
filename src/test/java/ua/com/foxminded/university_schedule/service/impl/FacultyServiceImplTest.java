@@ -120,7 +120,7 @@ class FacultyServiceImplTest {
     }
 
     @Test
-    void deleteById_ShouldGetDeletedFaculty_WhenFacultyIsExists() {
+    void deleteById_ShouldDeletedFaculty_WhenFacultyExists() {
         when(mockFacultyRepository.findById(facultyId)).thenReturn(Optional.of(faculty));
 
         facultyServiceImpl.deleteById(facultyId);

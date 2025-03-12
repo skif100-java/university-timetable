@@ -139,7 +139,7 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void deleteById_ShouldGetDeletedStudent_WhenStudentIsExists() {
+    void deleteById_ShouldDeletedStudent_WhenStudentExists() {
         when(mockStudentRepository.findById(studentId)).thenReturn(Optional.of(student));
 
         studentServiceImpl.deleteById(studentId);
