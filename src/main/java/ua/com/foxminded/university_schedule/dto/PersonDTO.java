@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 public class PersonDTO {
 
+    private Integer id;
     private String firstName;
     private String lastName;
     private String email;

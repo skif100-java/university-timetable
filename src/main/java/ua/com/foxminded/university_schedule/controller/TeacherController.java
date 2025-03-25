@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.*;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 @Controller
 @RequestMapping("/teacher")
 public class TeacherController {
@@ -35,7 +38,16 @@ public class TeacherController {
     @GetMapping("/get")
     public String getId(Model model, @RequestParam int id) {
         TeacherDTO teacherDTO = teacherService.findByIdAsDTO(id);
-        model.addAttribute("teacher", teacherDTO);
+
+        Map<String, Object> teacherDetails = new LinkedHashMap<>();
+        teacherDetails.put("First Name", teacherDTO.getFirstName());
+        teacherDetails.put("Last Name", teacherDTO.getLastName());
+        teacherDetails.put("Email", teacherDTO.getEmail());
+        teacherDetails.put("Degree", teacherDTO.getDegree());
+
+        model.addAttribute("teacherDetails", teacherDetails);
+        model.addAttribute("backUrl", "/teacher");
+
         return "teacher-details";
     }
 }

@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.service.PersonService;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 @Controller
 @RequestMapping("/person")
 public class PersonController {
@@ -32,5 +35,19 @@ public class PersonController {
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
         return "person";
+    }
+
+    @GetMapping("/get")
+    public String get(Model model, int id) {
+        PersonDTO personDTO = personService.findByIdAsDTO(id);
+
+        Map<String, Object> personDetails = new LinkedHashMap<>();
+        personDetails.put("First Name", personDTO.getFirstName());
+        personDetails.put("Last Name", personDTO.getLastName());
+        personDetails.put("Email", personDTO.getEmail());
+
+        model.addAttribute("personDetails", personDetails);
+        model.addAttribute("backUrl", "/person");
+        return "person-details";
     }
 }

@@ -23,29 +23,14 @@
     <tr th:each="student : ${students}">
       <td th:text="${student.firstName}"></td>
       <td th:text="${student.lastName}"></td>
-      <td th:text="${student.email}"></td>
+      <td>
+        <a th:href="@{/student/get(id=${student.id})}" th:text="${student.email}"></a>
+      </td>
       <td th:text="${student.groupDTO.name}"></td>
     </tr>
     </tbody>
   </table>
-  <div>
-    <span>Page: </span>
-    <span th:text="${currentPage + 1}"></span>
-    <span> of </span>
-    <span th:text="${totalPages}"></span>
-  </div>
-  <div>
-    <a th:if="${currentPage > 0}"
-       th:href="@{/student(page=${currentPage - 1}, size=${sizePage})}">Previous</a>
-    <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
-           <a th:href="@{/student(page=${i}, size=${sizePage})}"
-              th:text="${i + 1}"
-              th:classappend="${i == currentPage} ? 'active' : ''"></a>
-       </span>
-    <a th:if="${currentPage < totalPages - 1}"
-       th:href="@{/student(page=${currentPage + 1}, size=${sizePage})}">Next</a>
-  </div>
-</div>
+  <div th:replace="~{fragments/pagination :: pagination('student', ${currentPage}, ${totalPages}, ${sizePage})}"></div>
 </div>
 </body>
 </html>

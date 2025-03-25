@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.*;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
 import ua.com.foxminded.university_schedule.service.ClassroomService;
 
+import java.util.Arrays;
+import java.util.List;
+
 @Controller
 @RequestMapping("/classroom")
 public class ClassroomController {
@@ -22,13 +25,20 @@ public class ClassroomController {
     @GetMapping
     String getAll(Model model,
                   @RequestParam(defaultValue = "0") int page,
-                  @RequestParam(defaultValue = "10") int size) {
+                  @RequestParam(defaultValue = "5") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<ClassroomDTO> classroomsPage = classroomService.findAllAsDTO(pageable);
         model.addAttribute("classrooms", classroomsPage.getContent());
         model.addAttribute("totalPages", classroomsPage.getTotalPages());
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
+
+        List<String> headers = Arrays.asList("Room Name", "Floor");
+        List<String> fields = Arrays.asList("name", "floor");
+
+        model.addAttribute("headers", headers);
+        model.addAttribute("fields", fields);
+
         return "classroom";
     }
 

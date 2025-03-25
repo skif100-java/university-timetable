@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragments/layout-details :: head('Student Details')}"></head>
+<body>
+  <div th:replace="~{fragments/layout-details :: entityDetails('Student Details', ${studentDetails})}"></div>
+</body>
+</html>
