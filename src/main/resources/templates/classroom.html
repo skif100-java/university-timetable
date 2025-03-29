@@ -4,7 +4,7 @@
 <body>
 <div class="table-container">
     <div th:replace="~{fragments/common :: table('Classroom', ${classrooms}, ${headers}, ${fields})}"></div>
-    <div th:replace="~{fragments/common :: pagination(${currentPage}, ${totalPages}, ${sizePage}, '/classroom')}"></div>
+    <div th:replace="~{fragments/pagination :: pagination('classroom', ${currentPage}, ${totalPages}, ${sizePage})}"></div>
 </div>
 </body>
 </html>

@@ -6,6 +6,7 @@
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
 <div class="table-container">
   <h1 class="center-title">Student</h1>
@@ -33,4 +34,5 @@
   <div th:replace="~{fragments/pagination :: pagination('student', ${currentPage}, ${totalPages}, ${sizePage})}"></div>
 </div>
 </body>
+<footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

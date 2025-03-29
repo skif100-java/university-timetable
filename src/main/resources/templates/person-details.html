@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org">
 <head th:replace="~{fragments/layout-details :: head('Person Details')}"></head>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
     <div th:replace="~{fragments/layout-details :: entityDetails('Person Details', ${personDetails})}"></div>
 </body>
+<footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

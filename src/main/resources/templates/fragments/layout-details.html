@@ -8,9 +8,9 @@
   <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-<div th:fragment="entityDetails(title, entityDetails)" class="container">
-    <h1 th:text="${title}">Entity Details</h1>
-    <table class="table table-bordered">
+<div class="table-container" th:fragment="entityDetails(title, entityDetails)">
+    <h1 class="center-title" th:text="${title}">Entity Details</h1>
+    <table class="table table-dark">
         <tr th:each="detail : ${entityDetails}">
             <th th:text="${detail.key}">Attribute</th>
             <td th:text="${detail.value}">Value</td>
