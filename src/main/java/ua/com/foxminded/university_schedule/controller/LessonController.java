@@ -8,8 +8,13 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.service.LessonService;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/lesson")
@@ -32,5 +37,31 @@ public class LessonController {
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
         return "lesson";
+    }
+
+    @GetMapping("/get")
+    public String get(Model model, int id) {
+        LessonDTO lessonDTO = lessonService.findByIdAsDTO(id);
+        String groupNames = collectGroupName(lessonDTO.getGroupsDTO());
+
+        Map<String, Object> lessonDetails = new LinkedHashMap<>();
+        lessonDetails.put("Type Lesson", lessonDTO.getTypeLesson());
+        lessonDetails.put("Start Time", lessonDTO.getStartTime());
+        lessonDetails.put("End Time", lessonDTO.getEndTime());
+        lessonDetails.put("Teacher", lessonDTO.getPersonDTO().getFirstName() + " " + lessonDTO.getPersonDTO().getLastName());
+        lessonDetails.put("Classroom", lessonDTO.getClassroomDTO().getName());
+        lessonDetails.put("Course", lessonDTO.getCourseDTO().getName());
+        lessonDetails.put("Groups", groupNames);
+
+        model.addAttribute("lessonDetails", lessonDetails);
+        model.addAttribute("backUrl", "/lesson");
+        return "lesson-details";
+    }
+
+    private String collectGroupName(List<GroupDTO> groupDTOs) {
+        return groupDTOs.stream()
+                .map(GroupDTO::getName)
+                .reduce((g1, g2) -> g1 + ", " + g2)
+                .orElse("No group");
     }
 }

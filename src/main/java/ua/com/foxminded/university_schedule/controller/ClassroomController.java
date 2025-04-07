@@ -7,10 +7,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
+import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.service.ClassroomService;
 
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/classroom")
@@ -55,12 +58,27 @@ public class ClassroomController {
     @GetMapping("/get")
     public String getId(Model model, @RequestParam int id) {
         ClassroomDTO classroomDTO = classroomService.findByIdAsDTO(id);
-        model.addAttribute("classroom", classroomDTO);
+        String lessonsType = listLessonsType(classroomDTO.getLessonsDTO());
+
+        Map<String, Object> classroomDetails = new LinkedHashMap<>();
+        classroomDetails.put("Classroom Name", classroomDTO.getName());
+        classroomDetails.put("Floor", classroomDTO.getFloor());
+        classroomDetails.put("Lessons", lessonsType);
+
+        model.addAttribute("classroomDetails", classroomDetails);
+        model.addAttribute("backUrl", "/classroom");
         return "classroom-details";
     }
 
     @DeleteMapping("/delete")
     public void delete(@RequestParam int id) {
         classroomService.deleteById(id);
+    }
+
+    private String listLessonsType(List<LessonDTO> lessonDTOs) {
+        return lessonDTOs.stream()
+                .map(LessonDTO::getTypeLesson)
+                .reduce((l1, l2) -> l1 + ", " + l2)
+                .orElse("No Lesson");
     }
 }

@@ -6,6 +6,7 @@
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
 <div class="table-container">
   <h1 class="center-title">Lesson</h1>
@@ -24,7 +25,9 @@
     </thead>
     <tbody>
     <tr th:each="lesson : ${lessons}">
-      <td th:text="${lesson.typeLesson}"></td>
+      <td>
+        <a th:href="@{/lesson/get(id=${lesson.id})}" th:text="${lesson.typeLesson}"></a>
+      </td>
       <td th:text="${#temporals.format(lesson.startTime, 'dd.MM.yyyy HH:mm')}"></td>
       <td th:text="${#temporals.format(lesson.endTime, 'dd.MM.yyyy HH:mm')}"></td>
       <td th:text="${lesson.personDTO?.firstName + ' ' + lesson.personDTO?.lastName}"></td>
@@ -41,4 +44,5 @@
   <div th:replace="~{fragments/pagination :: pagination('lesson', ${currentPage}, ${totalPages}, ${sizePage})}"></div>
 </div>
 </body>
+<footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

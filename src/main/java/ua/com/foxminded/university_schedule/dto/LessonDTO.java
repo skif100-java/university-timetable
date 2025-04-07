@@ -9,7 +9,7 @@ import java.util.List;
 @AllArgsConstructor
 public class LessonDTO {
 
-    private Integer id;
+    private int id;
     private String typeLesson;
     private LocalDateTime startTime;
     private LocalDateTime endTime;

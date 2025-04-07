@@ -8,6 +8,7 @@ import lombok.*;
 @Builder
 public class CourseDTO {
 
+    private int id;
     private String name;
     private String description;
 }

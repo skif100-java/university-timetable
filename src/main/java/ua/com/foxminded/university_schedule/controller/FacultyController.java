@@ -9,7 +9,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import ua.com.foxminded.university_schedule.dto.FacultyDTO;
+import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.service.FacultyService;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/faculty")
@@ -32,5 +37,26 @@ public class FacultyController {
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
         return "faculty";
+    }
+
+    @GetMapping("/get")
+    public String get(Model model, int id) {
+        FacultyDTO facultyDTO = facultyService.findByIdAsDTO(id);
+        String groupsName = listGroupsName(facultyDTO.getGroupsDTO());
+
+        Map<String, Object> facultyDetails = new LinkedHashMap<>();
+        facultyDetails.put("Name", facultyDTO.getName());
+        facultyDetails.put("Groups Name", groupsName);
+
+        model.addAttribute("facultyDetails", facultyDetails);
+        model.addAttribute("backUrl", "/faculty");
+        return "faculty-details";
+    }
+
+    private String listGroupsName(List<GroupDTO> groupDTOS) {
+        return groupDTOS.stream()
+                .map(GroupDTO::getName)
+                .reduce((g1, g2) -> g1 + ", " + g2)
+                .orElse("No Group");
     }
 }

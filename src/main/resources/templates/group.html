@@ -6,6 +6,7 @@
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
 <div class="table-container">
   <h1 class="center-title">Group</h1>
@@ -21,7 +22,9 @@
     <tbody>
     <tbody>
     <tr th:each="group : ${groups}">
-      <td th:text="${group.name}"></td>
+      <td>
+        <a th:href="@{/group/get(id=${group.id})}" th:text="${group.name}"></a>
+      </td>
       <td>
         <ul>
           <li th:each="course : ${group.coursesDTO}" th:text="${course.name}"></li>
@@ -37,4 +40,5 @@
   <div th:replace="~{fragments/pagination :: pagination('group', ${currentPage}, ${totalPages}, ${sizePage})}"></div>
 </div>
 </body>
+<footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>
