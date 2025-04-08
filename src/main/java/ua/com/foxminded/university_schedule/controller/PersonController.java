@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.service.PersonService;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -30,6 +31,22 @@ public class PersonController {
                          @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<PersonDTO> personsPage = personService.findAllAsDTO(pageable);
+
+        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
+
+        Map<String, String> fullNameProps = new HashMap<>();
+        fullNameProps.put("field1", "firstName");
+        fullNameProps.put("field2", "lastName");
+        fullNameProps.put("isConcat", "true");
+        columns.put("Full Name", fullNameProps);
+
+        Map<String, String> emailProps = new HashMap<>();
+        emailProps.put("field", "email");
+        emailProps.put("isLink", "true");
+        columns.put("Email", emailProps);
+
+        model.addAttribute("title", "Person");
+        model.addAttribute("columns", columns);
         model.addAttribute("persons", personsPage.getContent());
         model.addAttribute("totalPages", personsPage.getTotalPages());
         model.addAttribute("sizePage", size);

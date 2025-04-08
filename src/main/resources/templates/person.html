@@ -8,30 +8,7 @@
 </head>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
-<div class="table-container">
-  <h1 class="center-title">Person</h1>
-
-  <table class="table table-dark">
-    <thead>
-    <tr>
-      <th scope="col">First Name</th>
-      <th scope="col">Last Name</th>
-      <th scope="col">Mail</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="person : ${persons}">
-      <td th:text="${person.firstName}"></td>
-      <td th:text="${person.lastName}"></td>
-      <td>
-        <a th:href="@{/person/get(id=${person.id})}" th:text="${person.email}"></a>
-      </td>
-
-    </tr>
-    </tbody>
-  </table>
-  <div th:replace="~{fragments/pagination :: pagination('person', ${currentPage}, ${totalPages}, ${sizePage})}"></div>
-</div>
+  <div th:replace="~{fragments/tables :: table(${title}, ${columns}, ${persons}, 'person')}"></div>
 </body>
 <footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

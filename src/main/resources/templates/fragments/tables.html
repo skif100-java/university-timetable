@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="table(title, columns, items, entityName)">
+  <div class="table-container">
+    <h1 class="center-title" th:text="${title}"></h1>
+
+    <table class="table table-dark">
+      <thead>
+      <tr>
+        <th scope="col" th:each="column : ${columns.keySet()}" th:text="${column}"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="item: ${items}">
+        <td th:each="column : ${columns.entrySet()}">
+
+          <div th:if="${column.value.get('isLink')}">
+            <a th:href="@{${'/' + entityName + '/get'}(id=${item.id})}"
+            th:text="${item[column.value.get('field')]}"></a>
+          </div>
+
+          <div th:if="${column.value.get('isDate')}">
+            <span th:text="${#temporals.format(item[column.value.get('field')],
+            column.value.get('format'))}"></span>
+          </div>
+
+          <div th:if="${column.value.get('isConcat')}">
+            <span th:text="${item[column.value.get('field1')] + ' ' +
+            item[column.value.get('field2')]}"></span>
+          </div>
+
+          <div th:if="${column.value.get('isList')}">
+            <ul>
+              <li th:each="listItem : ${item[column.value.get('field')]}"
+              th:text="${listItem[column.value.get('listField')]}"></li>
+            </ul>
+          </div>
+
+          <div th:if="${!column.value.containsKey('isLink') &&
+                        !column.value.containsKey('isDate') &&
+                        !column.value.containsKey('isConcat') &&
+                        !column.value.containsKey('isList')}">
+            <span th:text="${item[column.value.get('field')]}"></span>
+          </div>
+
+        </td>
+      </tr>
+      </tbody>
+    </table>
+    <div th:replace="~{fragments/pagination :: pagination(${entityName}, ${currentPage}, ${totalPages}, ${sizePage})}"></div>
+  </div>
+</div>
+
+<div th:fragment="details(title, details, backUrl)">
+  <div class="container mt-4">
+    <h1 class="center-title" th:text="${title}"></h1>
+    <div class="card">
+      <div class="card-body">
+        <dl class="row">
+          <div th:each="entry : ${details}">
+            <dt class="col-sm-3" th:text="${entry.key}"></dt>
+            <dd class="col-sm-9" th:text="${entry.value}"></dd>
+          </div>
+        </dl>
+        <div class="mt-3">
+          <a th:href="${backUrl}" class="btn btn-primary">Back</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
