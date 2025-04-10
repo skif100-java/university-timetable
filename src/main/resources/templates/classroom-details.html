@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout-details :: head('Classroom Details')}"></head>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
-<div th:replace="~{fragments/layout-details :: entityDetails('Classroom Details', ${classroomDetails})}"></div>
+<div th:replace="~{fragments/tables :: details(${title}, ${classroomDetails}, ${backUrl})}"></div>
 </body>
 <footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

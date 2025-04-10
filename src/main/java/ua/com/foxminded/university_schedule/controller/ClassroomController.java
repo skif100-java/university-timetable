@@ -10,10 +10,7 @@ import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.service.ClassroomService;
 
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Controller
 @RequestMapping("/classroom")
@@ -31,16 +28,24 @@ public class ClassroomController {
                   @RequestParam(defaultValue = "5") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<ClassroomDTO> classroomsPage = classroomService.findAllAsDTO(pageable);
+
+        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
+
+        Map<String, String> roomNameProps = new HashMap<>();
+        roomNameProps.put("field", "name");
+        roomNameProps.put("isLink", "true");
+        columns.put("Room Name", roomNameProps);
+
+        Map<String, String> roomFloorProps = new HashMap<>();
+        roomFloorProps.put("field", "floor");
+        columns.put("Floor", roomFloorProps);
+
+        model.addAttribute("title", "Classroom");
+        model.addAttribute("columns", columns);
         model.addAttribute("classrooms", classroomsPage.getContent());
         model.addAttribute("totalPages", classroomsPage.getTotalPages());
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
-
-        List<String> headers = Arrays.asList("Room Name", "Floor");
-        List<String> fields = Arrays.asList("name", "floor");
-
-        model.addAttribute("headers", headers);
-        model.addAttribute("fields", fields);
 
         return "classroom";
     }

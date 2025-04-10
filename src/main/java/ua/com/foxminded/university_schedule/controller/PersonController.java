@@ -32,6 +32,18 @@ public class PersonController {
         Pageable pageable = PageRequest.of(page, size);
         Page<PersonDTO> personsPage = personService.findAllAsDTO(pageable);
 
+        Map<String, Map<String, String>> columns = getStringMapMap();
+
+        model.addAttribute("title", "Person");
+        model.addAttribute("columns", columns);
+        model.addAttribute("persons", personsPage.getContent());
+        model.addAttribute("totalPages", personsPage.getTotalPages());
+        model.addAttribute("sizePage", size);
+        model.addAttribute("currentPage", page);
+        return "person";
+    }
+
+    private static Map<String, Map<String, String>> getStringMapMap() {
         Map<String, Map<String, String>> columns = new LinkedHashMap<>();
 
         Map<String, String> fullNameProps = new HashMap<>();
@@ -44,14 +56,7 @@ public class PersonController {
         emailProps.put("field", "email");
         emailProps.put("isLink", "true");
         columns.put("Email", emailProps);
-
-        model.addAttribute("title", "Person");
-        model.addAttribute("columns", columns);
-        model.addAttribute("persons", personsPage.getContent());
-        model.addAttribute("totalPages", personsPage.getTotalPages());
-        model.addAttribute("sizePage", size);
-        model.addAttribute("currentPage", page);
-        return "person";
+        return columns;
     }
 
     @GetMapping("/get")

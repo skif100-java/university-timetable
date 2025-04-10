@@ -12,6 +12,7 @@ import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.service.LessonService;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,52 @@ public class LessonController {
                          @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<LessonDTO> lessonsPage = lessonService.findAllAsDTO(pageable);
+
+        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
+
+        Map<String, String> lessonTypeProps = new HashMap<>();
+        lessonTypeProps.put("field", "typeLesson");
+        lessonTypeProps.put("isLink", "true");
+        columns.put("Lesson Type", lessonTypeProps);
+
+        Map<String, String> startTimeProps = new HashMap<>();
+        startTimeProps.put("field", "startTime");
+        startTimeProps.put("isDate", "true");
+        startTimeProps.put("format", "dd.MM.yyyy. HH.mm");
+        columns.put("Start Time", startTimeProps);
+
+        Map<String, String> endTimeProps = new HashMap<>();
+        endTimeProps.put("field", "endTime");
+        endTimeProps.put("isDate", "true");
+        endTimeProps.put("format", "dd.MM.yyyy. HH.mm");
+        columns.put("End Time", endTimeProps);
+
+        Map<String, String> teacherProps = new HashMap<>();
+        teacherProps.put("parent", "personDTO");
+        teacherProps.put("method", "getFullName");
+        teacherProps.put("isNestedMethod", "true");
+        columns.put("Teacher", teacherProps);
+
+        Map<String, String> roomNameProps = new HashMap<>();
+        roomNameProps.put("parent", "classroomDTO");
+        roomNameProps.put("field", "name");
+        roomNameProps.put("isNested", "true");
+        columns.put("Room", roomNameProps);
+
+        Map<String, String> groupsProps = new HashMap<>();
+        groupsProps.put("field", "groupsDTO");
+        groupsProps.put("listField", "name");
+        groupsProps.put("isList", "true");
+        columns.put("Groups", groupsProps);
+
+        Map<String, String> courseProps = new HashMap<>();
+        courseProps.put("parent", "courseDTO");
+        courseProps.put("field", "name");
+        courseProps.put("isNested", "true");
+        columns.put("Course", courseProps);
+
+        model.addAttribute("title", "Lesson");
+        model.addAttribute("columns", columns);
         model.addAttribute("lessons", lessonsPage.getContent());
         model.addAttribute("totalPages", lessonsPage.getTotalPages());
         model.addAttribute("sizePage", size);

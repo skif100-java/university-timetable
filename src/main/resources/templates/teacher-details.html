@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org">
-<head th:replace="~{fragments/layout-details :: head('Teacher Details')}" ></head>
+<head th:replace="~{fragments/layout-details :: head('Classroom Details')}"></head>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
-  <div th:replace="~{fragments/layout-details :: entityDetails('Teacher Details', ${teacherDetails})}"></div>
+<div th:replace="~{fragments/tables :: details(${title}, ${teacherDetails}, ${backUrl})}"></div>
 </body>
 <footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

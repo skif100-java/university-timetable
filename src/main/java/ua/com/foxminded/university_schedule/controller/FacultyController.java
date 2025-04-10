@@ -12,6 +12,7 @@ import ua.com.foxminded.university_schedule.dto.FacultyDTO;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.service.FacultyService;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,22 @@ public class FacultyController {
                          @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<FacultyDTO> facultiesPage = facultyService.findAllAsDTO(pageable);
+
+        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
+
+        Map<String, String> facultyNameProps = new HashMap<>();
+        facultyNameProps.put("field", "name");
+        facultyNameProps.put("isLink", "true");
+        columns.put("Faculty Name", facultyNameProps);
+
+        Map<String, String> groupsNameProps = new HashMap<>();
+        groupsNameProps.put("field", "groupsDTO");
+        groupsNameProps.put("listField", "name");
+        groupsNameProps.put("isList", "true");
+        columns.put("Groups Name", groupsNameProps);
+
+        model.addAttribute("title", "Faculty");
+        model.addAttribute("columns", columns);
         model.addAttribute("faculties", facultiesPage.getContent());
         model.addAttribute("totalPages", facultiesPage.getTotalPages());
         model.addAttribute("sizePage", size);

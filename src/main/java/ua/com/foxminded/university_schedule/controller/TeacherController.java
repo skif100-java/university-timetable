@@ -11,6 +11,7 @@ import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,26 @@ public class TeacherController {
                          @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<TeacherDTO> teachersPage = teacherService.findAllAsDTO(pageable);
+
+        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
+
+        Map<String, String> fullNameProps = new HashMap<>();
+        fullNameProps.put("field1", "firstName");
+        fullNameProps.put("field2", "lastName");
+        fullNameProps.put("isConcat", "true");
+        columns.put("Full Name", fullNameProps);
+
+        Map<String, String> emailProps = new HashMap<>();
+        emailProps.put("field", "email");
+        emailProps.put("isLink", "true");
+        columns.put("Email", emailProps);
+
+        Map<String, String> degreeProps = new HashMap<>();
+        degreeProps.put("field", "degree");
+        columns.put("Degree", degreeProps);
+
+        model.addAttribute("title", "Teacher");
+        model.addAttribute("columns", columns);
         model.addAttribute("teachers", teachersPage.getContent());
         model.addAttribute("totalPages", teachersPage.getTotalPages());
         model.addAttribute("sizePage", size);
@@ -69,6 +90,6 @@ public class TeacherController {
         return lessonDTOs.stream()
                 .map(LessonDTO::getTypeLesson)
                 .reduce((c1, c2) -> c1 + ", " + c2)
-                .orElse("No course");
+                .orElse("No Lesson");
     }
 }

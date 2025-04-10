@@ -37,10 +37,29 @@
             </ul>
           </div>
 
+          <div th:if="${column.value.get('isListConcat')}">
+            <ul>
+              <li th:each="listItem : ${item[column.value.get('field')]}"
+                  th:text="${listItem[column.value.get('field1')] + ' ' + listItem[column.value.get('field2')]}"></li>
+            </ul>
+          </div>
+
+          <div th:if="${column.value.get('isNestedMethod')}">
+                      <span th:text="${item[column.value.get('parent')][column.value.get('method')]}"></span>
+          </div>
+
+          <div th:if="${column.value.get('isNested')}">
+            <span th:text="${item[column.value.get('parent')] != null ?
+                  item[column.value.get('parent')][column.value.get('field')] : ''}"></span>
+          </div>
+
           <div th:if="${!column.value.containsKey('isLink') &&
                         !column.value.containsKey('isDate') &&
                         !column.value.containsKey('isConcat') &&
-                        !column.value.containsKey('isList')}">
+                        !column.value.containsKey('isList') &&
+                        !column.value.containsKey('isListConcat') &&
+                        !column.value.containsKey('isNestedMethod') &&
+                        !column.value.containsKey('isNested')}">
             <span th:text="${item[column.value.get('field')]}"></span>
           </div>
 
