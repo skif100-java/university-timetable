@@ -12,7 +12,6 @@ import ua.com.foxminded.university_schedule.dto.FacultyDTO;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.service.FacultyService;
 
-import java.util.Arrays;
 import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
