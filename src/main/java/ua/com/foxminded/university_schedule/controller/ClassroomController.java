@@ -29,16 +29,7 @@ public class ClassroomController {
         Pageable pageable = PageRequest.of(page, size);
         Page<ClassroomDTO> classroomsPage = classroomService.findAllAsDTO(pageable);
 
-        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
-
-        Map<String, String> roomNameProps = new HashMap<>();
-        roomNameProps.put("field", "name");
-        roomNameProps.put("isLink", "true");
-        columns.put("Room Name", roomNameProps);
-
-        Map<String, String> roomFloorProps = new HashMap<>();
-        roomFloorProps.put("field", "floor");
-        columns.put("Floor", roomFloorProps);
+        Map<String, Map<String, String>> columns = getClassroomColumnDefinitions();
 
         model.addAttribute("title", "Classroom");
         model.addAttribute("columns", columns);
@@ -49,7 +40,6 @@ public class ClassroomController {
 
         return "classroom";
     }
-
 
     @PostMapping("/add")
     public String add(@ModelAttribute ClassroomDTO classroomDTO) {
@@ -85,5 +75,19 @@ public class ClassroomController {
                 .map(LessonDTO::getTypeLesson)
                 .reduce((l1, l2) -> l1 + ", " + l2)
                 .orElse("No Lesson");
+    }
+
+    private Map<String, Map<String, String>> getClassroomColumnDefinitions() {
+        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
+
+        Map<String, String> roomNameProps = new HashMap<>();
+        roomNameProps.put("field", "name");
+        roomNameProps.put("isLink", "true");
+        columns.put("Room Name", roomNameProps);
+
+        Map<String, String> roomFloorProps = new HashMap<>();
+        roomFloorProps.put("field", "floor");
+        columns.put("Floor", roomFloorProps);
+        return columns;
     }
 }

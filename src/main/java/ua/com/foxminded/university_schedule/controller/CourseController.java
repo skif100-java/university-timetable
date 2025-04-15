@@ -30,16 +30,7 @@ public class CourseController {
         Pageable pageable = PageRequest.of(page, size);
         Page<CourseDTO> coursesPage = courseService.findAllAsDTO(pageable);
 
-        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
-
-        Map<String, String> courseNameProps = new HashMap<>();
-        courseNameProps.put("field", "name");
-        courseNameProps.put("isLink", "true");
-        columns.put("Course Name", courseNameProps);
-
-        Map<String, String> courseDescriptionProps = new HashMap<>();
-        courseDescriptionProps.put("field", "description");
-        columns.put("Course Description", courseDescriptionProps);
+        Map<String, Map<String, String>> columns = getCourseColumnDefinitions();
 
         model.addAttribute("title", "Course");
         model.addAttribute("columns", columns);
@@ -47,6 +38,7 @@ public class CourseController {
         model.addAttribute("totalPages", coursesPage.getTotalPages());
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
+
         return "course";
     }
 
@@ -76,5 +68,20 @@ public class CourseController {
     @DeleteMapping("/delete")
     public void deleteById(@RequestParam int id) {
         courseService.deleteById(id);
+    }
+
+    private Map<String, Map<String, String>> getCourseColumnDefinitions() {
+        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
+
+        Map<String, String> courseNameProps = new HashMap<>();
+        courseNameProps.put("field", "name");
+        courseNameProps.put("isLink", "true");
+        columns.put("Course Name", courseNameProps);
+
+        Map<String, String> courseDescriptionProps = new HashMap<>();
+        courseDescriptionProps.put("field", "description");
+        columns.put("Course Description", courseDescriptionProps);
+
+        return columns;
     }
 }

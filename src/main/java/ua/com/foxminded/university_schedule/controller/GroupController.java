@@ -23,6 +23,9 @@ import java.util.Map;
 @RequestMapping("/group")
 public class GroupController {
 
+    private static final String FIELD = "field";
+    private static final String TRUE = "true";
+
     private final GroupService groupService;
 
     public GroupController(GroupService groupService) {
@@ -36,25 +39,7 @@ public class GroupController {
         Pageable pageable = PageRequest.of(page, size);
         Page<GroupDTO> groupsPage = groupService.findAllAsDTO(pageable);
 
-        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
-
-        Map<String, String> groupNameProps = new HashMap<>();
-        groupNameProps.put("field", "name");
-        groupNameProps.put("isLink", "true");
-        columns.put("Group Name", groupNameProps);
-
-        Map<String, String> coursesNameProps = new HashMap<>();
-        coursesNameProps.put("field", "coursesDTO");
-        coursesNameProps.put("listField", "name");
-        coursesNameProps.put("isList", "true");
-        columns.put("Course Name", coursesNameProps);
-
-        Map<String, String> studentsNameProps = new HashMap<>();
-        studentsNameProps.put("field", "personsDTO");
-        studentsNameProps.put("field1", "firstName");
-        studentsNameProps.put("field2", "lastName");
-        studentsNameProps.put("isListConcat", "true");
-        columns.put("Students", studentsNameProps);
+        Map<String, Map<String, String>> columns = getGroupColumnDefinitions();
 
         model.addAttribute("title", "Group");
         model.addAttribute("columns", columns);
@@ -90,8 +75,31 @@ public class GroupController {
 
     private String collectStudentsName(List<PersonDTO> personsDTO) {
         return personsDTO.stream()
-                .map(personDTO -> personDTO.getFirstName() + " " + personDTO.getLastName())
+                .map(PersonDTO::getFullName)
                 .reduce((p1, p2) -> p1 + ", " + p2)
                 .orElse("No student");
+    }
+
+    private Map<String, Map<String, String>> getGroupColumnDefinitions() {
+        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
+
+        Map<String, String> groupNameProps = new HashMap<>();
+        groupNameProps.put(FIELD, "name");
+        groupNameProps.put("isLink", "true");
+        columns.put("Group Name", groupNameProps);
+
+        Map<String, String> coursesNameProps = new HashMap<>();
+        coursesNameProps.put(FIELD, "coursesDTO");
+        coursesNameProps.put("listField", "name");
+        coursesNameProps.put("isList", TRUE);
+        columns.put("Course Name", coursesNameProps);
+
+        Map<String, String> studentsNameProps = new HashMap<>();
+        studentsNameProps.put(FIELD, "personsDTO");
+        studentsNameProps.put("field1", "firstName");
+        studentsNameProps.put("field2", "lastName");
+        studentsNameProps.put("isListConcat", TRUE);
+        columns.put("Students", studentsNameProps);
+        return columns;
     }
 }
