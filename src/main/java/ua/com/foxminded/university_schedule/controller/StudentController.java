@@ -32,18 +32,7 @@ public class StudentController {
         Pageable pageable = PageRequest.of(page, size);
         Page<StudentDTO> studentsPage = studentService.findAllAsDTO(pageable);
 
-        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
-
-        Map<String, String> fullNameProps = new HashMap<>();
-        fullNameProps.put("field1", "firstName");
-        fullNameProps.put("field2", "lastName");
-        fullNameProps.put("isConcat", "true");
-        columns.put("Full Name", fullNameProps);
-
-        Map<String, String> emailProps = new HashMap<>();
-        emailProps.put("field", "email");
-        emailProps.put("isLink", "true");
-        columns.put("Email", emailProps);
+        Map<String, Map<String, String>> columns = getStudentColumnDefinitions();
 
         model.addAttribute("title", "Student");
         model.addAttribute("columns", columns);
@@ -51,6 +40,7 @@ public class StudentController {
         model.addAttribute("totalPages", studentsPage.getTotalPages());
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
+
         return "student";
     }
 
@@ -68,5 +58,22 @@ public class StudentController {
         model.addAttribute("backUrl", "/student");
 
         return "student-details";
+    }
+
+    private Map<String, Map<String, String>> getStudentColumnDefinitions() {
+        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
+
+        Map<String, String> fullNameProps = new HashMap<>();
+        fullNameProps.put("field1", "firstName");
+        fullNameProps.put("field2", "lastName");
+        fullNameProps.put("isConcat", "true");
+        columns.put("Full Name", fullNameProps);
+
+        Map<String, String> emailProps = new HashMap<>();
+        emailProps.put("field", "email");
+        emailProps.put("isLink", "true");
+        columns.put("Email", emailProps);
+
+        return columns;
     }
 }
