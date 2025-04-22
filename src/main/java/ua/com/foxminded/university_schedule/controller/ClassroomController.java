@@ -29,10 +29,6 @@ public class ClassroomController {
         Pageable pageable = PageRequest.of(page, size);
         Page<ClassroomDTO> classroomsPage = classroomService.findAllAsDTO(pageable);
 
-        Map<String, Map<String, String>> columns = getClassroomColumnDefinitions();
-
-        model.addAttribute("title", "Classroom");
-        model.addAttribute("columns", columns);
         model.addAttribute("classrooms", classroomsPage.getContent());
         model.addAttribute("totalPages", classroomsPage.getTotalPages());
         model.addAttribute("sizePage", size);
@@ -53,41 +49,12 @@ public class ClassroomController {
     @GetMapping("/get")
     public String getId(Model model, @RequestParam int id) {
         ClassroomDTO classroomDTO = classroomService.findByIdAsDTO(id);
-        String lessonsType = listLessonsType(classroomDTO.getLessonsDTO());
-
-        Map<String, Object> classroomDetails = new LinkedHashMap<>();
-        classroomDetails.put("Classroom Name", classroomDTO.getName());
-        classroomDetails.put("Floor", classroomDTO.getFloor());
-        classroomDetails.put("Lessons", lessonsType);
-
-        model.addAttribute("classroomDetails", classroomDetails);
-        model.addAttribute("backUrl", "/classroom");
+        model.addAttribute("classroomDetails", classroomDTO);
         return "classroom-details";
     }
 
     @DeleteMapping("/delete")
     public void delete(@RequestParam int id) {
         classroomService.deleteById(id);
-    }
-
-    private String listLessonsType(List<LessonDTO> lessonDTOs) {
-        return lessonDTOs.stream()
-                .map(LessonDTO::getTypeLesson)
-                .reduce((l1, l2) -> l1 + ", " + l2)
-                .orElse("No Lesson");
-    }
-
-    private Map<String, Map<String, String>> getClassroomColumnDefinitions() {
-        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
-
-        Map<String, String> roomNameProps = new HashMap<>();
-        roomNameProps.put("field", "name");
-        roomNameProps.put("isLink", "true");
-        columns.put("Room Name", roomNameProps);
-
-        Map<String, String> roomFloorProps = new HashMap<>();
-        roomFloorProps.put("field", "floor");
-        columns.put("Floor", roomFloorProps);
-        return columns;
     }
 }

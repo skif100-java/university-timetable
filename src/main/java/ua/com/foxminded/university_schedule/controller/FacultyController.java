@@ -34,10 +34,6 @@ public class FacultyController {
         Pageable pageable = PageRequest.of(page, size);
         Page<FacultyDTO> facultiesPage = facultyService.findAllAsDTO(pageable);
 
-        Map<String, Map<String, String>> columns = getFacultyColumnDefinitions();
-
-        model.addAttribute("title", "Faculty");
-        model.addAttribute("columns", columns);
         model.addAttribute("faculties", facultiesPage.getContent());
         model.addAttribute("totalPages", facultiesPage.getTotalPages());
         model.addAttribute("sizePage", size);
@@ -48,37 +44,8 @@ public class FacultyController {
     @GetMapping("/get")
     public String get(Model model, int id) {
         FacultyDTO facultyDTO = facultyService.findByIdAsDTO(id);
-        String groupsName = listGroupsName(facultyDTO.getGroupsDTO());
 
-        Map<String, Object> facultyDetails = new LinkedHashMap<>();
-        facultyDetails.put("Name", facultyDTO.getName());
-        facultyDetails.put("Groups Name", groupsName);
-
-        model.addAttribute("facultyDetails", facultyDetails);
-        model.addAttribute("backUrl", "/faculty");
+        model.addAttribute("facultyDetails", facultyDTO);
         return "faculty-details";
-    }
-
-    private String listGroupsName(List<GroupDTO> groupDTOS) {
-        return groupDTOS.stream()
-                .map(GroupDTO::getName)
-                .reduce((g1, g2) -> g1 + ", " + g2)
-                .orElse("No Group");
-    }
-
-    private Map<String, Map<String, String>> getFacultyColumnDefinitions() {
-        Map<String, Map<String, String>> columns = new LinkedHashMap<>();
-
-        Map<String, String> facultyNameProps = new HashMap<>();
-        facultyNameProps.put("field", "name");
-        facultyNameProps.put("isLink", "true");
-        columns.put("Faculty Name", facultyNameProps);
-
-        Map<String, String> groupsNameProps = new HashMap<>();
-        groupsNameProps.put("field", "groupsDTO");
-        groupsNameProps.put("listField", "name");
-        groupsNameProps.put("isList", "true");
-        columns.put("Groups Name", groupsNameProps);
-        return columns;
     }
 }

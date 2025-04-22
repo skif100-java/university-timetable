@@ -13,8 +13,4 @@ public class PersonDTO {
     private String firstName;
     private String lastName;
     private String email;
-
-    public String getFullName() {
-        return firstName + " " + lastName;
-    }
 }
