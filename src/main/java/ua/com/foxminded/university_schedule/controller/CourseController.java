@@ -9,10 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
 import ua.com.foxminded.university_schedule.service.CourseService;
 
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 @Controller
 @RequestMapping("/course")
 public class CourseController {

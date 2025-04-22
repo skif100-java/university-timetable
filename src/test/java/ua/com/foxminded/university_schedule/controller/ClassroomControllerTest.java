@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
+import ua.com.foxminded.university_schedule.dto.CourseDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.service.ClassroomService;
 
@@ -42,7 +43,7 @@ class ClassroomControllerTest {
                 .param("size", "5"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("classroom"))
-                .andExpect(model().attributeExists("title", "columns", "classrooms", "totalPages", "sizePage", "currentPage"))
+                .andExpect(model().attributeExists("classrooms", "totalPages", "sizePage", "currentPage"))
                 .andExpect(model().attribute("classrooms", hasSize(2)));
 
     }
@@ -50,8 +51,10 @@ class ClassroomControllerTest {
     @Test
     void getId_ShouldReturnDetailsView_WhenIdIsGiven() throws Exception {
         int classroomId = 4;
-        LessonDTO lesson1 = LessonDTO.builder().typeLesson("LECTURE").build();
-        LessonDTO lesson2 = LessonDTO.builder().typeLesson("LAB").build();
+        CourseDTO course1 = CourseDTO.builder().name("Computer Science").build();
+        CourseDTO course2 = CourseDTO.builder().name("Physics").build();
+        LessonDTO lesson1 = LessonDTO.builder().typeLesson("LECTURE").courseDTO(course1).build();
+        LessonDTO lesson2 = LessonDTO.builder().typeLesson("LAB").courseDTO(course2).build();
 
         List<LessonDTO> lessonsDTO = Arrays.asList(lesson1, lesson2);
         ClassroomDTO classroomDTO = ClassroomDTO.builder().id(4).name("B404").floor(4).lessonsDTO(lessonsDTO).build();
@@ -62,8 +65,8 @@ class ClassroomControllerTest {
                 .param("id", String.valueOf(classroomId)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("classroom-details"))
-                .andExpect(model().attributeExists("classroomDetails", "backUrl"))
-                .andExpect(model().attribute("backUrl", "/classroom"));
+                .andExpect(model().attributeExists("classroomDetails"))
+                .andExpect(model().attribute("classroomDetails", classroomDTO));
 
         verify(mockClassroomService).findByIdAsDTO(classroomId);
     }

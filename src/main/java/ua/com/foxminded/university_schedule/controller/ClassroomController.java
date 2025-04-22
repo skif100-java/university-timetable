@@ -7,10 +7,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
-import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.service.ClassroomService;
 
-import java.util.*;
 
 @Controller
 @RequestMapping("/classroom")

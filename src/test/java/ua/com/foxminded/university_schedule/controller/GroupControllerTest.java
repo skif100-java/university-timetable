@@ -57,7 +57,7 @@ class GroupControllerTest {
                 .param("size", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("group"))
-                .andExpect(model().attributeExists("title", "columns", "groups", "totalPages", "sizePage", "currentPage"))
+                .andExpect(model().attributeExists("groups", "totalPages", "sizePage", "currentPage"))
                 .andExpect(model().attribute("groups", hasSize(1)));
     }
 
@@ -86,8 +86,8 @@ class GroupControllerTest {
                 .param("id", String.valueOf(groupId)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("group-details"))
-                .andExpect(model().attributeExists("groupDetails", "backUrl"))
-                .andExpect(model().attribute("backUrl", "/group"));
+                .andExpect(model().attributeExists("groupDetails"))
+                .andExpect(model().attribute("groupDetails", groupDTO));
 
         verify(mockGroupService).findByIdAsDTO(groupId);
     }

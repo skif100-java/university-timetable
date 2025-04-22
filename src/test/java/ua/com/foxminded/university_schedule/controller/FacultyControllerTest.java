@@ -49,7 +49,7 @@ class FacultyControllerTest {
                 .param("size", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("faculty"))
-                .andExpect(model().attributeExists("title", "columns", "faculties", "totalPages", "sizePage", "currentPage"))
+                .andExpect(model().attributeExists("faculties", "totalPages", "sizePage", "currentPage"))
                 .andExpect(model().attribute("faculties", hasSize(2)));
     }
 
@@ -67,8 +67,8 @@ class FacultyControllerTest {
                 .param("id", String.valueOf(facultyId)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("faculty-details"))
-                .andExpect(model().attributeExists("facultyDetails", "backUrl"))
-                .andExpect(model().attribute("backUrl", "/faculty"));
+                .andExpect(model().attributeExists("facultyDetails"))
+                .andExpect(model().attribute("facultyDetails", facultyDTO));
 
         verify(mockFacultyService).findByIdAsDTO(facultyId);
     }

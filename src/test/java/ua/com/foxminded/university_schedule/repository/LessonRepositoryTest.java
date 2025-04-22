@@ -23,7 +23,7 @@ class LessonRepositoryTest {
     @Test
     void findByTeacherAndStartTime_ShouldReturnLesson_WhenAllParametersExists() {
 
-        LocalDateTime expectedTime = LocalDateTime.of(1970, 1, 1, 8, 0, 0);
+        LocalDateTime expectedTime = LocalDateTime.of(2025, 4, 22, 8, 0, 0);
         Teacher expectedTeacher = new Teacher(2, "Jane", "Smith", "janesmith@example.com", TEACHER, "password123", "Professor");
 
         Optional<Lesson> foundLesson = lessonRepository.findByTeacherAndStartTime(expectedTeacher, expectedTime);

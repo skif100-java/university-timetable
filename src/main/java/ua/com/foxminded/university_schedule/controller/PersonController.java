@@ -11,10 +11,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.service.PersonService;
 
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 @Controller
 @RequestMapping("/person")
 public class PersonController {

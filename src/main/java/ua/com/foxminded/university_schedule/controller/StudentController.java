@@ -11,10 +11,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import ua.com.foxminded.university_schedule.dto.StudentDTO;
 import ua.com.foxminded.university_schedule.service.StudentService;
 
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 @Controller
 @RequestMapping("/student")
 public class StudentController {

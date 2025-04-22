@@ -49,7 +49,7 @@ class CourseControllerTest {
                 .param("size", "10"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("course"))
-                .andExpect(model().attributeExists("title", "columns", "courses", "totalPages", "sizePage", "currentPage"))
+                .andExpect(model().attributeExists("courses", "totalPages", "sizePage", "currentPage"))
                 .andExpect(model().attribute("courses", hasSize(2)));
     }
 
@@ -68,7 +68,7 @@ class CourseControllerTest {
                 .param("id", String.valueOf(courseId)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("course-details"))
-                .andExpect(model().attributeExists("courseDetails", "backUrl"))
-                .andExpect(model().attribute("backUrl", "/course"));
+                .andExpect(model().attributeExists("courseDetails"))
+                .andExpect(model().attribute("courseDetails", courseDTO));
     }
 }

@@ -52,7 +52,7 @@ class StudentControllerTest {
                         .param("size", "5"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("student"))
-                .andExpect(model().attributeExists("title", "columns", "students", "totalPages", "sizePage", "currentPage"))
+                .andExpect(model().attributeExists("students", "totalPages", "sizePage", "currentPage"))
                 .andExpect(model().attribute("students", hasSize(2)));
 
     }
@@ -76,8 +76,8 @@ class StudentControllerTest {
                         .param("id", String.valueOf(studentId)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("student-details"))
-                .andExpect(model().attributeExists("studentDetails", "backUrl"))
-                .andExpect(model().attribute("backUrl", "/student"));
+                .andExpect(model().attributeExists("studentDetails"))
+                .andExpect(model().attribute("studentDetails", studentDTO));
 
         verify(mockStudentService).findByIdAsDTO(studentId);
     }
