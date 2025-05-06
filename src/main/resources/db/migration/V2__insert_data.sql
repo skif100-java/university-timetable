@@ -1,7 +1,7 @@
 INSERT INTO university.persons (first_name, last_name, email, role, password)
 VALUES
-('John', 'Doe', 'johndoe@example.com', 'STUDENT', 'password123'),
-('Jane', 'Smith', 'janesmith@example.com', 'TEACHER', 'password123'),
+('John', 'Doe', 'johndoe@example.com', 'STUDENT', '{noop}password123'),
+('Jane', 'Smith', 'janesmith@example.com', 'TEACHER', '{noop}password123'),
 ('Alice', 'Johnson', 'alicejohnson@example.com', 'STUDENT', 'password123'),
 ('Bob', 'Brown', 'bobbrown@example.com', 'TEACHER', 'password123'),
 ('Charlie', 'Davis', 'charliedavis@example.com', 'STUDENT', 'password123'),
@@ -11,7 +11,8 @@ VALUES
 ('Bobi', 'Borrow', 'bobiborrow@example.com', 'STUDENT', 'password123'),
 ('Charly', 'Chaplin', 'charlychaplin@example.com', 'STUDENT', 'password123'),
 ('Jack', 'Post', 'jackpost@example.com', 'TEACHER', 'password123'),
-('Alisa', 'Tulo', 'alisatulo@example.com', 'TEACHER', 'password123');
+('Alisa', 'Tulo', 'alisatulo@example.com', 'TEACHER', 'password123'),
+('Karl', 'Mood', 'mood@example.com', 'ADMIN', '{noop}d123');
 
 INSERT INTO university.faculties (name)
 VALUES

@@ -52,7 +52,8 @@ public class ClassroomController {
     }
 
     @DeleteMapping("/delete")
-    public void delete(@RequestParam int id) {
+    public String delete(@RequestParam int id) {
         classroomService.deleteById(id);
+        return "redirect:/classroom";
     }
 }

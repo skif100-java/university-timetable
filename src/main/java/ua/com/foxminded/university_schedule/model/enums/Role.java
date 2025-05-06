@@ -1,5 +1,12 @@
 package ua.com.foxminded.university_schedule.model.enums;
 
-public enum Role {
-	TEACHER, STUDENT, ADMIN
+import org.springframework.security.core.GrantedAuthority;
+
+public enum Role implements GrantedAuthority {
+	TEACHER, STUDENT, ADMIN;
+
+	@Override
+	public String getAuthority() {
+		return name();
+	}
 }
