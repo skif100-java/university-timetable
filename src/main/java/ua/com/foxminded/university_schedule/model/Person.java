@@ -17,6 +17,12 @@ import java.io.Serializable;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class Person implements Serializable {
 
+	public Person(String firstName, String lastName, String email) {
+		this.firstName = firstName;
+		this.lastName = lastName;
+		this.email = email;
+	}
+
 	@Serial
 	private static final long serialVersionUID = 1L;
 

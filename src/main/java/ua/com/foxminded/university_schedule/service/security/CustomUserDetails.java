@@ -18,6 +18,14 @@ public class CustomUserDetails implements UserDetails {
         this.person = person;
     }
 
+    public Person getPerson() {
+        return person;
+    }
+
+    public int getId() {
+        return person.getId();
+    }
+
     public String getFirstName() {
         return person.getFirstName();
     }

@@ -1,18 +1,18 @@
 INSERT INTO university.persons (first_name, last_name, email, role, password)
 VALUES
-('John', 'Doe', 'johndoe@example.com', 'STUDENT', '{noop}password123'),
-('Jane', 'Smith', 'janesmith@example.com', 'TEACHER', '{noop}password123'),
-('Alice', 'Johnson', 'alicejohnson@example.com', 'STUDENT', 'password123'),
-('Bob', 'Brown', 'bobbrown@example.com', 'TEACHER', 'password123'),
-('Charlie', 'Davis', 'charliedavis@example.com', 'STUDENT', 'password123'),
-('Joel', 'Dock', 'joeldock@example.com', 'STUDENT', 'password123'),
-('Janis', 'Swift', 'janisswift@example.com', 'STUDENT', 'password123'),
-('Ali', 'John', 'alijohn@example.com', 'STUDENT', 'password123'),
-('Bobi', 'Borrow', 'bobiborrow@example.com', 'STUDENT', 'password123'),
-('Charly', 'Chaplin', 'charlychaplin@example.com', 'STUDENT', 'password123'),
-('Jack', 'Post', 'jackpost@example.com', 'TEACHER', 'password123'),
-('Alisa', 'Tulo', 'alisatulo@example.com', 'TEACHER', 'password123'),
-('Karl', 'Mood', 'mood@example.com', 'ADMIN', '{noop}d123');
+('John', 'Doe', 'johndoe@example.com', 'STUDENT', '{bcrypt}$2a$10$zIfznvIhDBabRalWlf7cRe34Lxwv7Kkv3Rs215Bq1Y62UfKjA1RgS'),
+('Jane', 'Smith', 'janesmith@example.com', 'TEACHER', '{bcrypt}$2a$10$/S/1vPdUIhWmX/dWHT/hxOL1NobCKsHsGc8UpMVpXMSHmD/xFQGqa'),
+('Alice', 'Johnson', 'alicejohnson@example.com', 'STUDENT', '{bcrypt}$2a$10$WIXnJNvwSXzA9JIH/aSYee/qmizujG/vTHYXg8Y4b2VQIUvFoVI2W'),
+('Bob', 'Brown', 'bobbrown@example.com', 'TEACHER', '{bcrypt}$2a$10$Qso4JUtCO04tAmv9H72B9.61Zj7oJQNIIdNyooAU80D7iPI7pHk42'),
+('Charlie', 'Davis', 'charliedavis@example.com', 'STUDENT', '{bcrypt}$2a$10$oThQSti7mi8NkR8ewUoUi.y534iCutRu.4509yyyXdu0Fb97i7VwG'),
+('Joel', 'Dock', 'joeldock@example.com', 'STUDENT', '{bcrypt}$2a$10$FBiCX9mbWZt/V5NeYIu0F.PGC7ShRpDMVYFiVm9N4LENt7psv5yvu'),
+('Janis', 'Swift', 'janisswift@example.com', 'STUDENT', '{bcrypt}$2a$10$M3bZvM5haA0ys9BWp7zNyuuEXn7gx0SqL70dnCuCIQpdS8ydlhA4O'),
+('Ali', 'John', 'alijohn@example.com', 'STUDENT', '{bcrypt}$2a$10$yogeUkEMf1.MiMY.miOMZOuL2NY0ltfEpmPDuSAyR.G8nPFuGoFIy'),
+('Bobi', 'Borrow', 'bobiborrow@example.com', 'STUDENT', '{bcrypt}$2a$10$ljylt/EVECeRiK4aCzjR0uEIeR85miLYRp4Kl2jrG6ur/XjQm6JdG'),
+('Charly', 'Chaplin', 'charlychaplin@example.com', 'STUDENT', '{bcrypt}$2a$10$DXKrmCjdrfRQvFzAgFZL1OVJYJ27ikfe/bBLOO4TYqiEEW7uMpcDy'),
+('Jack', 'Post', 'jackpost@example.com', 'TEACHER', '{bcrypt}$2a$10$m0owBd.E7ck3R0XHY8C/MOQU5Mm8Ni/q.QluskEWiwjkMOei4wR.2'),
+('Alisa', 'Tulo', 'alisatulo@example.com', 'TEACHER', '{bcrypt}$2a$10$Q8Rnp.JOiH25vUwyRXFBGOFO7nUltuu9yQSJthNAFu8lRZlErjpvq'),
+('Karl', 'Mood', 'mood@example.com', 'ADMIN', '{bcrypt}$2a$10$QgQ.vJxJhxFJAI29VKWNXOwM.MePhd8Qc6iQfFPAgY2ZpSZmFU90O');
 
 INSERT INTO university.faculties (name)
 VALUES

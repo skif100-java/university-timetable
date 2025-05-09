@@ -14,6 +14,8 @@ import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.repository.PersonRepository;
 import ua.com.foxminded.university_schedule.service.PersonService;
 
+import java.util.List;
+
 @Service
 public class PersonServiceImpl implements PersonService {
 
@@ -31,7 +33,7 @@ public class PersonServiceImpl implements PersonService {
     @Override
     public PersonDTO findByEmailAsDTO(String email) {
         Person person = personRepository.findByEmail(email)
-                .orElseThrow(() -> new EntityAlreadyExistsException(PERSON, email));
+                .orElseThrow(() -> new EntityNotFoundException(PERSON, email));
         return personDTOConverter.toPersonDTO(person);
     }
 
@@ -42,6 +44,25 @@ public class PersonServiceImpl implements PersonService {
         checkIfExists(person);
         LOGGER.debug("Person saved");
         personRepository.save(person);
+    }
+
+    @Transactional
+    @Override
+    public void saveAll(List<Person> persons){
+        personRepository.saveAll(persons);
+    }
+
+    @Transactional
+    @Override
+    public void update(PersonDTO personDTO) {
+        Person person = personRepository.findById(personDTO.getId())
+                .orElseThrow(() -> new EntityNotFoundException(PERSON, personDTO.getId()));
+
+        person.setFirstName(personDTO.getFirstName());
+        person.setLastName(personDTO.getLastName());
+        person.setEmail(personDTO.getEmail());
+        personRepository.save(person);
+        LOGGER.debug("Person updated");
     }
 
     @Override

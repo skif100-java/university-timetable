@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS  university.persons
     last_name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     role VARCHAR(24) NOT NULL,
-    password VARCHAR(128) DEFAULT '{noop}123'
+    password VARCHAR(128) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS university.faculties

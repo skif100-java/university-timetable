@@ -19,7 +19,7 @@
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="d-flex align-items-center ms-auto">
-            <span class="navbar-text text-light me-3" th:text="${currentUser.firstName + ' ' + currentUser.lastName}">Ім'я Прізвище</span>
+            <a class="navbar-text text-light me-3" th:href="@{/admin/profile}" th:text="|${currentUser.firstName} ${currentUser.lastName}|"></a>
         <form th:action="@{/logout}" method="post" class="ms-3">
             <button type="submit" class="btn btn-outline-light">Logout</button>
         </form>
