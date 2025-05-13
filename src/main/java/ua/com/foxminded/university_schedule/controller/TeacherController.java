@@ -13,6 +13,9 @@ import ua.com.foxminded.university_schedule.service.TeacherService;
 @RequestMapping("/teacher")
 public class TeacherController {
 
+    private static final String TEACHERS_VIEW = "teacher";
+    private static final String TEACHER_DETAILS_VIEW = "teacher-details";
+
     private final TeacherService teacherService;
 
     public TeacherController(TeacherService teacherService) {
@@ -31,13 +34,13 @@ public class TeacherController {
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
 
-        return "teacher";
+        return TEACHERS_VIEW;
     }
 
     @GetMapping("/get")
     public String getId(Model model, @RequestParam int id) {
         TeacherDTO teacherDTO = teacherService.findByIdAsDTO(id);
         model.addAttribute("teacherDetails", teacherDTO);
-        return "teacher-details";
+        return TEACHER_DETAILS_VIEW;
     }
 }

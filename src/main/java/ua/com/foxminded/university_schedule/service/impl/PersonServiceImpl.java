@@ -11,6 +11,7 @@ import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Person;
+import ua.com.foxminded.university_schedule.model.enums.Role;
 import ua.com.foxminded.university_schedule.repository.PersonRepository;
 import ua.com.foxminded.university_schedule.service.PersonService;
 
@@ -61,6 +62,7 @@ public class PersonServiceImpl implements PersonService {
         person.setFirstName(personDTO.getFirstName());
         person.setLastName(personDTO.getLastName());
         person.setEmail(personDTO.getEmail());
+        person.setRole(Role.valueOf(personDTO.getRole()));
         personRepository.save(person);
         LOGGER.debug("Person updated");
     }

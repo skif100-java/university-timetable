@@ -14,6 +14,9 @@ import ua.com.foxminded.university_schedule.service.ClassroomService;
 @RequestMapping("/classroom")
 public class ClassroomController {
 
+    private static final String CLASSROOM_VIEW = "classroom";
+    private static final String CLASSROOM_DETAILS_VIEW = "classroom-details";
+
     private final ClassroomService classroomService;
 
     public ClassroomController(ClassroomService classroomService) {
@@ -32,7 +35,7 @@ public class ClassroomController {
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
 
-        return "classroom";
+        return CLASSROOM_VIEW;
     }
 
     @PostMapping("/add")
@@ -48,7 +51,7 @@ public class ClassroomController {
     public String getId(Model model, @RequestParam int id) {
         ClassroomDTO classroomDTO = classroomService.findByIdAsDTO(id);
         model.addAttribute("classroomDetails", classroomDTO);
-        return "classroom-details";
+        return CLASSROOM_DETAILS_VIEW;
     }
 
     @DeleteMapping("/delete")

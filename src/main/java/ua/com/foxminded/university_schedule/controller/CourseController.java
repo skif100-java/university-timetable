@@ -13,6 +13,9 @@ import ua.com.foxminded.university_schedule.service.CourseService;
 @RequestMapping("/course")
 public class CourseController {
 
+    private static final String COURSES_VIEW = "course";
+    private static final String COURSE_DETAILS_VIEW = "course-details";
+
     private final CourseService courseService;
 
     public CourseController(CourseService courseService) {
@@ -31,7 +34,7 @@ public class CourseController {
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
 
-        return "course";
+        return COURSES_VIEW;
     }
 
     @PostMapping("/add")
@@ -47,7 +50,7 @@ public class CourseController {
     public String getId(Model model, @RequestParam int id) {
         CourseDTO courseDTO = courseService.findByIdAsDTO(id);
         model.addAttribute("courseDetails", courseDTO);
-        return "course-details";
+        return COURSE_DETAILS_VIEW;
     }
 
 

@@ -9,19 +9,33 @@
 </head>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
-<div class="container">
-    <h1 class="center-title">Person Details</h1>
-    <div class="card">
-        <div class="card-body">
-            <h3 class="card-title" th:text="|${personDetails.firstName} ${personDetails.lastName}|">Name</h3>
-            <p class="card-text mb-1"><strong>Email: </strong><span th:text="${personDetails.email}">Email</span></p>
 
-            <div class="mt-1">
-                <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
-            </div>
+<div class="container mt-4">
+    <h2 th:text="|${personDetails.firstName} ${personDetails.lastName}|">Profile</h2>
+    <table class="table table-bordered">
+        <tr>
+            <th>First Name</th>
+            <td th:text="${personDetails.firstName}"></td>
+        </tr>
+        <tr>
+            <th>Last Name</th>
+            <td th:text="${personDetails.lastName}"></td>
+        </tr>
+        <tr>
+            <th>Email</th>
+            <td th:text="${personDetails.email}"></td>
+        </tr>
+        <tr>
+            <th>Role</th>
+            <td th:text="${personDetails.role}"></td>
+        </tr>
+    </table>
 
-        </div>
+    <div class="mt-1">
+        <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
+        <a th:href="@{'/person/profile/edit' (id=${personDetails.id})}" class="btn btn-secondary">Edit Profile</a>
     </div>
+
 </div>
 
 </body>

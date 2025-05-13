@@ -15,6 +15,9 @@ import ua.com.foxminded.university_schedule.service.GroupService;
 @RequestMapping("/group")
 public class GroupController {
 
+    private static final String GROUPS_VIEW = "group";
+    private static final String GROUP_DETAILS_VIEW = "group-details";
+
     private final GroupService groupService;
 
     public GroupController(GroupService groupService) {
@@ -32,13 +35,13 @@ public class GroupController {
         model.addAttribute("totalPages", groupsPage.getTotalPages());
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
-        return "group";
+        return GROUPS_VIEW;
     }
 
     @GetMapping("/get")
     public String get(Model model, int id) {
         GroupDTO groupDTO = groupService.findByIdAsDTO(id);
         model.addAttribute("groupDetails", groupDTO);
-        return "group-details";
+        return GROUP_DETAILS_VIEW;
     }
 }

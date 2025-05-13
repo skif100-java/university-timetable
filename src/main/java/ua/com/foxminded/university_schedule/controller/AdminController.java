@@ -20,6 +20,10 @@ import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 @RequestMapping("/admin")
 public class AdminController {
 
+    private static final String ADMIN_PROFILE_VIEW = "adminProfile";
+    private static final String EDIT_PROFILE_VIEW = "editProfile";
+    private static final String ADMIN_DASHBOARD_VIEW = "adminDashboard";
+
     private final PersonService personService;
     private final AuthenticationUpdateService authenticationUpdateService;
 
@@ -33,19 +37,14 @@ public class AdminController {
     public String showProfile(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
         PersonDTO personDTO = personService.findByIdAsDTO(userDetails.getId());
         model.addAttribute("currentUser", personDTO);
-        return "adminProfile";
+        return ADMIN_PROFILE_VIEW;
     }
 
     @GetMapping("/profile/edit")
     public String editProfileForm(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
-        PersonDTO personDTO = PersonDTO.builder()
-                .id(userDetails.getPerson().getId())
-                .firstName(userDetails.getFirstName())
-                .lastName(userDetails.getLastName())
-                .email(userDetails.getUsername())
-                .build();
+        PersonDTO personDTO = mapToDTO(userDetails);
         model.addAttribute("personDTO", personDTO);
-        return "editProfile";
+        return EDIT_PROFILE_VIEW;
     }
 
    @PostMapping("/profile/edit")
@@ -54,7 +53,7 @@ public class AdminController {
                                      @AuthenticationPrincipal CustomUserDetails userDetails,
                                     HttpServletRequest request){
     if (result.hasErrors()) {
-        return "admin/editProfile";
+        return EDIT_PROFILE_VIEW;
     }
         if (!userDetails.getPerson().getId().equals(personDTO.getId())) {
             throw new AccessDeniedException("You are not allowed to edit another user's profile.");
@@ -64,8 +63,24 @@ public class AdminController {
     return "redirect:/admin/profile";
    }
 
+   @GetMapping("/dashboard")
+   public String showAdminDashboard(@AuthenticationPrincipal CustomUserDetails userDetails, Model model){
+        PersonDTO personDTO = personService.findByEmailAsDTO(userDetails.getUsername());
+        model.addAttribute("personDTO", personDTO);
+        return ADMIN_DASHBOARD_VIEW;
+   }
+
     @GetMapping
     public String redirectToDashboard() {
         return "redirect:/admin/dashboard";
+    }
+
+    private PersonDTO mapToDTO(CustomUserDetails userDetails) {
+        return PersonDTO.builder()
+                .id(userDetails.getPerson().getId())
+                .firstName(userDetails.getFirstName())
+                .lastName(userDetails.getLastName())
+                .email(userDetails.getUsername())
+                .build();
     }
 }

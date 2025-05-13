@@ -1,5 +1,6 @@
 package ua.com.foxminded.university_schedule.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -21,8 +22,13 @@ public class PersonDTO {
     @Size(max = 255)
     private String lastName;
 
+    @Email(message = "Enter a valid email")
     @NotBlank(message = "Email is require")
     @Size(max = 255)
     private String email;
+
+    @NotBlank(message = "Role is require")
+    @Size(max = 20)
+    private String role;
 
 }

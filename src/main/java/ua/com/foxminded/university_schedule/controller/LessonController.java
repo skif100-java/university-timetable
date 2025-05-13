@@ -15,6 +15,9 @@ import ua.com.foxminded.university_schedule.service.LessonService;
 @RequestMapping("/lesson")
 public class LessonController {
 
+    private static final String LESSONS_VIEW = "lesson";
+    private static final String LESSON_DETAILS_VIEW = "lesson-details";
+
     private final LessonService lessonService;
 
     public LessonController(LessonService lessonService) {
@@ -32,13 +35,13 @@ public class LessonController {
         model.addAttribute("totalPages", lessonsPage.getTotalPages());
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
-        return "lesson";
+        return LESSONS_VIEW;
     }
 
     @GetMapping("/get")
     public String get(Model model, int id) {
         LessonDTO lessonDTO = lessonService.findByIdAsDTO(id);
         model.addAttribute("lessonDetails", lessonDTO);
-        return "lesson-details";
+        return LESSON_DETAILS_VIEW;
     }
 }

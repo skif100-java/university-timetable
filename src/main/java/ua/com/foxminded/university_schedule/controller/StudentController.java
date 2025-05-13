@@ -15,6 +15,9 @@ import ua.com.foxminded.university_schedule.service.StudentService;
 @RequestMapping("/student")
 public class StudentController {
 
+    private static final String STUDENTS_VIEW = "student";
+    private static final String STUDENT_DETAILS_VIEW = "student-details";
+
     private final StudentService studentService;
 
     public StudentController(StudentService studentService) {
@@ -33,13 +36,13 @@ public class StudentController {
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
 
-        return "student";
+        return STUDENTS_VIEW;
     }
 
     @GetMapping("/get")
     public String getId(Model model, int id){
         StudentDTO studentDTO = studentService.findByIdAsDTO(id);
         model.addAttribute("studentDetails", studentDTO);
-        return "student-details";
+        return STUDENT_DETAILS_VIEW;
     }
 }
