@@ -6,6 +6,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
@@ -20,6 +21,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 
+@WithMockUser(username = "mood@example.com", roles = {"ADMIN"})
 @WebMvcTest(PersonController.class)
 class PersonControllerTest {
 
@@ -30,7 +32,7 @@ class PersonControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    void getAll_ShouldReturnPersonsView_WhenPageIsRequest() throws Exception {
+    void getProfileAll_ShouldReturnPersonsView_WhenPageIsRequest() throws Exception {
         PersonDTO personDTO1 = PersonDTO.builder()
                 .firstName("Josh")
                 .lastName("Smith")
@@ -57,7 +59,7 @@ class PersonControllerTest {
     }
 
     @Test
-    void getId_ShouldReturnDetailsView_WhenIdIsGiven() throws Exception {
+    void getProfileId_ShouldReturnDetailsView_WhenIdIsGiven() throws Exception {
         int personId = 7;
 
         PersonDTO personDTO = PersonDTO.builder()
@@ -68,7 +70,7 @@ class PersonControllerTest {
                 .build();
         when(mockPersonService.findByIdAsDTO(personId)).thenReturn(personDTO);
 
-        mockMvc.perform(get("/person/get")
+        mockMvc.perform(get("/person/profile")
                         .param("id", String.valueOf(personId)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("person-details"))

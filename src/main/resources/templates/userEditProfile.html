@@ -28,7 +28,7 @@
       <input type="email" id="email" th:field="*{email}" class="form-control">
       <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</div>
     </div>
-    <div class="mb-3">
+    <div class="mb-3"th:if="${#authorization.expression('hasAuthority(''ADMIN'')')}">
       <label for="role">Role</label>
       <div class="text-danger" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Error</div>
       <select class="form-select" id="role" th:field="*{role}">

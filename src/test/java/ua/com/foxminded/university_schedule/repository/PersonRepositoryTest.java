@@ -20,7 +20,8 @@ class PersonRepositoryTest {
 
     @Test
     void findByEmail_ShouldReturnPerson_WhenEmailExists() {
-        Person expectedPerson = new Person("John", "Doe", "johndoe@example.com", STUDENT,  "password123");
+        Person expectedPerson = new Person("John", "Doe", "johndoe@example.com", STUDENT,
+                "{bcrypt}$2a$10$zIfznvIhDBabRalWlf7cRe34Lxwv7Kkv3Rs215Bq1Y62UfKjA1RgS");
         Optional<Person> foundPerson = personRepository.findByEmail(expectedPerson.getEmail());
 
         assertTrue(foundPerson.isPresent());

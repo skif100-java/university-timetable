@@ -29,7 +29,8 @@ class StudentRepositoryTest {
     @Test
     void findByGroup_ShouldReturnStudents_WhenGroupExists() {
         Group expectedGroup = new Group(3, "PH-06");
-        Student expectedStudent = new Student("Charlie", "Davis", "charliedavis@example.com", STUDENT, "password123");
+        Student expectedStudent = new Student("Charlie", "Davis", "charliedavis@example.com", STUDENT,
+                "{bcrypt}$2a$10$oThQSti7mi8NkR8ewUoUi.y534iCutRu.4509yyyXdu0Fb97i7VwG");
 
         expectedStudent.setGroup(expectedGroup);
 
@@ -49,7 +50,8 @@ class StudentRepositoryTest {
 
     @Test
     void findByEmail_ShouldReturnStudent_WhenEmailExists() {
-        Student expectedStudent = new Student("Charlie", "Davis", "charliedavis@example.com", STUDENT, "password123");
+        Student expectedStudent = new Student("Charlie", "Davis", "charliedavis@example.com", STUDENT,
+                "{bcrypt}$2a$10$oThQSti7mi8NkR8ewUoUi.y534iCutRu.4509yyyXdu0Fb97i7VwG");
         Optional<Student> foundStudent = studentRepository.findByEmail(expectedStudent.getEmail());
 
         assertTrue(foundStudent.isPresent());
@@ -64,9 +66,12 @@ class StudentRepositoryTest {
     void findByGroupName_ShouldReturnListStudents_WhenStudentsExists() {
         String expectedGroupName = "MA-32";
         List<Student> expectedStudents = new ArrayList<>();
-        expectedStudents.add(new Student("Alice", "Johnson", "alicejohnson@example.com", STUDENT, "password123"));
-        expectedStudents.add(new Student("Ali", "John", "alijohn@example.com", STUDENT, "password123"));
-        expectedStudents.add(new Student("Charly", "Chaplin", "charlychaplin@example.com", STUDENT, "password123"));
+        expectedStudents.add(new Student("Alice", "Johnson", "alicejohnson@example.com", STUDENT,
+                "{bcrypt}$2a$10$WIXnJNvwSXzA9JIH/aSYee/qmizujG/vTHYXg8Y4b2VQIUvFoVI2W"));
+        expectedStudents.add(new Student("Ali", "John", "alijohn@example.com", STUDENT,
+                "{bcrypt}$2a$10$yogeUkEMf1.MiMY.miOMZOuL2NY0ltfEpmPDuSAyR.G8nPFuGoFIy"));
+        expectedStudents.add(new Student("Charly", "Chaplin", "charlychaplin@example.com", STUDENT,
+                "{bcrypt}$2a$10$DXKrmCjdrfRQvFzAgFZL1OVJYJ27ikfe/bBLOO4TYqiEEW7uMpcDy"));
 
         List<Student> foundStudents = studentRepository.findByGroupName(expectedGroupName);
 

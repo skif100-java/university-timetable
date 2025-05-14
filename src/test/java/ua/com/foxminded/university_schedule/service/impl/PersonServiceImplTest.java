@@ -68,9 +68,9 @@ class PersonServiceImplTest {
     void findByEmailAsDTO_ShouldEntityAlreadyExistsException_WhenEmailDoesNotExists() {
         when(mockPersonRepository.findByEmail(personEmail)).thenReturn(Optional.empty());
 
-        EntityAlreadyExistsException exception = assertThrows(EntityAlreadyExistsException.class,
+        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class,
                 () -> personServiceImpl.findByEmailAsDTO(personEmail));
-        assertEquals("Person with " + personEmail + " already exists.", exception.getMessage());
+        assertEquals("Person with " + personEmail + " not found.", exception.getMessage());
 
         verify(mockPersonRepository).findByEmail(personEmail);
         verify(mockPersonDTOConverter, never()).toPersonDTO(person);

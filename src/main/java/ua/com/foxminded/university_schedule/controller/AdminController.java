@@ -21,7 +21,7 @@ import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 public class AdminController {
 
     private static final String ADMIN_PROFILE_VIEW = "adminProfile";
-    private static final String EDIT_PROFILE_VIEW = "editProfile";
+    private static final String EDIT_PROFILE_VIEW = "userEditProfile";
     private static final String ADMIN_DASHBOARD_VIEW = "adminDashboard";
 
     private final PersonService personService;

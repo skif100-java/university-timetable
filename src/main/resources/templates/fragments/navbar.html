@@ -18,9 +18,17 @@
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="d-flex align-items-center ms-auto">
-            <a class="navbar-text text-light me-3" th:href="@{/admin/profile}" th:text="|${currentUser.firstName} ${currentUser.lastName}|"></a>
 
+        <div class="d-flex align-items-center ms-auto">
+            <div class="navbar-text text-light me-3">
+                <a th:href="@{/person/profile}">
+                    <span th:if="${currentUser != null}" th:text="|${currentUser.firstName} ${currentUser.lastName}|">User</span>
+                    <span th:unless="${currentUser != null}">User</span>
+                </a>
+            </div>
+            <div sec:authorize="isAnonymous()" class="navbar-text text-light me-3">
+                <a th:href="@{/login}">Guest</a>
+            </div>
             <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-outline-light">Admin Panel</a>
         <form th:action="@{/logout}" method="post" class="ms-3">
             <button type="submit" class="btn btn-outline-light">Logout</button>

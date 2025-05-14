@@ -24,7 +24,8 @@ class LessonRepositoryTest {
     void findByTeacherAndStartTime_ShouldReturnLesson_WhenAllParametersExists() {
 
         LocalDateTime expectedTime = LocalDateTime.of(2025, 4, 22, 8, 0, 0);
-        Teacher expectedTeacher = new Teacher(2, "Jane", "Smith", "janesmith@example.com", TEACHER, "password123", "Professor");
+        Teacher expectedTeacher = new Teacher(2, "Janes", "Smith", "janesmith@example.com", TEACHER,
+                "{bcrypt}$2a$10$/S/1vPdUIhWmX/dWHT/hxOL1NobCKsHsGc8UpMVpXMSHmD/xFQGqa", "Professor");
 
         Optional<Lesson> foundLesson = lessonRepository.findByTeacherAndStartTime(expectedTeacher, expectedTime);
         assertTrue(foundLesson.isPresent());
@@ -42,7 +43,8 @@ class LessonRepositoryTest {
     @Test
     void findByTeacherAndStartTime_ShouldReturnNotExistsLesson_WhenTeacherNotExists() {
         LocalDateTime expectedTime = LocalDateTime.of(1970, 1, 1, 8, 0, 0);
-        Teacher expectedTeacher = new Teacher(12,"Alisa", "Tulo", "alisatulo@example.com", TEACHER, "password123", "Doctor of Science");
+        Teacher expectedTeacher = new Teacher(12,"Alisa", "Tulo", "alisatulo@example.com", TEACHER,
+                "{bcrypt}$2a$10$Q8Rnp.JOiH25vUwyRXFBGOFO7nUltuu9yQSJthNAFu8lRZlErjpvq", "Doctor of Science");
         Optional<Lesson> foundLesson = lessonRepository.findByTeacherAndStartTime(expectedTeacher, expectedTime);
         assertTrue(foundLesson.isEmpty());
     }

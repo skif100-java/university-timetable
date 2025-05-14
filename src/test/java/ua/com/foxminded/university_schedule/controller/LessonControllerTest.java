@@ -6,10 +6,12 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ua.com.foxminded.university_schedule.dto.*;
 import ua.com.foxminded.university_schedule.service.LessonService;
+import ua.com.foxminded.university_schedule.service.PersonService;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,8 +23,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 
+@WithMockUser(username = "mood@example.com", roles = {"ADMIN"})
 @WebMvcTest(LessonController.class)
 class LessonControllerTest {
+
+    @MockitoBean
+    private PersonService mockPersonService;
 
     @MockitoBean
     private LessonService mockLessonService;
