@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.PersonDTOConverter;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
@@ -14,6 +15,7 @@ import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.model.enums.Role;
 import ua.com.foxminded.university_schedule.repository.PersonRepository;
 import ua.com.foxminded.university_schedule.service.PersonService;
+import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
 import java.util.List;
 
@@ -45,6 +47,20 @@ public class PersonServiceImpl implements PersonService {
         checkIfExists(person);
         LOGGER.debug("Person saved");
         personRepository.save(person);
+    }
+
+    @Transactional
+    @Override
+    public void update(Person person) {
+        findByIdOrThrow(person.getId());
+        LOGGER.debug("Person saved");
+        personRepository.save(person);
+    }
+
+    @Override
+    public Person findByEmail(String email) {
+        return personRepository.findByEmail(email).orElseThrow(
+                () -> new EntityNotFoundException(PERSON, email));
     }
 
     @Transactional
@@ -83,6 +99,11 @@ public class PersonServiceImpl implements PersonService {
     }
 
     @Override
+    public Person findById(int id) {
+        return personRepository.findById(id).orElseThrow(() -> new EntityNotFoundException(PERSON, id));
+    }
+
+    @Override
     @Transactional
     public void deleteById(int id) {
         findByIdOrThrow(id);
@@ -98,5 +119,17 @@ public class PersonServiceImpl implements PersonService {
 
     private Person findByIdOrThrow(int id) {
        return personRepository.findById(id).orElseThrow(() -> new EntityNotFoundException(PERSON, id));
+    }
+
+    @Override
+    public void checkEditAccess(int id, CustomUserDetails userDetails) {
+
+        boolean ifSelf = userDetails.getPerson().getId().equals(id);
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ADMIN"));
+
+        if (!ifSelf && !isAdmin) {
+            throw new AccessDeniedException("You are not allowed to edit another user's profile.");
+        }
     }
 }

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.model.Person;
+import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
 import java.util.List;
 
@@ -17,6 +18,11 @@ public interface PersonService {
     void save(PersonDTO personDTO);
 
     @Transactional
+    void update(Person person);
+
+    Person findByEmail(String email);
+
+    @Transactional
     void saveAll(List<Person> persons);
 
     void update(PersonDTO personDTO);
@@ -25,5 +31,9 @@ public interface PersonService {
 
     PersonDTO findByIdAsDTO(int id);
 
+    Person findById(int id);
+
     void deleteById(int id);
+
+    void checkEditAccess(int id, CustomUserDetails userDetails);
 }

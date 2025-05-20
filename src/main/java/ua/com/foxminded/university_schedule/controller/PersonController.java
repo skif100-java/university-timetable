@@ -4,15 +4,15 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
+import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
@@ -23,15 +23,19 @@ public class PersonController {
     private static final String PERSONS_VIEW = "person";
     private static final String PERSON_DETAILS_VIEW = "person-details";
     private static final String EDIT_PROFILE_VIEW = "userEditProfile";
+    private static final String CHANGE_PASSWORD_VIEW = "change-password";
+    private static final String REDIRECT_PROFILE = "redirect:/person/profile";
+    private static final String REDIRECT_CHANGE_PASSWORD = "redirect:/person/profile/change-password";
 
     private final PersonService personService;
+    private final PasswordEncoder encoder;
 
-    public PersonController(PersonService personService) {
+    public PersonController(PersonService personService, PasswordEncoder encoder) {
         this.personService = personService;
+        this.encoder = encoder;
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('ADMIN')")
     public String getAll(Model model,
                          @RequestParam(defaultValue = "0") int page,
                          @RequestParam(defaultValue = "10") int size) {
@@ -63,7 +67,7 @@ public class PersonController {
                                   @AuthenticationPrincipal CustomUserDetails userDetails,
                                   Model model) {
 
-       checkEditAccess(id, userDetails);
+       personService.checkEditAccess(id, userDetails);
 
         PersonDTO personDTO = personService.findByIdAsDTO(id);
         model.addAttribute("personDTO", personDTO);
@@ -79,21 +83,51 @@ public class PersonController {
             return EDIT_PROFILE_VIEW;
         }
 
-        checkEditAccess(personDTO.getId(), userDetails);
+        personService.checkEditAccess(personDTO.getId(), userDetails);
 
         personService.update(personDTO);
+        redirectAttributes.addFlashAttribute("success", "Profile updated successfully!");
         redirectAttributes.addAttribute("id", personDTO.getId());
-        return "redirect:/person/profile";
+        return "redirect:/person/profile/edit";
     }
 
-    private void checkEditAccess(int id, CustomUserDetails userDetails) {
+    @GetMapping("/profile/change-password")
+    public String showChangePasswordForm(@RequestParam int id, Model model) {
+        model.addAttribute("personId", id);
+        return CHANGE_PASSWORD_VIEW;
+    }
 
-        boolean ifSelf = userDetails.getPerson().getId().equals(id);
-        boolean isAdmin = userDetails.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ADMIN"));
+    @PostMapping("/profile/change-password")
+    public String changePassword(@RequestParam("id") int id, @RequestParam String oldPassword,
+                                 @RequestParam String newPassword,
+                                 @RequestParam String confirmPassword,
+                                 RedirectAttributes redirectAttributes) {
 
-        if (!ifSelf && !isAdmin) {
-            throw new AccessDeniedException("You are not allowed to edit another user's profile.");
+        Person person = personService.findById(id);
+        if (!encoder.matches(oldPassword, person.getPassword())) {
+            redirectAttributes.addFlashAttribute("error", "Incorrect old password.");
+            redirectAttributes.addAttribute("id", id);
+            return REDIRECT_CHANGE_PASSWORD;
         }
+
+        if (encoder.matches(newPassword, person.getPassword())) {
+            redirectAttributes.addFlashAttribute("error", "The new password must be different!");
+            redirectAttributes.addAttribute("id", id);
+            return REDIRECT_CHANGE_PASSWORD;
+        }
+
+        if (!newPassword.equals(confirmPassword)) {
+            redirectAttributes.addFlashAttribute("error", "Passwords do not match.");
+            redirectAttributes.addAttribute("id", id);
+            return REDIRECT_CHANGE_PASSWORD;
+        }
+
+        person.setPassword(encoder.encode(newPassword));
+        personService.update(person);
+
+        redirectAttributes.addFlashAttribute("success", "Password changed successfully");
+        redirectAttributes.addAttribute("id", id);
+
+        return REDIRECT_PROFILE;
     }
 }

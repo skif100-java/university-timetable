@@ -78,7 +78,7 @@ class PersonServiceImplTest {
     }
 
     @Test
-    void save_ShouldSavedPerson_WhenPersonDoesNotExistsIntoDatabase() {
+    void update_ShouldSavedPerson_WhenPersonDoesNotExistsIntoDatabase() {
         when(mockPersonDTOConverter.toPerson(personDTO)).thenReturn(person);
         when(mockPersonRepository.findByEmail(personEmail)).thenReturn(Optional.empty());
 
@@ -90,7 +90,7 @@ class PersonServiceImplTest {
     }
 
     @Test
-    void save_ShouldThrowEntityAlreadyExistsException_WhenPersonExistsIntoDatabase() {
+    void update_ShouldThrowEntityAlreadyExistsException_WhenPersonExistsIntoDatabase() {
         when(mockPersonDTOConverter.toPerson(personDTO)).thenReturn(person);
         when(mockPersonRepository.findByEmail(personEmail)).thenReturn(Optional.of(person));
 
