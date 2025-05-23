@@ -23,7 +23,7 @@ public class SecurityConfiguration {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
-                        .requestMatchers(PATH_LOGIN, "/registration").permitAll()
+                        .requestMatchers(PATH_LOGIN, "/person/create", "/welcome").permitAll()
 
                         .requestMatchers("/person/getAll/**", "/person/create/**").hasAuthority(ADMIN.getAuthority())
                         .requestMatchers("/person/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
