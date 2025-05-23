@@ -6,9 +6,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.PersonDTOConverter;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
+import ua.com.foxminded.university_schedule.dto.UserRegisterDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Person;
@@ -27,10 +29,12 @@ public class PersonServiceImpl implements PersonService {
 
     private final PersonRepository personRepository;
     private final PersonDTOConverter personDTOConverter;
+    private final PasswordEncoder encoder;
 
-    public PersonServiceImpl(PersonRepository personRepository, PersonDTOConverter personDTOConverter) {
+    public PersonServiceImpl(PersonRepository personRepository, PersonDTOConverter personDTOConverter, PasswordEncoder encoder) {
         this.personRepository = personRepository;
         this.personDTOConverter = personDTOConverter;
+        this.encoder = encoder;
     }
 
     @Override
@@ -44,8 +48,24 @@ public class PersonServiceImpl implements PersonService {
     @Transactional
     public void save(PersonDTO personDTO) {
         Person person = personDTOConverter.toPerson(personDTO);
-        checkIfExists(person);
+        checkIfExists(person.getEmail());
         LOGGER.debug("Person saved");
+        personRepository.save(person);
+    }
+
+    @Transactional
+    @Override
+    public void save(UserRegisterDTO userRegisterDTO) {
+        checkIfExists(userRegisterDTO.getEmail());
+        ifPasswordMatches(userRegisterDTO.getPassword(), userRegisterDTO.getConfirmPassword());
+
+        Person person = new Person();
+        person.setFirstName(userRegisterDTO.getFirstName());
+        person.setLastName(userRegisterDTO.getLastName());
+        person.setEmail(userRegisterDTO.getEmail());
+        person.setRole(Role.valueOf(userRegisterDTO.getRole()));
+        person.setPassword(encoder.encode(userRegisterDTO.getPassword()));
+        LOGGER.debug("New user was saved");
         personRepository.save(person);
     }
 
@@ -67,6 +87,7 @@ public class PersonServiceImpl implements PersonService {
     @Override
     public void saveAll(List<Person> persons){
         personRepository.saveAll(persons);
+        LOGGER.debug("All Persons saved");
     }
 
     @Transactional
@@ -111,16 +132,6 @@ public class PersonServiceImpl implements PersonService {
         LOGGER.info("Person was deleted");
     }
 
-    private void checkIfExists(Person person) {
-        if (personRepository.findByEmail(person.getEmail()).isPresent()) {
-            throw new EntityAlreadyExistsException(PERSON, person.getEmail());
-        }
-    }
-
-    private Person findByIdOrThrow(int id) {
-       return personRepository.findById(id).orElseThrow(() -> new EntityNotFoundException(PERSON, id));
-    }
-
     @Override
     public void checkEditAccess(int id, CustomUserDetails userDetails) {
 
@@ -130,6 +141,44 @@ public class PersonServiceImpl implements PersonService {
 
         if (!ifSelf && !isAdmin) {
             throw new AccessDeniedException("You are not allowed to edit another user's profile.");
+        }
+    }
+
+    @Override
+    public void changePassword(int id, String oldPassword,
+                               String newPassword,
+                               String confirmPassword) {
+        Person person = findById(id);
+
+        if (!encoder.matches(oldPassword, person.getPassword())) {
+            throw new IllegalArgumentException("Incorrect old password.");
+        }
+
+        if (encoder.matches(newPassword, person.getPassword())) {
+            throw new IllegalArgumentException("The new password must be different.");
+        }
+
+        if (!newPassword.equals(confirmPassword)) {
+            throw new IllegalArgumentException("Passwords do not match.");
+        }
+        person.setPassword(encoder.encode(newPassword));
+        update(person);
+        LOGGER.debug("User password was been updated");
+    }
+
+    private void checkIfExists(String email) {
+        if (personRepository.findByEmail(email).isPresent()) {
+            throw new EntityAlreadyExistsException(PERSON, email);
+        }
+    }
+
+    private Person findByIdOrThrow(int id) {
+       return personRepository.findById(id).orElseThrow(() -> new EntityNotFoundException(PERSON, id));
+    }
+
+    private void ifPasswordMatches(String password, String confirmPassword) {
+        if (!password.equals(confirmPassword)) {
+            throw new IllegalArgumentException("Passwords do not match.");
         }
     }
 }

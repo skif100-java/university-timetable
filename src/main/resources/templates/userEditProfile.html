@@ -14,7 +14,7 @@
   <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
 
   <form th:action="@{/person/profile/edit}" th:object="${personDTO}" method="post">
-    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
     <input type="hidden" th:field="*{id}" />
     <div class="mb-3">
       <label for="firstName">First Name</label>

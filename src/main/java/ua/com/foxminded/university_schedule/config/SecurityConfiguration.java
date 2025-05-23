@@ -2,12 +2,10 @@ package ua.com.foxminded.university_schedule.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -26,10 +24,14 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
                         .requestMatchers(PATH_LOGIN, "/registration").permitAll()
-                        .requestMatchers("/admin/**", "/person/getAll/", "/group/**", "/course/**", "/classroom/**").hasAnyAuthority(ADMIN.getAuthority())
+
+                        .requestMatchers("/person/getAll/**", "/person/create/**").hasAuthority(ADMIN.getAuthority())
+                        .requestMatchers("/person/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
+                        .requestMatchers("/admin/**", "/group/**", "/course/**", "/classroom/**").hasAuthority(ADMIN.getAuthority())
                         .requestMatchers("/student/**").hasAnyAuthority(ADMIN.getAuthority(), STUDENT.getAuthority())
                         .requestMatchers("/teacher/**", "/faculty/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
-                        .requestMatchers("/lesson/**", "/person/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
+                        .requestMatchers("/lesson/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
+
                         .anyRequest().authenticated())
                         .formLogin(login -> login
                                 .loginPage(PATH_LOGIN)
@@ -44,12 +46,7 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    @Primary
     public PasswordEncoder passwordEncoder() {
-        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
-    }
-    @Bean
-    public PasswordEncoder bcPasswordEncoder() {
         return new BCryptPasswordEncoder();
     }
 }

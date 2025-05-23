@@ -30,7 +30,7 @@ class StudentRepositoryTest {
     void findByGroup_ShouldReturnStudents_WhenGroupExists() {
         Group expectedGroup = new Group(3, "PH-06");
         Student expectedStudent = new Student("Charlie", "Davis", "charliedavis@example.com", STUDENT,
-                "{bcrypt}$2a$10$kcWPU7gzQHH9u5XfVA9gF.OH7lybZblTXbgI7oO1DJ7Vr63jl8aDW");
+                "$2a$10$oThQSti7mi8NkR8ewUoUi.y534iCutRu.4509yyyXdu0Fb97i7VwG");
 
         expectedStudent.setGroup(expectedGroup);
 
@@ -51,7 +51,7 @@ class StudentRepositoryTest {
     @Test
     void findByEmail_ShouldReturnStudent_WhenEmailExists() {
         Student expectedStudent = new Student("Charlie", "Davis", "charliedavis@example.com", STUDENT,
-                "{bcrypt}$2a$10$kcWPU7gzQHH9u5XfVA9gF.OH7lybZblTXbgI7oO1DJ7Vr63jl8aDW");
+                "$2a$10$oThQSti7mi8NkR8ewUoUi.y534iCutRu.4509yyyXdu0Fb97i7VwG");
         Optional<Student> foundStudent = studentRepository.findByEmail(expectedStudent.getEmail());
 
         assertTrue(foundStudent.isPresent());
@@ -67,11 +67,11 @@ class StudentRepositoryTest {
         String expectedGroupName = "MA-32";
         List<Student> expectedStudents = new ArrayList<>();
         expectedStudents.add(new Student("Alice", "Johnson", "alicejohnson@example.com", STUDENT,
-                "{bcrypt}$2a$10$2.IoFuvKmqtHsYFoF2KDnu7bWPhfV7hf140RWPL1wPFEXd06ejQTe"));
+                "$2a$10$WIXnJNvwSXzA9JIH/aSYee/qmizujG/vTHYXg8Y4b2VQIUvFoVI2W"));
         expectedStudents.add(new Student("Ali", "John", "alijohn@example.com", STUDENT,
-                "{bcrypt}$2a$10$V8Zf96XOP9VG.dK8QqfAteOesCqHEdpunre3et7KYUpPq1HfUmAOe"));
+                "$2a$10$yogeUkEMf1.MiMY.miOMZOuL2NY0ltfEpmPDuSAyR.G8nPFuGoFIy"));
         expectedStudents.add(new Student("Charly", "Chaplin", "charlychaplin@example.com", STUDENT,
-                "{bcrypt}$2a$10$I1h.TYNT9dA6RNEgBHUPLecPJEdOgkOXsRN6/6jri22.Nx81Im4eu"));
+                "$2a$10$DXKrmCjdrfRQvFzAgFZL1OVJYJ27ikfe/bBLOO4TYqiEEW7uMpcDy"));
 
         List<Student> foundStudents = studentRepository.findByGroupName(expectedGroupName);
 

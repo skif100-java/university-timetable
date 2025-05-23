@@ -5,14 +5,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
-import ua.com.foxminded.university_schedule.model.Person;
+import ua.com.foxminded.university_schedule.dto.UserRegisterDTO;
+import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
@@ -24,15 +24,13 @@ public class PersonController {
     private static final String PERSON_DETAILS_VIEW = "person-details";
     private static final String EDIT_PROFILE_VIEW = "userEditProfile";
     private static final String CHANGE_PASSWORD_VIEW = "change-password";
-    private static final String REDIRECT_PROFILE = "redirect:/person/profile";
+    private static final String ADD_NEW_USER = "user-register";
     private static final String REDIRECT_CHANGE_PASSWORD = "redirect:/person/profile/change-password";
 
     private final PersonService personService;
-    private final PasswordEncoder encoder;
 
-    public PersonController(PersonService personService, PasswordEncoder encoder) {
+    public PersonController(PersonService personService) {
         this.personService = personService;
-        this.encoder = encoder;
     }
 
     @GetMapping
@@ -67,7 +65,7 @@ public class PersonController {
                                   @AuthenticationPrincipal CustomUserDetails userDetails,
                                   Model model) {
 
-       personService.checkEditAccess(id, userDetails);
+        personService.checkEditAccess(id, userDetails);
 
         PersonDTO personDTO = personService.findByIdAsDTO(id);
         model.addAttribute("personDTO", personDTO);
@@ -92,7 +90,9 @@ public class PersonController {
     }
 
     @GetMapping("/profile/change-password")
-    public String showChangePasswordForm(@RequestParam int id, Model model) {
+    public String showChangePasswordForm(@RequestParam int id, Model model,
+                                         @AuthenticationPrincipal CustomUserDetails userDetails) {
+        personService.checkEditAccess(id, userDetails);
         model.addAttribute("personId", id);
         return CHANGE_PASSWORD_VIEW;
     }
@@ -101,33 +101,46 @@ public class PersonController {
     public String changePassword(@RequestParam("id") int id, @RequestParam String oldPassword,
                                  @RequestParam String newPassword,
                                  @RequestParam String confirmPassword,
-                                 RedirectAttributes redirectAttributes) {
+                                 RedirectAttributes redirectAttributes,
+                                 @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        Person person = personService.findById(id);
-        if (!encoder.matches(oldPassword, person.getPassword())) {
-            redirectAttributes.addFlashAttribute("error", "Incorrect old password.");
+        personService.checkEditAccess(id, userDetails);
+
+        try {
+            personService.changePassword(id, oldPassword, newPassword, confirmPassword);
+            redirectAttributes.addFlashAttribute("success", "Password changed successfully");
+            redirectAttributes.addAttribute("id", id);
+            return REDIRECT_CHANGE_PASSWORD;
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
             redirectAttributes.addAttribute("id", id);
             return REDIRECT_CHANGE_PASSWORD;
         }
-
-        if (encoder.matches(newPassword, person.getPassword())) {
-            redirectAttributes.addFlashAttribute("error", "The new password must be different!");
-            redirectAttributes.addAttribute("id", id);
-            return REDIRECT_CHANGE_PASSWORD;
-        }
-
-        if (!newPassword.equals(confirmPassword)) {
-            redirectAttributes.addFlashAttribute("error", "Passwords do not match.");
-            redirectAttributes.addAttribute("id", id);
-            return REDIRECT_CHANGE_PASSWORD;
-        }
-
-        person.setPassword(encoder.encode(newPassword));
-        personService.update(person);
-
-        redirectAttributes.addFlashAttribute("success", "Password changed successfully");
-        redirectAttributes.addAttribute("id", id);
-
-        return REDIRECT_PROFILE;
     }
+
+    @GetMapping("/create")
+    public String showCreateForm(Model model, UserRegisterDTO userRegisterDTO) {
+        model.addAttribute("userRegisterDTO", userRegisterDTO);
+        return ADD_NEW_USER;
+    }
+
+    @PostMapping("/create")
+    public String createUser(@Valid @ModelAttribute("userRegisterDTO") UserRegisterDTO userRegisterDTO,
+                                BindingResult bindingResult,
+                                RedirectAttributes redirectAttributes,
+                                Model model) {
+        if (bindingResult.hasErrors()) {
+            return ADD_NEW_USER;
+        }
+
+        try {
+            personService.save(userRegisterDTO);
+            redirectAttributes.addFlashAttribute("success", "User created successfully!");
+            return "redirect:/person/create";
+        } catch (IllegalArgumentException | EntityAlreadyExistsException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/person/create";
+        }
+    }
+
 }
