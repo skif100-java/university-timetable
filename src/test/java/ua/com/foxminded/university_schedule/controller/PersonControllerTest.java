@@ -26,7 +26,6 @@ import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -136,7 +135,7 @@ class PersonControllerTest {
                 .andExpect(model().attributeExists("personDTO"))
                 .andExpect(model().attribute("personDTO", personDTO));
 
-        verify(mockPersonService).checkEditAccess(eq(personDTO.getId()), eq(customUserDetails));
+        verify(mockPersonService).checkEditAccess((personDTO.getId()), (customUserDetails));
         verify(mockPersonService).findByIdAsDTO(personId);
     }
 

@@ -13,6 +13,7 @@ import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.dto.UserRegisterDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
+import ua.com.foxminded.university_schedule.exeption.PasswordChangeException;
 import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.model.enums.Role;
 import ua.com.foxminded.university_schedule.repository.PersonRepository;
@@ -151,15 +152,15 @@ public class PersonServiceImpl implements PersonService {
         Person person = findById(id);
 
         if (!encoder.matches(oldPassword, person.getPassword())) {
-            throw new IllegalArgumentException("Incorrect old password.");
+            throw new PasswordChangeException("Incorrect old password.");
         }
 
         if (encoder.matches(newPassword, person.getPassword())) {
-            throw new IllegalArgumentException("The new password must be different.");
+            throw new PasswordChangeException("The new password must be different.");
         }
 
         if (!newPassword.equals(confirmPassword)) {
-            throw new IllegalArgumentException("Passwords do not match.");
+            throw new PasswordChangeException("Passwords do not match.");
         }
         person.setPassword(encoder.encode(newPassword));
         update(person);
@@ -178,7 +179,7 @@ public class PersonServiceImpl implements PersonService {
 
     private void ifPasswordMatches(String password, String confirmPassword) {
         if (!password.equals(confirmPassword)) {
-            throw new IllegalArgumentException("Passwords do not match.");
+            throw new PasswordChangeException("Passwords do not match.");
         }
     }
 }

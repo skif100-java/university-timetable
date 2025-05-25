@@ -1,0 +1,26 @@
+package ua.com.foxminded.university_schedule.exeption;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@ControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(PasswordChangeException.class)
+    public String handleIllegalArgument(PasswordChangeException exception,
+                                        RedirectAttributes redirectAttributes,
+                                        HttpServletRequest request) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        redirectAttributes.addAttribute("id", request.getParameter("id"));
+        return "redirect:/person/profile/change-password";
+    }
+
+    @ExceptionHandler({UserRegistrationException.class, EntityAlreadyExistsException.class})
+    public String handleRegistrationException(Exception exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        return "redirect:/person/create";
+    }
+
+}

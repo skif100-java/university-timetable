@@ -17,6 +17,7 @@ import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.dto.UserRegisterDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
+import ua.com.foxminded.university_schedule.exeption.PasswordChangeException;
 import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.model.enums.Role;
 import ua.com.foxminded.university_schedule.repository.PersonRepository;
@@ -267,7 +268,7 @@ class PersonServiceImplTest {
         when(mockPersonRepository.findById(personId)).thenReturn(Optional.of(person));
         when(mockEncoder.matches(oldPassword, password)).thenReturn(false);
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+        PasswordChangeException exception = assertThrows(PasswordChangeException.class,
                 () -> personServiceImpl.changePassword(personId, oldPassword, newPassword, confirmPassword));
 
         assertEquals("Incorrect old password.", exception.getMessage());
@@ -284,7 +285,7 @@ class PersonServiceImplTest {
         when(mockEncoder.matches(oldPassword, password)).thenReturn(true);
         when(mockEncoder.matches(newPassword, password)).thenReturn(true);
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+        PasswordChangeException exception = assertThrows(PasswordChangeException.class,
                 () -> personServiceImpl.changePassword(personId, oldPassword, newPassword, confirmPassword));
 
         assertEquals("The new password must be different.", exception.getMessage());
@@ -301,7 +302,7 @@ class PersonServiceImplTest {
         when(mockEncoder.matches(oldPassword, password)).thenReturn(true);
         when(mockEncoder.matches(newPassword, password)).thenReturn(false);
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+        PasswordChangeException exception = assertThrows(PasswordChangeException.class,
                 () -> personServiceImpl.changePassword(personId, oldPassword, newPassword, confirmPassword));
 
         assertEquals("Passwords do not match.", exception.getMessage());

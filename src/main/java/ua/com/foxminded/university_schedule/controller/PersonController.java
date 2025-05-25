@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.dto.UserRegisterDTO;
-import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
@@ -105,17 +104,11 @@ public class PersonController {
                                  @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         personService.checkEditAccess(id, userDetails);
+        personService.changePassword(id, oldPassword, newPassword, confirmPassword);
+        redirectAttributes.addFlashAttribute("success", "Password changed successfully");
+        redirectAttributes.addAttribute("id", id);
+        return REDIRECT_CHANGE_PASSWORD;
 
-        try {
-            personService.changePassword(id, oldPassword, newPassword, confirmPassword);
-            redirectAttributes.addFlashAttribute("success", "Password changed successfully");
-            redirectAttributes.addAttribute("id", id);
-            return REDIRECT_CHANGE_PASSWORD;
-        } catch (IllegalArgumentException ex) {
-            redirectAttributes.addFlashAttribute("error", ex.getMessage());
-            redirectAttributes.addAttribute("id", id);
-            return REDIRECT_CHANGE_PASSWORD;
-        }
     }
 
     @GetMapping("/create")
@@ -132,15 +125,8 @@ public class PersonController {
         if (bindingResult.hasErrors()) {
             return ADD_NEW_USER;
         }
-
-        try {
             personService.save(userRegisterDTO);
             redirectAttributes.addFlashAttribute("success", "User created successfully!");
             return "redirect:/person/create";
-        } catch (IllegalArgumentException | EntityAlreadyExistsException ex) {
-            redirectAttributes.addFlashAttribute("error", ex.getMessage());
-            return "redirect:/person/create";
-        }
     }
-
 }
