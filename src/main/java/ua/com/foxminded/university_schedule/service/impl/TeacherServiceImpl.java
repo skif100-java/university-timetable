@@ -14,6 +14,8 @@ import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 
+import java.util.List;
+
 @Service
 public class TeacherServiceImpl implements TeacherService {
 
@@ -43,6 +45,13 @@ public class TeacherServiceImpl implements TeacherService {
         LOGGER.info("Retrieved teachers. Page: {}, Size: {}, Total count: {}", teachers.getNumber(), teachers.getSize(),
                 teachers.getTotalElements());
         return teachers.map(teacherDTOConverter::toTeacherDTO);
+    }
+
+    @Override
+    public List<TeacherDTO> findAllAsDTO() {
+        List<Teacher> teachers = teacherRepository.findAll();
+        LOGGER.info("Retrieved teachers. Total count: {}", teachers.size());
+        return teacherDTOConverter.toListTeacher(teachers);
     }
 
     @Override

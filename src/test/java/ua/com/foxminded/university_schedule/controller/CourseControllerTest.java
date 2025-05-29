@@ -60,7 +60,7 @@ class CourseControllerTest {
     }
 
     @Test
-    void getId_ShouldReturnDetailsView_WhenIsIsGiven() throws Exception{
+    void getProfile_ShouldReturnDetailsView_WhenIsIsGiven() throws Exception{
         int courseId = 2;
         CourseDTO courseDTO = CourseDTO.builder()
                 .id(2)

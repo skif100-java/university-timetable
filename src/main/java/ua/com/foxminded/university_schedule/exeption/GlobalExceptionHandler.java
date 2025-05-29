@@ -23,4 +23,17 @@ public class GlobalExceptionHandler {
         return "redirect:/person/create";
     }
 
+    @ExceptionHandler(CourseExistsException.class)
+    public String registrationException(CourseExistsException exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        return "redirect:/course/create";
+    }
+
+    @ExceptionHandler(DuplicateTeacherInCourseException.class)
+    public String addedTeacherToCourseException(DuplicateTeacherInCourseException exception, RedirectAttributes redirectAttributes,
+                                                HttpServletRequest request) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        redirectAttributes.addAttribute("id", request.getParameter("courseId"));
+        return "redirect:/course/profile";
+    }
 }

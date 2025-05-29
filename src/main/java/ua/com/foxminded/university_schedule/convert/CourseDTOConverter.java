@@ -9,8 +9,10 @@ import ua.com.foxminded.university_schedule.model.Course;
 public interface CourseDTOConverter {
 
    @Mapping(source = "id", target = "id")
+   @Mapping(source = "teachers", target = "teachersDTO")
    CourseDTO toCourseDTO(Course course);
 
    @Mapping(source = "id", target = "id")
+   @Mapping(source = "teachersDTO", target = "teachers")
    Course toCourse(CourseDTO courseDTO);
 }

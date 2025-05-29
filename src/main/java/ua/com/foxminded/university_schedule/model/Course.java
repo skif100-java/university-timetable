@@ -3,17 +3,10 @@ package ua.com.foxminded.university_schedule.model;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
 
 @Data
 @Entity
@@ -30,13 +23,21 @@ public class Course {
 	private String name;
 	
 	private String description;
-	
-	@ManyToMany(mappedBy = "courses")
-	@ToString.Exclude
+
+	@ManyToMany
+	@JoinTable(
+			name = "teachers_courses", schema = "university",
+			joinColumns = @JoinColumn(name = "course_id"),
+			inverseJoinColumns = @JoinColumn(name = "teacher_id")
+	)
 	private List<Teacher> teachers = new ArrayList<>();
-	
-	@ManyToMany(mappedBy = "courses")
-	@ToString.Exclude
+
+	@ManyToMany
+	@JoinTable(
+			name = "groups_courses", schema = "university",
+			joinColumns = @JoinColumn(name = "course_id"),
+			inverseJoinColumns = @JoinColumn(name = "group_id")
+	)
 	private List<Group> groups = new ArrayList<>();
 
 	public Course(Integer id, String name, String description) {
