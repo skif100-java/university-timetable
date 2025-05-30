@@ -10,9 +10,11 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
+import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
 import ua.com.foxminded.university_schedule.service.CourseService;
-import ua.com.foxminded.university_schedule.service.impl.TeacherServiceImpl;
+import ua.com.foxminded.university_schedule.service.GroupService;
+import ua.com.foxminded.university_schedule.service.TeacherService;
 
 import java.util.List;
 
@@ -26,11 +28,13 @@ public class CourseController {
     private static final String ADD_NEW_COURSE = "course-create";
 
     private final CourseService courseService;
-    private final TeacherServiceImpl teacherService;
+    private final TeacherService teacherService;
+    private final GroupService groupService;
 
-    public CourseController(CourseService courseService, TeacherServiceImpl teacherService) {
+    public CourseController(CourseService courseService, TeacherService teacherService, GroupService groupService) {
         this.courseService = courseService;
         this.teacherService = teacherService;
+        this.groupService = groupService;
     }
 
     @GetMapping
@@ -52,8 +56,10 @@ public class CourseController {
     public String getProfile(@RequestParam int id, Model model) {
         CourseDTO courseDTO = courseService.findByIdAsDTO(id);
         List<TeacherDTO> teachersDTO = teacherService.findAllAsDTO();
+        List<GroupDTO> groupsDTO = groupService.findAllAsDTO();
         model.addAttribute("courseDetails", courseDTO);
         model.addAttribute("teachersDTO", teachersDTO);
+        model.addAttribute("groupsDTO", groupsDTO);
         return COURSE_DETAILS_VIEW;
     }
 
@@ -118,6 +124,26 @@ public class CourseController {
                              RedirectAttributes redirectAttributes) {
         courseService.addTeacher(courseId, teacherId);
         redirectAttributes.addFlashAttribute("success", "Teacher added successfully!");
+        redirectAttributes.addAttribute("id", courseId);
+        return "redirect:/course/profile";
+    }
+
+    @PostMapping("/profile/remove-group")
+    public String removeGroup(@RequestParam("courseId") int courseId,
+                                @RequestParam("groupId") int groupId,
+                                RedirectAttributes redirectAttributes) {
+        courseService.removeGroup(courseId, groupId);
+        redirectAttributes.addFlashAttribute("success", "Group removed successfully!");
+        redirectAttributes.addAttribute("id", courseId);
+        return "redirect:/course/profile";
+    }
+
+    @PostMapping("/profile/add-group")
+    public String addGroup(@RequestParam("courseId") int courseId,
+                             @RequestParam("groupId") int groupId,
+                             RedirectAttributes redirectAttributes) {
+        courseService.addGroup(courseId, groupId);
+        redirectAttributes.addFlashAttribute("success", "Group added successfully!");
         redirectAttributes.addAttribute("id", courseId);
         return "redirect:/course/profile";
     }

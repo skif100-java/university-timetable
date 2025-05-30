@@ -36,4 +36,11 @@ public class GlobalExceptionHandler {
         redirectAttributes.addAttribute("id", request.getParameter("courseId"));
         return "redirect:/course/profile";
     }
+    @ExceptionHandler(DuplicateGroupInCourseException.class)
+    public String addedGroupToCourseException(DuplicateGroupInCourseException exception, RedirectAttributes redirectAttributes,
+                                              HttpServletRequest request) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        redirectAttributes.addAttribute("id", request.getParameter("courseId"));
+        return "redirect:/course/profile";
+    }
 }

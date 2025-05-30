@@ -9,11 +9,14 @@ import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.CourseDTOConverter;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
 import ua.com.foxminded.university_schedule.exeption.CourseExistsException;
+import ua.com.foxminded.university_schedule.exeption.DuplicateGroupInCourseException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.exeption.DuplicateTeacherInCourseException;
 import ua.com.foxminded.university_schedule.model.Course;
+import ua.com.foxminded.university_schedule.model.Group;
 import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.repository.CourseRepository;
+import ua.com.foxminded.university_schedule.repository.GroupRepository;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 import ua.com.foxminded.university_schedule.service.CourseService;
 
@@ -24,11 +27,13 @@ public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
     private final TeacherRepository teacherRepository;
+    private final GroupRepository groupRepository;
     private final CourseDTOConverter courseDTOConverter;
 
-    public CourseServiceImpl(CourseRepository courseRepository, TeacherRepository teacherRepository, CourseDTOConverter courseDTOConverter) {
+    public CourseServiceImpl(CourseRepository courseRepository, TeacherRepository teacherRepository, GroupRepository groupRepository, CourseDTOConverter courseDTOConverter) {
         this.courseRepository = courseRepository;
         this.teacherRepository = teacherRepository;
+        this.groupRepository = groupRepository;
         this.courseDTOConverter = courseDTOConverter;
     }
 
@@ -86,10 +91,10 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public void removeTeacher(int courseId, int teacherId) {
        Course course = findCourseByIdOrThrow(courseId);
-        Teacher teacher = findTeacherByIdOrThrow(teacherId);
-        course.getTeachers().remove(teacher);
-        courseRepository.save(course);
-        LOGGER.info("Teacher removed from course with ID: {}", courseId);
+       Teacher teacher = findTeacherByIdOrThrow(teacherId);
+       course.getTeachers().remove(teacher);
+       courseRepository.save(course);
+       LOGGER.info("Teacher removed from course with ID: {}", courseId);
     }
 
     @Override
@@ -106,6 +111,28 @@ public class CourseServiceImpl implements CourseService {
         LOGGER.info("Teacher added from course with ID: {}", courseId);
     }
 
+    @Override
+    public void removeGroup(int courseId, int groupId) {
+        Course course = findCourseByIdOrThrow(courseId);
+        Group group = findGroupByIdOrThrow(groupId);
+        course.getGroups().remove(group);
+        courseRepository.save(course);
+        LOGGER.info("Group removed from course with ID: {}", courseId);
+    }
+
+    @Override
+    public void addGroup(int courseId, int groupId) {
+        Course course = findCourseByIdOrThrow(courseId);
+        Group group = findGroupByIdOrThrow(groupId);
+        if (course.getGroups().contains(group)) {
+            throw new DuplicateGroupInCourseException(
+                    "Group " + group.getName() + " is already assigned to course " + course.getName());
+        }
+        course.getGroups().add(group);
+        courseRepository.save(course);
+        LOGGER.info("Group added from course with ID: {}", courseId);
+    }
+
     private Course findCourseByIdOrThrow(int id) {
         return courseRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Course", id));
     }
@@ -113,6 +140,11 @@ public class CourseServiceImpl implements CourseService {
     private Teacher findTeacherByIdOrThrow(int id) {
         return teacherRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("Teacher", id));
+    }
+
+    private Group findGroupByIdOrThrow(int id) {
+        return groupRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("Group", id));
     }
 
     private void checkIfExists(Course course) {

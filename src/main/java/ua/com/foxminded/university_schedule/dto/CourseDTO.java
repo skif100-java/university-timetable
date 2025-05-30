@@ -23,4 +23,5 @@ public class CourseDTO {
     private String description;
 
     private List<TeacherDTO> teachersDTO;
+    private List<GroupDTO> groupsDTO;
 }

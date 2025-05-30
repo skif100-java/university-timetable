@@ -10,9 +10,11 @@ public interface CourseDTOConverter {
 
    @Mapping(source = "id", target = "id")
    @Mapping(source = "teachers", target = "teachersDTO")
+   @Mapping(source = "groups", target = "groupsDTO")
    CourseDTO toCourseDTO(Course course);
 
    @Mapping(source = "id", target = "id")
    @Mapping(source = "teachersDTO", target = "teachers")
+   @Mapping(source = "groupsDTO", target = "groups")
    Course toCourse(CourseDTO courseDTO);
 }

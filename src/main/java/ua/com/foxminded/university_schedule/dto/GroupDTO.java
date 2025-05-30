@@ -11,7 +11,7 @@ import java.util.List;
 public class GroupDTO {
 
     private int id;
-    private  String name;
+    private String name;
     private List<CourseDTO> coursesDTO;
     private List<PersonDTO> personsDTO;
 }

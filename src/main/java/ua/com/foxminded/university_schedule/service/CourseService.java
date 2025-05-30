@@ -26,4 +26,8 @@ public interface CourseService {
     void removeTeacher(int courseId, int teacherId);
 
     void addTeacher(int courseId, int teacherId);
+
+    void removeGroup(int courseId, int groupId);
+
+    void addGroup(int courseId, int groupId);
 }

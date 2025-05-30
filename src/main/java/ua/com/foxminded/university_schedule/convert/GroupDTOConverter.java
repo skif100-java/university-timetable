@@ -5,6 +5,8 @@ import org.mapstruct.Mapping;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.model.Group;
 
+import java.util.List;
+
 @Mapper(componentModel = "spring")
 public interface GroupDTOConverter {
 
@@ -17,4 +19,6 @@ public interface GroupDTOConverter {
     @Mapping(source = "coursesDTO", target = "courses")
     @Mapping(source = "personsDTO", target = "students")
     Group toGroup(GroupDTO groupDTO);
+
+    List<GroupDTO> toGroupsDTO(List<Group> groups);
 }
