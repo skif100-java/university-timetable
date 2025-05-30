@@ -26,8 +26,8 @@ public class SecurityConfiguration {
                         .requestMatchers(PATH_LOGIN, "/person/create", "/welcome").permitAll()
 
                         .requestMatchers("/person/getAll/**", "/person/create/**").hasAuthority(ADMIN.getAuthority())
-                        .requestMatchers("/course/profile/**", "/course/create/**", "/course/delete/**").hasAuthority(ADMIN.getAuthority())
-                        .requestMatchers("/person/**", "/course/getAll/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
+                        .requestMatchers("/course/create/**", "/course/delete/**").hasAuthority(ADMIN.getAuthority())
+                        .requestMatchers("/person/**", "/course/getAll/**", "/course/profile/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
                         .requestMatchers("/admin/**", "/group/**", "/classroom/**").hasAuthority(ADMIN.getAuthority())
                         .requestMatchers("/student/**").hasAnyAuthority(ADMIN.getAuthority(), STUDENT.getAuthority())
                         .requestMatchers("/teacher/**", "/faculty/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
