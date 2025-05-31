@@ -26,19 +26,19 @@ public class SecurityConfiguration {
                         .requestMatchers(PATH_LOGIN, "/person/create", "/welcome").permitAll()
 
                         .requestMatchers("/person/getAll/**", "/person/create/**").hasAuthority(ADMIN.getAuthority())
-                        .requestMatchers("/course/create/**", "/course/delete/**").hasAuthority(ADMIN.getAuthority())
-                        .requestMatchers("/person/**", "/course/getAll/**", "/course/profile/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
+                        .requestMatchers("/course/create/**", "/course/delete/**", "/course/profile/edit").hasAnyAuthority(ADMIN.getAuthority(), STUFF.getAuthority())
+                        .requestMatchers("/person/**", "/course/getAll", "/course/profile").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority(), STUFF.getAuthority())
                         .requestMatchers("/admin/**", "/group/**", "/classroom/**").hasAuthority(ADMIN.getAuthority())
                         .requestMatchers("/student/**").hasAnyAuthority(ADMIN.getAuthority(), STUDENT.getAuthority())
                         .requestMatchers("/teacher/**", "/faculty/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
                         .requestMatchers("/lesson/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
 
                         .anyRequest().authenticated())
-                        .formLogin(login -> login
-                                .loginPage(PATH_LOGIN)
-                                .usernameParameter("email")
-                                .defaultSuccessUrl("/welcome")
-                                .permitAll())
+                .formLogin(login -> login
+                        .loginPage(PATH_LOGIN)
+                        .usernameParameter("email")
+                        .defaultSuccessUrl("/welcome")
+                        .permitAll())
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl(PATH_LOGIN)

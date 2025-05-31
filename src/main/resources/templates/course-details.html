@@ -28,9 +28,9 @@
     </table>
     <div class="mt-2">
         <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
-        <a sec:authorize="hasAuthority('ADMIN')" th:href="@{'/course/profile/edit' (id=${courseDetails.id})}" class="btn btn-secondary">Edit</a>
+        <a sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" th:href="@{'/course/profile/edit' (id=${courseDetails.id})}" class="btn btn-secondary">Edit</a>
 
-        <div sec:authorize="hasAuthority('ADMIN')">
+        <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">
         <form th:action="@{/course/profile/delete(id=${courseDetails.id})}" method="post" class="mt-2">
             <input type="hidden" name="_method" value="delete">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
@@ -55,7 +55,7 @@
             <td th:text="${teacher.lastName}"></td>
             <td th:text="${teacher.email}"></td>
             <td>
-                <div sec:authorize="hasAuthority('ADMIN')">
+                <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">
                     <form th:action="@{/course/profile/remove-teacher}" method="post">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                         <input type="hidden" name="courseId" th:value="${courseDetails.id}">
@@ -72,18 +72,18 @@
     </table>
 
     <div class="mt-3">
-        <h5 sec:authorize="hasAuthority('ADMIN')">Add Teacher to Course</h5>
+        <h5 sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">Add Teacher to Course</h5>
         <form th:action="@{/course/profile/add-teacher}" method="post" class="row g-2 align-items-center">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <input type="hidden" name="courseId" th:value="${courseDetails.id}">
-            <div sec:authorize="hasAuthority('ADMIN')" class="col-auto">
+            <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
                 <select name="teacherId" class="form-select" required>
                     <option th:each="teacher : ${teachersDTO}"
                             th:value="${teacher.id}"
                             th:text="${teacher.firstName + ' ' + teacher.lastName}"></option>
                 </select>
             </div>
-            <div sec:authorize="hasAuthority('ADMIN')" class="col-auto">
+            <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
                 <button type="submit" class="btn btn-primary">Add</button>
             </div>
         </form>
@@ -101,7 +101,7 @@
                 <td th:text="${iterStat.count}"></td>
                 <td th:text="${group.name}"></td>
                 <td>
-                    <div sec:authorize="hasAuthority('ADMIN')">
+                    <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">
                     <form th:action="@{/course/profile/remove-group}" method="post">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                         <input type="hidden" th:name="courseId" th:value="${courseDetails.id}">
@@ -117,18 +117,18 @@
             </tbody>
         </table>
         <div class="mt-3">
-            <h5 sec:authorize="hasAuthority('ADMIN')">Add Group to Course</h5>
+            <h5 sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">Add Group to Course</h5>
             <form th:action="@{/course/profile/add-group}" method="post" class="row g-2 align-items-center">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <input type="hidden" th:name="courseId" th:value="${courseDetails.id}">
-                <div sec:authorize="hasAuthority('ADMIN')" class="col-auto">
+                <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
                     <select name="groupId" class="form-select" required>
                         <option th:each="group : ${groupsDTO}"
                                 th:value="${group.id}"
                                 th:text="${group.name}"></option>
                     </select>
                 </div>
-                <div sec:authorize="hasAuthority('ADMIN')" class="col-auto">
+                <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
                     <button type="submit" class="btn btn-primary">Add</button>
                 </div>
             </form>
