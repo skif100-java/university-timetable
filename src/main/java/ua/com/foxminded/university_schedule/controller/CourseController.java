@@ -16,8 +16,6 @@ import ua.com.foxminded.university_schedule.service.CourseService;
 import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 
-import java.util.List;
-
 @Controller
 @RequestMapping("/course")
 public class CourseController {
@@ -53,13 +51,17 @@ public class CourseController {
     }
 
     @GetMapping("/profile")
-    public String getProfile(@RequestParam int id, Model model) {
+    public String getProfile(@RequestParam int id,
+                             @RequestParam(defaultValue = "0") int page,
+                             @RequestParam(defaultValue = "10") int size,
+                             Model model) {
+        Pageable pageable = PageRequest.of(page,size);
+        Page<TeacherDTO> teachersDTOPage = teacherService.findAllAsDTO(pageable);
+        Page<GroupDTO> groupsDTOPage = groupService.findAllAsDTO(pageable);
         CourseDTO courseDTO = courseService.findByIdAsDTO(id);
-        List<TeacherDTO> teachersDTO = teacherService.findAllAsDTO();
-        List<GroupDTO> groupsDTO = groupService.findAllAsDTO();
         model.addAttribute("courseDetails", courseDTO);
-        model.addAttribute("teachersDTO", teachersDTO);
-        model.addAttribute("groupsDTO", groupsDTO);
+        model.addAttribute("teachersDTOPage", teachersDTOPage.getContent());
+        model.addAttribute("groupsDTOPage", groupsDTOPage.getContent());
         return COURSE_DETAILS_VIEW;
     }
 

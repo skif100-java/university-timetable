@@ -26,11 +26,21 @@ public class SecurityConfiguration {
                         .requestMatchers(PATH_LOGIN, "/person/create", "/welcome").permitAll()
 
                         .requestMatchers("/person/getAll/**", "/person/create/**").hasAuthority(ADMIN.getAuthority())
-                        .requestMatchers("/course/create/**", "/course/delete/**", "/course/profile/edit").hasAnyAuthority(ADMIN.getAuthority(), STUFF.getAuthority())
-                        .requestMatchers("/person/**", "/course/getAll", "/course/profile").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority(), STUFF.getAuthority())
-                        .requestMatchers("/admin/**", "/group/**", "/classroom/**").hasAuthority(ADMIN.getAuthority())
+                        .requestMatchers(
+                                "/course/create/**",
+                                "/course/profile/delete",
+                                "/course/profile/delete/**",
+                                "/course/profile/edit/**",
+                                "/course/profile/remove-teacher/**",
+                                "/course/profile/add-teacher/**",
+                                "/course/profile/remove-group/**",
+                                "/course/profile/add-group/**"
+                        ).hasAnyAuthority(ADMIN.getAuthority(), STUFF.getAuthority())
+                        .requestMatchers("/admin/**", "/group/**", "/classroom/**").hasAnyAuthority(ADMIN.getAuthority())
                         .requestMatchers("/student/**").hasAnyAuthority(ADMIN.getAuthority(), STUDENT.getAuthority())
                         .requestMatchers("/teacher/**", "/faculty/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
+
+                        .requestMatchers("/person/**", "/course/getAll", "/course/profile").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority(), STUFF.getAuthority())
                         .requestMatchers("/lesson/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
 
                         .anyRequest().authenticated())

@@ -78,7 +78,7 @@
             <input type="hidden" name="courseId" th:value="${courseDetails.id}">
             <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
                 <select name="teacherId" class="form-select" required>
-                    <option th:each="teacher : ${teachersDTO}"
+                    <option th:each="teacher : ${teachersDTOPage}"
                             th:value="${teacher.id}"
                             th:text="${teacher.firstName + ' ' + teacher.lastName}"></option>
                 </select>
@@ -123,7 +123,7 @@
                 <input type="hidden" th:name="courseId" th:value="${courseDetails.id}">
                 <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
                     <select name="groupId" class="form-select" required>
-                        <option th:each="group : ${groupsDTO}"
+                        <option th:each="group : ${groupsDTOPage}"
                                 th:value="${group.id}"
                                 th:text="${group.name}"></option>
                     </select>
