@@ -6,6 +6,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -99,5 +100,30 @@ class AdminControllerTest {
         mockMvc.perform(get("/admin/dashboard")
                 .with(csrf()))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"STUFF"})
+    void showAdminDashboard_ShouldGetForbidden_WhenUserAuthoritiesAsStuff() throws Exception {
+        mockMvc.perform(get("/admin/dashboard")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"STUDENT"})
+    void showAdminDashboard_ShouldGetForbidden_WhenUserAuthoritiesAsStudent() throws Exception {
+        mockMvc.perform(get("/admin/dashboard")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void showAdminDashboard_ShouldRedirectToLogin_WhenNoUserAuthenticated() throws Exception {
+        mockMvc.perform(get("/admin/dashboard")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("http://localhost/login"));
     }
 }

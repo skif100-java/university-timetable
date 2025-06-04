@@ -3,12 +3,15 @@ package ua.com.foxminded.university_schedule.controller;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import ua.com.foxminded.university_schedule.config.SecurityConfiguration;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
@@ -20,11 +23,13 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WithMockUser(username = "mood@example.com", roles = {"ADMIN"})
+@WithMockUser(authorities = {"ADMIN"})
 @WebMvcTest(ClassroomController.class)
+@Import(SecurityConfiguration.class)
 class ClassroomControllerTest {
 
     @MockitoBean
@@ -75,5 +80,30 @@ class ClassroomControllerTest {
                 .andExpect(model().attribute("classroomDetails", classroomDTO));
 
         verify(mockClassroomService).findByIdAsDTO(classroomId);
+    }
+
+    @Test
+    @WithMockUser(authorities = {"TEACHER"})
+    void getAll_ShouldGetForbidden_WhenUserAuthoritiesAsTeacher() throws Exception {
+        mockMvc.perform(get("/classroom")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"STUDENT"})
+    void getAll_ShouldGetForbidden_WhenUserAuthoritiesAsStudent() throws Exception {
+        mockMvc.perform(get("/classroom")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void getAll_ShouldRedirectToLogin_WhenNoUserAuthenticated() throws Exception {
+        mockMvc.perform(get("/classroom")
+                .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("http://localhost/login"));
     }
 }

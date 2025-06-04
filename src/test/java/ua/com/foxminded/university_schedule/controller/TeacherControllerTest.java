@@ -3,12 +3,14 @@ package ua.com.foxminded.university_schedule.controller;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import ua.com.foxminded.university_schedule.config.SecurityConfiguration;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
@@ -20,12 +22,14 @@ import java.util.List;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 
-@WithMockUser(username = "mood@example.com", roles = {"ADMIN"})
+@WithMockUser(authorities = {"ADMIN", "TEACHER"})
 @WebMvcTest(TeacherController.class)
+@Import(SecurityConfiguration.class)
 class TeacherControllerTest {
 
     @MockitoBean
@@ -82,5 +86,14 @@ class TeacherControllerTest {
                 .andExpect(model().attribute("teacherDetails", teacherDTO));
 
         verify(mockTeacherService).findByIdAsDTO(teacherId);
+    }
+
+    @Test
+    @WithMockUser(authorities = {"STUDENT"})
+    void getAll_ShouldGetForbidden_WhenUserHasRoleStudent() throws Exception {
+
+        mockMvc.perform(get("/teacher")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
     }
 }

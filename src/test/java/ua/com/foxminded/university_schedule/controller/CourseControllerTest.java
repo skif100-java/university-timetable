@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WithMockUser(authorities = {"ADMIN"})
+@WithMockUser(authorities = {"ADMIN", "STUFF"})
 @WebMvcTest(CourseController.class)
 @Import(SecurityConfiguration.class)
 class CourseControllerTest {

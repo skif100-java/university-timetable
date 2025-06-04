@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -282,5 +283,14 @@ class PersonControllerTest {
                 .flashAttr("userRegisterDTO", userRegisterDTO))
                 .andExpect(status().isForbidden());
         verify(mockPersonService, never()).save(userRegisterDTO);
+    }
+
+    @Test
+    @WithAnonymousUser
+    void getAll_ShouldRedirectToLogin_WhenNoUserAuthenticated() throws Exception {
+        mockMvc.perform(get("/person")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("http://localhost/login"));
     }
 }
