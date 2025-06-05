@@ -10,6 +10,7 @@ import java.util.List;
 @Data
 public class ClassroomDTO {
 
+   private int id;
    private String name;
    private int floor;
    private List<LessonDTO> lessonsDTO;

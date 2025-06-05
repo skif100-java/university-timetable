@@ -15,6 +15,9 @@ import ua.com.foxminded.university_schedule.service.FacultyService;
 @RequestMapping("/faculty")
 public class FacultyController {
 
+    private static final String FACULTIES_VIEW = "faculty";
+    private static final String FACULTY_DETAILS_VIEW = "faculty-details";
+
     private final FacultyService facultyService;
 
     public FacultyController(FacultyService facultyService) {
@@ -27,10 +30,19 @@ public class FacultyController {
                          @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<FacultyDTO> facultiesPage = facultyService.findAllAsDTO(pageable);
+
         model.addAttribute("faculties", facultiesPage.getContent());
         model.addAttribute("totalPages", facultiesPage.getTotalPages());
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
-        return "faculty";
+        return FACULTIES_VIEW;
+    }
+
+    @GetMapping("/get")
+    public String get(Model model, int id) {
+        FacultyDTO facultyDTO = facultyService.findByIdAsDTO(id);
+
+        model.addAttribute("facultyDetails", facultyDTO);
+        return FACULTY_DETAILS_VIEW;
     }
 }

@@ -7,19 +7,28 @@
           integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
 <div class="container">
-    <h1>Classroom Details</h1>
-    <table class="table table-bordered">
-        <tr>
-            <th>Room Name</th>
-            <td th:text="${classroom.name}"></td>
-        </tr>
-        <tr>
-            <th>Floor</th>
-            <td th:text="${classroom.floor}"></td>
-        </tr>
-    </table>
+    <h1 class="center-title">Classroom Details</h1>
+    <div class="card">
+        <div class="card-body">
+            <p class="card-text mb-1"><strong>Room Name: </strong><span th:text="${classroomDetails.name}">Room Name</span></p>
+            <p class="card-text mb-1"><strong>Floor: </strong><span th:text="${classroomDetails.floor}">Floor</span></p>
+            <p class="card-text mb-1"><strong>Lessons: </strong></p>
+                <ul>
+                    <li th:each="lesson : ${classroomDetails.lessonsDTO}"
+                  th:text="|${lesson.typeLesson} ${lesson.courseDTO.name}|"></li>
+                 </ul>
+
+            <div class="mt-1">
+                <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
+            </div>
+
+        </div>
+    </div>
 </div>
+
 </body>
+<footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

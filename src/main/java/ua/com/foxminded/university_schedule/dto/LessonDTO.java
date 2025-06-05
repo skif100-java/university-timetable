@@ -4,12 +4,13 @@ import lombok.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Builder
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class LessonDTO {
 
-    private Integer id;
+    private int id;
     private String typeLesson;
     private LocalDateTime startTime;
     private LocalDateTime endTime;

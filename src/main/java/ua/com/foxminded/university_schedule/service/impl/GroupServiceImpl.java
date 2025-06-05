@@ -14,6 +14,8 @@ import ua.com.foxminded.university_schedule.model.Group;
 import ua.com.foxminded.university_schedule.repository.GroupRepository;
 import ua.com.foxminded.university_schedule.service.GroupService;
 
+import java.util.List;
+
 @Service
 public class GroupServiceImpl implements GroupService {
 
@@ -41,6 +43,13 @@ public class GroupServiceImpl implements GroupService {
         Group group = findByIdOrThrow(id);
         LOGGER.info("Retrieved group with ID: {}", id);
         return groupDTOConverter.toGroupDTO(group);
+    }
+
+    @Override
+    public List<GroupDTO> findAllAsDTO() {
+        List<Group> groups = groupRepository.findAll();
+        LOGGER.info("Retrieved groups. Total count: {}", groups.size());
+        return groupDTOConverter.toGroupsDTO(groups);
     }
 
     @Override

@@ -6,20 +6,25 @@
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
+
 <div class="table-container">
   <h1 class="center-title">Faculty</h1>
 
   <table class="table table-dark">
     <thead>
     <tr>
-      <th scope="col">Name Faculty</th>
+      <th scope="col">Faculties</th>
       <th scope="col">Groups</th>
+
     </tr>
     </thead>
     <tbody>
     <tr th:each="faculty : ${faculties}">
-      <td th:text="${faculty.name}"></td>
+      <td>
+        <a th:href="@{/faculty/get(id=${faculty.id})}" th:text="${faculty.name}">P-email</a>
+      </td>
       <td>
         <ul>
           <li th:each="group : ${faculty.groupsDTO}" th:text="${group.name}"></li>
@@ -28,24 +33,9 @@
     </tr>
     </tbody>
   </table>
-  <div>
-    <span>Page: </span>
-    <span th:text="${currentPage + 1}"></span>
-    <span> of </span>
-    <span th:text="${totalPages}"></span>
-  </div>
-  <div>
-    <a th:if="${currentPage > 0}"
-       th:href="@{/faculty(page=${currentPage - 1}, size=${sizePage})}">Previous</a>
-    <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
-           <a th:href="@{/faculty(page=${i}, size=${sizePage})}"
-              th:text="${i + 1}"
-              th:classappend="${i == currentPage} ? 'active' : ''"></a>
-       </span>
-    <a th:if="${currentPage < totalPages - 1}"
-       th:href="@{/faculty(page=${currentPage + 1}, size=${sizePage})}">Next</a>
-  </div>
+  <div th:replace="~{fragments/pagination :: pagination('faculty', ${currentPage}, ${totalPages}, ${sizePage})}"></div>
 </div>
 
 </body>
+<footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

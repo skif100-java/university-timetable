@@ -9,9 +9,13 @@ import org.springframework.web.bind.annotation.*;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
 import ua.com.foxminded.university_schedule.service.ClassroomService;
 
+
 @Controller
 @RequestMapping("/classroom")
 public class ClassroomController {
+
+    private static final String CLASSROOM_VIEW = "classroom";
+    private static final String CLASSROOM_DETAILS_VIEW = "classroom-details";
 
     private final ClassroomService classroomService;
 
@@ -22,16 +26,17 @@ public class ClassroomController {
     @GetMapping
     String getAll(Model model,
                   @RequestParam(defaultValue = "0") int page,
-                  @RequestParam(defaultValue = "10") int size) {
+                  @RequestParam(defaultValue = "5") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<ClassroomDTO> classroomsPage = classroomService.findAllAsDTO(pageable);
+
         model.addAttribute("classrooms", classroomsPage.getContent());
         model.addAttribute("totalPages", classroomsPage.getTotalPages());
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
-        return "classroom";
-    }
 
+        return CLASSROOM_VIEW;
+    }
 
     @PostMapping("/add")
     public String add(@ModelAttribute ClassroomDTO classroomDTO) {
@@ -45,12 +50,13 @@ public class ClassroomController {
     @GetMapping("/get")
     public String getId(Model model, @RequestParam int id) {
         ClassroomDTO classroomDTO = classroomService.findByIdAsDTO(id);
-        model.addAttribute("classroom", classroomDTO);
-        return "classroom-details";
+        model.addAttribute("classroomDetails", classroomDTO);
+        return CLASSROOM_DETAILS_VIEW;
     }
 
     @DeleteMapping("/delete")
-    public void delete(@RequestParam int id) {
+    public String delete(@RequestParam int id) {
         classroomService.deleteById(id);
+        return "redirect:/classroom";
     }
 }

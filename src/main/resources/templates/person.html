@@ -6,46 +6,32 @@
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
+
 <div class="table-container">
   <h1 class="center-title">Person</h1>
 
   <table class="table table-dark">
     <thead>
     <tr>
-      <th scope="col">First Name</th>
-      <th scope="col">Last Name</th>
+      <th scope="col">Name</th>
       <th scope="col">Mail</th>
+
     </tr>
     </thead>
     <tbody>
     <tr th:each="person : ${persons}">
-      <td th:text="${person.firstName}"></td>
-      <td th:text="${person.lastName}"></td>
-      <td th:text="${person.email}"></td>
-
+      <td th:text="|${person.firstName} ${person.lastName}|"></td>
+      <td>
+        <a th:href="@{/person/profile(id=${person.id})}" th:text="${person.email}">Person-email</a>
+      </td>
     </tr>
     </tbody>
   </table>
-  <div>
-    <span>Page: </span>
-    <span th:text="${currentPage + 1}"></span>
-    <span> of </span>
-    <span th:text="${totalPages}"></span>
-  </div>
-  <div>
-    <a th:if="${currentPage > 0}"
-       th:href="@{/person(page=${currentPage - 1}, size=${sizePage})}">Previous</a>
-    <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
-           <a th:href="@{/person(page=${i}, size=${sizePage})}"
-              th:text="${i + 1}"
-              th:classappend="${i == currentPage} ? 'active' : ''"></a>
-       </span>
-    <a th:if="${currentPage < totalPages - 1}"
-       th:href="@{/person(page=${currentPage + 1}, size=${sizePage})}">Next</a>
-  </div>
-</div>
+  <div th:replace="~{fragments/pagination :: pagination('person', ${currentPage}, ${totalPages}, ${sizePage})}"></div>
 </div>
 
 </body>
+<footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

@@ -47,7 +47,8 @@ class TeacherRepositoryTest {
 
     @Test
     void findByEmail_ShouldReturnTeacher_WhenEmailExists() {
-        Teacher expectedTeacher = new Teacher(12,"Alisa", "Tulo", "alisatulo@example.com", TEACHER, "password123", "Doctor of Science");
+        Teacher expectedTeacher = new Teacher(12,"Alisa", "Tulo", "alisatulo@example.com", TEACHER,
+                "$2a$10$Q8Rnp.JOiH25vUwyRXFBGOFO7nUltuu9yQSJthNAFu8lRZlErjpvq", "Doctor of Science");
         Optional<Teacher> foundTeacher = teacherRepository.findByEmail(expectedTeacher.getEmail());
 
         assertTrue(foundTeacher.isPresent());

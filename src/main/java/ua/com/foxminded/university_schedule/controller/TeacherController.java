@@ -13,6 +13,9 @@ import ua.com.foxminded.university_schedule.service.TeacherService;
 @RequestMapping("/teacher")
 public class TeacherController {
 
+    private static final String TEACHERS_VIEW = "teacher";
+    private static final String TEACHER_DETAILS_VIEW = "teacher-details";
+
     private final TeacherService teacherService;
 
     public TeacherController(TeacherService teacherService) {
@@ -25,17 +28,19 @@ public class TeacherController {
                          @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<TeacherDTO> teachersPage = teacherService.findAllAsDTO(pageable);
+
         model.addAttribute("teachers", teachersPage.getContent());
         model.addAttribute("totalPages", teachersPage.getTotalPages());
         model.addAttribute("sizePage", size);
         model.addAttribute("currentPage", page);
-        return "teacher";
+
+        return TEACHERS_VIEW;
     }
 
     @GetMapping("/get")
     public String getId(Model model, @RequestParam int id) {
         TeacherDTO teacherDTO = teacherService.findByIdAsDTO(id);
-        model.addAttribute("teacher", teacherDTO);
-        return "teacher-details";
+        model.addAttribute("teacherDetails", teacherDTO);
+        return TEACHER_DETAILS_VIEW;
     }
 }
