@@ -8,11 +8,12 @@
 </head>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 <body>
-    <div class="container mt-4">
+
+    < class="container mt-4">
       <h1>Admin Dashboard</h1>
 
       <div class="row mt-4">
-        <div class="col-mt-4">
+        <div class="col-md-6 mb-3">
           <div class="card">
             <div class="card-body">
               <h5 class="card-title">User Manager</h5>
@@ -20,11 +21,8 @@
               <a th:href="@{/person}" class="btn btn-primary">Manage Users</a>
             </div>
           </div>
-        </div>
       </div>
-
-      <div class="row mt-4">
-        <div class="col-mt-4">
+        <div class="col-md-6 mb-3">
           <div class="card">
             <div class="card-body">
               <h5 class="card-title">Create New User</h5>
@@ -36,7 +34,7 @@
       </div>
 
       <div class="row mt-4">
-        <div class="col-mt-4">
+        <div class="col-md-6 mb-3">
           <div class="card">
             <div class="card-body">
               <h5 class="card-title">Course Manager</h5>
@@ -45,10 +43,7 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <div class="row mt-4">
-        <div class="col-mt-4">
+        <div class="col-md-6 mb-3">
           <div class="card">
             <div class="card-body">
               <h5 class="card-title">Add New Course</h5>
@@ -59,6 +54,25 @@
         </div>
       </div>
 
+    <div class="row mt-4">
+      <div class="col-md-6 mb-3">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Group Manager</h5>
+            <p class="card-text">Add, update, or delete group and assign students to group.</p>
+            <a th:href="@{/group}" class="btn btn-primary">Group Manage</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 mb-3">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Add New Group</h5>
+            <p class="card-text">Add New Group.</p>
+            <a th:href="@{/group/create}" class="btn btn-primary">Group Manage</a>
+          </div>
+        </div>
+      </div>
     </div>
 
 </body>

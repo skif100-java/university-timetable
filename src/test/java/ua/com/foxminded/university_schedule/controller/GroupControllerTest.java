@@ -14,9 +14,13 @@ import ua.com.foxminded.university_schedule.config.SecurityConfiguration;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
+import ua.com.foxminded.university_schedule.dto.StudentDTO;
+import ua.com.foxminded.university_schedule.service.CourseService;
 import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.PersonService;
+import ua.com.foxminded.university_schedule.service.StudentService;
 
+import java.util.Collections;
 import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -26,7 +30,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WithMockUser(authorities = {"ADMIN"})
+@WithMockUser(authorities = {"ADMIN", "STUFF"})
 @WebMvcTest(GroupController.class)
 @Import(SecurityConfiguration.class)
 class GroupControllerTest {
@@ -36,6 +40,12 @@ class GroupControllerTest {
 
     @MockitoBean
     private GroupService mockGroupService;
+
+    @MockitoBean
+    private CourseService courseService;
+
+    @MockitoBean
+    private StudentService studentService;
 
     @Autowired
     private MockMvc mockMvc;
@@ -72,12 +82,13 @@ class GroupControllerTest {
     }
 
     @Test
-    void get_ShouldReturnDetailsView_WhenIdIsGiven() throws Exception {
+    void getProfile_ShouldReturnDetailsView_WhenIdIsGiven() throws Exception {
         int groupId = 3;
 
         CourseDTO courseDTO = CourseDTO.builder()
                 .name("Computer Science")
                 .build();
+
         PersonDTO personDTO1 = PersonDTO.builder()
                 .firstName("Paulo")
                 .lastName("Magellan")
@@ -90,22 +101,42 @@ class GroupControllerTest {
                 .personsDTO(List.of(personDTO1))
                 .build();
 
+        StudentDTO studentDTO = StudentDTO.builder()
+                .firstName("Charly")
+                .lastName("Chaplin")
+                .email("charlychaplin@example.com")
+                .build();
+
+        Pageable pageable = PageRequest.of(0, 10);
+
+        when(courseService.findAllAsDTO(pageable)).thenReturn(new PageImpl<>(Collections.singletonList(courseDTO)));
+        when(studentService.findAllAsDTO(pageable)).thenReturn(new PageImpl<>(Collections.singletonList(studentDTO)));
         when(mockGroupService.findByIdAsDTO(groupId)).thenReturn(groupDTO);
 
-        mockMvc.perform(get("/group/get")
+        mockMvc.perform(get("/group/profile")
                 .param("id", String.valueOf(groupId)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("group-details"))
-                .andExpect(model().attributeExists("groupDetails"))
-                .andExpect(model().attribute("groupDetails", groupDTO));
+                .andExpect(model().attributeExists("groupDetails", "coursesDTOPage", "studentsDTOPage"))
+                .andExpect(model().attribute("groupDetails", groupDTO))
+                .andExpect(model().attribute("coursesDTOPage", hasSize(1)))
+                .andExpect(model().attribute("studentsDTOPage", hasSize(1)));
 
+        verify(courseService).findAllAsDTO(pageable);
+        verify(studentService).findAllAsDTO(pageable);
         verify(mockGroupService).findByIdAsDTO(groupId);
     }
 
     @Test
+    void getProfile_ShouldGetBadRequest_WhenIpParameterIsMissing() throws Exception {
+        mockMvc.perform(get("/group/profile"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @WithMockUser(authorities = {"TEACHER"})
-    void getAll_ShouldGetForbidden_WhenUserAuthoritiesAsTeacher() throws Exception {
-        mockMvc.perform(get("/group")
+    void getAll_ShouldGetProfileForbidden_WhenUserAuthoritiesAsTeacher() throws Exception {
+        mockMvc.perform(get("/group/profile/edit")
                         .with(csrf()))
                 .andExpect(status().isForbidden());
     }
