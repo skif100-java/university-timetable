@@ -99,7 +99,7 @@ public class GroupServiceImpl implements GroupService {
         Group group = findByIdOrThrow(groupId);
         Course course = findCourseByIdOrThrow(courseId);
         if (group.getCourses().contains(course)) {
-            throw new DuplicateCourseInGroupException("Course " + course.getName() + " " +
+            throw new DuplicateCourseInGroupException("Course " + course.getName() +
                     " is already assigned to group " + group.getName());
         }
         group.getCourses().add(course);

@@ -3,6 +3,7 @@ package ua.com.foxminded.university_schedule.service.impl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -12,13 +13,15 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import ua.com.foxminded.university_schedule.convert.GroupDTOConverter;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
-import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
-import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
-import ua.com.foxminded.university_schedule.exeption.GroupExistsException;
-import ua.com.foxminded.university_schedule.exeption.StudentNotFoundException;
+import ua.com.foxminded.university_schedule.exeption.*;
+import ua.com.foxminded.university_schedule.model.Course;
 import ua.com.foxminded.university_schedule.model.Group;
+import ua.com.foxminded.university_schedule.model.Student;
+import ua.com.foxminded.university_schedule.repository.CourseRepository;
 import ua.com.foxminded.university_schedule.repository.GroupRepository;
+import ua.com.foxminded.university_schedule.repository.StudentRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,6 +33,12 @@ class GroupServiceImplTest {
 
     @Mock
     private GroupRepository mockGroupRepository;
+
+    @Mock
+    private CourseRepository courseRepository;
+
+    @Mock
+    private StudentRepository studentRepository;
 
     @Mock
     private GroupDTOConverter mockGroupDTOConverter;
@@ -62,6 +71,22 @@ class GroupServiceImplTest {
         verify(mockGroupDTOConverter).toGroup(groupDTO);
         verify(mockGroupRepository).findByName(groupName);
         verify(mockGroupRepository).save(group);
+    }
+
+    @Test
+    void saveNewGroup_ShouldSavedNewGroup_WhenGroupDoesNotExistsIntoDatabase() {
+        String expectedNameGroup = "ML-09";
+
+        when(mockGroupRepository.findByName(groupName)).thenReturn(Optional.empty());
+        groupServiceImpl.saveNewGroup(groupDTO);
+
+        ArgumentCaptor<Group> captorGroup = ArgumentCaptor.forClass(Group.class);
+        verify(mockGroupRepository).save(captorGroup.capture());
+        Group savedGroup = captorGroup.getValue();
+
+        assertEquals(expectedNameGroup, savedGroup.getName());
+        assertTrue(savedGroup.getCourses().isEmpty());
+        assertTrue(savedGroup.getStudents().isEmpty());
     }
 
     @Test
@@ -141,5 +166,139 @@ class GroupServiceImplTest {
         assertEquals("Group with ID " + groupId + " not found.", exception.getMessage());
         verify(mockGroupRepository).findById(groupId);
         verify(mockGroupRepository, never()).deleteById(groupId);
+    }
+
+    @Test
+    void update_ShouldUpdatedGroup_WhenGroupIsExists() {
+        when(mockGroupDTOConverter.toGroup(groupDTO)).thenReturn(group);
+        groupServiceImpl.update(groupDTO);
+        verify(mockGroupDTOConverter).toGroup(groupDTO);
+        verify(mockGroupRepository).save(group);
+    }
+
+    @Test
+    void addCourseToGroup_ShouldAddedCourseToGroup_WhenCourseNotAssignedToGroup() {
+        Course course = new Course();
+        course.setId(5);
+        course.setName("Computer Science");
+        course.setDescription("The study of algorithms, computing systems, and data processing");
+
+        when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
+        when(courseRepository.findById(course.getId())).thenReturn(Optional.of(course));
+
+        groupServiceImpl.aadCourseToGroup(groupId, course.getId());
+        assertTrue(group.getCourses().contains(course));
+        verify(mockGroupRepository).save(group);
+    }
+
+    @Test
+    void addCourseToGroup_ShouldThrowException_WhenCourseIsAssignedToGroup() {
+        Course course = new Course();
+        course.setId(5);
+        course.setName("Computer Science");
+        course.setDescription("The study of algorithms, computing systems, and data processing");
+        group.getCourses().add(course);
+
+        when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
+        when(courseRepository.findById(course.getId())).thenReturn(Optional.of(course));
+        DuplicateCourseInGroupException exception = assertThrows(DuplicateCourseInGroupException.class,
+                () -> groupServiceImpl.aadCourseToGroup(groupId, course.getId()));
+
+        assertEquals("Course Computer Science is already assigned to group ML-09", exception.getMessage());
+        verify(mockGroupRepository, never()).save(group);
+    }
+
+    @Test
+    void removeCourseFromGroup_ShouldRemovedCourseFromGroup_WhenCourseIsAssignedToGroup() {
+        Course course = new Course();
+        course.setId(5);
+        course.setName("Computer Science");
+        course.setDescription("The study of algorithms, computing systems, and data processing");
+
+        group.setCourses(new ArrayList<>(List.of(course)));
+
+        when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
+        when(courseRepository.findById(course.getId())).thenReturn(Optional.of(course));
+
+        groupServiceImpl.removeCourseFromGroup(groupId, course.getId());
+
+        assertFalse(group.getCourses().contains(course));
+        verify(mockGroupRepository).save(group);
+    }
+
+    @Test
+    void addStudentToGroup_ShouldAddedStudentToGroup_WhenStudentNotAssignedToGroup() {
+        Student student = new Student();
+        student.setId(45);
+        student.setFirstName("Karl");
+        student.setLastName("Nigan");
+        student.setEmail("karlnigan@mail.com");
+
+        when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
+        when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+
+        groupServiceImpl.addStudentToGroup(groupId, student.getId());
+        assertTrue(group.getStudents().contains(student));
+        verify(mockGroupRepository).save(group);
+    }
+
+    @Test
+    void addStudentToGroup_ShouldThrowException_WhenStudentNotFound() {
+        int studentId = 435;
+       when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
+       when(studentRepository.findById(studentId)).thenReturn(Optional.empty());
+
+        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class,
+                () -> groupServiceImpl.addStudentToGroup(groupId, studentId));
+
+        assertEquals("Student with ID 435 not found.", exception.getMessage());
+
+        verify(mockGroupRepository, never()).save(group);
+    }
+
+    @Test
+    void removeStudentFromGroup_ShouldRemovedStudentFroGroup_WhenStudentIsAssignedToGroup() {
+        Student student = new Student();
+        student.setId(45);
+        student.setFirstName("Karl");
+        student.setLastName("Nigan");
+        student.setEmail("karlnigan@mail.com");
+        group.setStudents(new ArrayList<>(List.of(student)));
+
+        when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
+        when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
+
+        groupServiceImpl.removeStudentFromGroup(groupId, student.getId());
+
+        assertFalse(group.getStudents().contains(student));
+        verify(mockGroupRepository).save(group);
+    }
+
+    @Test
+    void removeStudentFromGroup_ShouldThrowException_WhenGroupNotFound() {
+        int idGroup =456;
+        int studentId = 435;
+        when(mockGroupRepository.findById(idGroup)).thenReturn(Optional.empty());
+        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class,
+                () -> groupServiceImpl.removeStudentFromGroup(idGroup, studentId));
+
+        assertEquals("Group with ID 456 not found.", exception.getMessage());
+        verify(mockGroupRepository, never()).save(group);
+    }
+
+    @Test
+    void addStudentByEmail_ShouldAddedStudentToGroup_WhenStudentNotAssignedToGroup() {
+        Student student = new Student();
+        student.setId(45);
+        student.setFirstName("Karl");
+        student.setLastName("Nigan");
+        student.setEmail("karlnigan@mail.com");
+
+        when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
+        when(studentRepository.findByEmail(student.getEmail())).thenReturn(Optional.of(student));
+
+        groupServiceImpl.addStudentByEmail(groupId, student.getEmail());
+        assertTrue(group.getStudents().contains(student));
+        verify(mockGroupRepository).save(group);
     }
 }
