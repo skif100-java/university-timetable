@@ -28,7 +28,7 @@ public class SecurityConfiguration {
                         .requestMatchers(
                                 "/person/getAll/**",
                                 "/person/create/**",
-                                "/group/profile/delete",
+                                "/group/profile/delete/**",
                                 "/admin/**",
                                 "/classroom/**"
                         ).hasAuthority(ADMIN.getAuthority())

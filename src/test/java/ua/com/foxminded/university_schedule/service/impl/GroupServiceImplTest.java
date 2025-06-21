@@ -14,6 +14,8 @@ import ua.com.foxminded.university_schedule.convert.GroupDTOConverter;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
+import ua.com.foxminded.university_schedule.exeption.GroupExistsException;
+import ua.com.foxminded.university_schedule.exeption.StudentNotFoundException;
 import ua.com.foxminded.university_schedule.model.Group;
 import ua.com.foxminded.university_schedule.repository.GroupRepository;
 
@@ -67,7 +69,7 @@ class GroupServiceImplTest {
         when(mockGroupDTOConverter.toGroup(groupDTO)).thenReturn(group);
         when(mockGroupRepository.findByName(groupName)).thenReturn(Optional.of(group));
 
-        EntityAlreadyExistsException exception = assertThrows(EntityAlreadyExistsException.class,
+        GroupExistsException exception = assertThrows(GroupExistsException.class,
                 () -> groupServiceImpl.save(groupDTO));
 
         assertEquals("Group with " + groupName + " already exists.", exception.getMessage());

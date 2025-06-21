@@ -146,13 +146,13 @@ class CourseControllerTest {
     }
 
     @Test
-    void editProfileForm_ShouldReturn400_WhenIpParameterIsMissing() throws Exception {
+    void editProfileForm_ShouldReturn400_WhenIdParameterIsMissing() throws Exception {
         mockMvc.perform(get("/course/profile/edit"))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
-    void editProfileForm_ShouldReturn400_WhenIpParameterIsInvalid() throws Exception {
+    void editProfileForm_ShouldReturn400_WhenIdParameterIsInvalid() throws Exception {
         mockMvc.perform(get("/course/profile/edit")
                 .param("id", "not-a-number"))
                 .andExpect(status().isBadRequest());
