@@ -45,13 +45,8 @@ public class Group {
 	@ManyToMany(mappedBy = "groups")
 	@ToString.Exclude
 	private List<Course> courses = new ArrayList<>();
-	
-	@ManyToMany
-	@JoinTable(
-			name = "groups_lessons", schema = "university",
-			joinColumns = @JoinColumn(name = "group_id"),
-			inverseJoinColumns = @JoinColumn(name = "lesson_id")
-			)
+
+	@ManyToMany(mappedBy = "groups")
 	@ToString.Exclude
 	private List<Lesson> lessons = new ArrayList<>();
 

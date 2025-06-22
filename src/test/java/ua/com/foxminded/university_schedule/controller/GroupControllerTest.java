@@ -11,10 +11,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ua.com.foxminded.university_schedule.config.SecurityConfiguration;
-import ua.com.foxminded.university_schedule.dto.CourseDTO;
-import ua.com.foxminded.university_schedule.dto.GroupDTO;
-import ua.com.foxminded.university_schedule.dto.PersonDTO;
-import ua.com.foxminded.university_schedule.dto.StudentDTO;
+import ua.com.foxminded.university_schedule.dto.*;
 import ua.com.foxminded.university_schedule.service.CourseService;
 import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.PersonService;
@@ -85,6 +82,10 @@ class GroupControllerTest {
     void getProfile_ShouldReturnDetailsView_WhenIdIsGiven() throws Exception {
         int groupId = 3;
 
+        FacultyDTO facultyDTO = FacultyDTO.builder()
+                .name("Mathematics")
+                .build();
+
         CourseDTO courseDTO = CourseDTO.builder()
                 .name("Computer Science")
                 .build();
@@ -99,6 +100,7 @@ class GroupControllerTest {
                 .name("TR=65")
                 .coursesDTO(List.of(courseDTO))
                 .personsDTO(List.of(personDTO1))
+                .facultyDTO(facultyDTO)
                 .build();
 
         StudentDTO studentDTO = StudentDTO.builder()
