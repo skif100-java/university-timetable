@@ -59,6 +59,7 @@ public class GroupServiceImpl implements GroupService {
     @Override
     public void update(GroupDTO groupDTO) {
         Group group = groupDTOConverter.toGroup(groupDTO);
+        checkIfExists(group);
         groupRepository.save(group);
         LOGGER.debug("Updated group {}", groupDTO.getName());
     }
@@ -102,9 +103,8 @@ public class GroupServiceImpl implements GroupService {
             throw new DuplicateCourseInGroupException("Course " + course.getName() +
                     " is already assigned to group " + group.getName());
         }
-        group.getCourses().add(course);
         course.getGroups().add(group);
-        groupRepository.save(group);
+        courseRepository.save(course);
         LOGGER.debug("The course has been added to the group.");
     }
 
@@ -113,9 +113,8 @@ public class GroupServiceImpl implements GroupService {
     public void removeCourseFromGroup(int groupId, int courseId) {
         Group group = findByIdOrThrow(groupId);
         Course course = findCourseByIdOrThrow(courseId);
-        group.getCourses().remove(course);
         course.getGroups().remove(group);
-        groupRepository.save(group);
+        courseRepository.save(course);
         LOGGER.debug("The course has been removed from the group.");
     }
 
@@ -125,9 +124,8 @@ public class GroupServiceImpl implements GroupService {
         Group group = findByIdOrThrow(groupId);
         Student student = findStudentByIdOrThrow(studentId);
         ifStudentHasGroup(group, student);
-        group.getStudents().add(student);
         student.setGroup(group);
-        groupRepository.save(group);
+        studentRepository.save(student);
         LOGGER.debug("Student added to the group.");
     }
 
@@ -137,21 +135,18 @@ public class GroupServiceImpl implements GroupService {
         Group group = findByIdOrThrow(id);
         Student student = findStudentByEmailOrThrow(email);
         ifStudentHasGroup(group, student);
-        group.getStudents().add(student);
         student.setGroup(group);
-        groupRepository.save(group);
+        studentRepository.save(student);
         LOGGER.debug("Student added to the group by email.");
     }
 
     @Transactional
     @Override
     public void removeStudentFromGroup(int groupId, int studentId) {
-        Group group = findByIdOrThrow(groupId);
+        findByIdOrThrow(groupId);
         Student student = findStudentByIdOrThrow(studentId);
-
-        group.getStudents().remove(student);
         student.setGroup(null);
-        groupRepository.save(group);
+        studentRepository.save(student);
         LOGGER.debug("Student removed from the group.");
     }
 

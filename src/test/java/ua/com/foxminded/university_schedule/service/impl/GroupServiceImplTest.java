@@ -187,8 +187,8 @@ class GroupServiceImplTest {
         when(courseRepository.findById(course.getId())).thenReturn(Optional.of(course));
 
         groupServiceImpl.aadCourseToGroup(groupId, course.getId());
-        assertTrue(group.getCourses().contains(course));
-        verify(mockGroupRepository).save(group);
+        assertTrue(course.getGroups().contains(group));
+        verify(courseRepository).save(course);
     }
 
     @Test
@@ -222,8 +222,8 @@ class GroupServiceImplTest {
 
         groupServiceImpl.removeCourseFromGroup(groupId, course.getId());
 
-        assertFalse(group.getCourses().contains(course));
-        verify(mockGroupRepository).save(group);
+        assertFalse(course.getGroups().contains(course));
+        verify(courseRepository).save(course);
     }
 
     @Test
@@ -238,8 +238,12 @@ class GroupServiceImplTest {
         when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
 
         groupServiceImpl.addStudentToGroup(groupId, student.getId());
-        assertTrue(group.getStudents().contains(student));
-        verify(mockGroupRepository).save(group);
+        assertEquals(student.getGroup().getId(), group.getId());
+        assertEquals(student.getGroup().getName(), group.getName());
+        assertEquals(student.getGroup().getFaculty(), group.getFaculty());
+        assertEquals(student.getGroup().getLessons(), group.getLessons());
+        assertEquals(student.getGroup().getCourses(), group.getCourses());
+        verify(studentRepository).save(student);
     }
 
     @Test
@@ -263,15 +267,14 @@ class GroupServiceImplTest {
         student.setFirstName("Karl");
         student.setLastName("Nigan");
         student.setEmail("karlnigan@mail.com");
-        group.setStudents(new ArrayList<>(List.of(student)));
 
         when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
         when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
 
         groupServiceImpl.removeStudentFromGroup(groupId, student.getId());
 
-        assertFalse(group.getStudents().contains(student));
-        verify(mockGroupRepository).save(group);
+        assertNull(student.getGroup());
+        verify(studentRepository).save(student);
     }
 
     @Test
@@ -298,7 +301,11 @@ class GroupServiceImplTest {
         when(studentRepository.findByEmail(student.getEmail())).thenReturn(Optional.of(student));
 
         groupServiceImpl.addStudentByEmail(groupId, student.getEmail());
-        assertTrue(group.getStudents().contains(student));
-        verify(mockGroupRepository).save(group);
+        assertEquals(student.getGroup().getId(), group.getId());
+        assertEquals(student.getGroup().getName(), group.getName());
+        assertEquals(student.getGroup().getFaculty(), group.getFaculty());
+        assertEquals(student.getGroup().getLessons(), group.getLessons());
+        assertEquals(student.getGroup().getCourses(), group.getCourses());
+        verify(studentRepository).save(student);
     }
 }
