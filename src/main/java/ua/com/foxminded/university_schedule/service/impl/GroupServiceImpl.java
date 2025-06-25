@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.GroupDTOConverter;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
+import ua.com.foxminded.university_schedule.dto.form.GroupStudentForm;
 import ua.com.foxminded.university_schedule.exeption.*;
 import ua.com.foxminded.university_schedule.model.Course;
 import ua.com.foxminded.university_schedule.model.Group;
@@ -118,26 +119,15 @@ public class GroupServiceImpl implements GroupService {
         LOGGER.debug("The course has been removed from the group.");
     }
 
-    @Transactional
     @Override
-    public void addStudentToGroup(int groupId, int studentId) {
-        Group group = findByIdOrThrow(groupId);
-        Student student = findStudentByIdOrThrow(studentId);
-        ifStudentHasGroup(group, student);
-        student.setGroup(group);
-        studentRepository.save(student);
-        LOGGER.debug("Student added to the group.");
-    }
-
-    @Transactional
-    @Override
-    public void addStudentByEmail(int id, String email) {
-        Group group = findByIdOrThrow(id);
-        Student student = findStudentByEmailOrThrow(email);
-        ifStudentHasGroup(group, student);
-        student.setGroup(group);
-        studentRepository.save(student);
-        LOGGER.debug("Student added to the group by email.");
+    public void addStudentByIdOrEmail(GroupStudentForm form) {
+        if (form.getStudentId() != null) {
+           addStudentToGroupId(form.getGroupId(), form.getStudentId());
+        }else if (form.getStudentEmail() != null) {
+           addStudentByEmail(form.getGroupId(), form.getStudentEmail());
+        }else {
+            throw new IllegalArgumentException("Either studentId or email must be provided");
+        }
     }
 
     @Transactional
@@ -148,6 +138,24 @@ public class GroupServiceImpl implements GroupService {
         student.setGroup(null);
         studentRepository.save(student);
         LOGGER.debug("Student removed from the group.");
+    }
+
+    private void addStudentByEmail(int groupId, String email) {
+        Group group = findByIdOrThrow(groupId);
+        Student student = findStudentByEmailOrThrow(email);
+        ifStudentHasGroup(group, student);
+        student.setGroup(group);
+        studentRepository.save(student);
+        LOGGER.debug("Student added to the group by email.");
+    }
+
+    private void addStudentToGroupId(int groupId, int studentId) {
+        Group group = findByIdOrThrow(groupId);
+        Student student = findStudentByIdOrThrow(studentId);
+        ifStudentHasGroup(group, student);
+        student.setGroup(group);
+        studentRepository.save(student);
+        LOGGER.debug("Student added to the group.");
     }
 
     private Course findCourseByIdOrThrow(int id) {

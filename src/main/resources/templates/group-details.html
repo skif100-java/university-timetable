@@ -39,6 +39,30 @@
         </div>
     </div>
 
+    <h4 class="mt-4">Group Lessons</h4>
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Lesson Type</th>
+            <th>Teacher</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="lesson, iterStat : ${groupDetails.lessonsDTO}">
+            <td th:text="${iterStat.count}"></td>
+            <td>
+                <a th:href="@{/lesson/get(id=${lesson.id})}" th:text="${lesson.typeLesson}">Type Lesson</a>
+            </td>
+            <td th:text="${lesson.personDTO.firstName + ' ' + lesson.personDTO.lastName}"></td>
+
+        </tr>
+        <tr th:if="${#lists.isEmpty(groupDetails.lessonsDTO)}">
+            <td colspan="4" class="text-center">No courses to this group</td>
+        </tr>
+        </tbody>
+    </table>
+
     <h4 class="mt-4">Group Courses</h4>
     <table class="table table-striped">
         <thead>
@@ -55,7 +79,7 @@
             <td th:text="${course.description}"></td>
             <td>
                 <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">
-                    <form th:action="@{/group/profile/remove-course}" method="post">
+                    <form th:action="@{/group/profile/remove-course}" method="post" th:object="${groupCourseForm}">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                         <input type="hidden" name="groupId" th:value="${groupDetails.id}">
                         <input type="hidden" name="courseId" th:value="${course.id}">
@@ -70,36 +94,12 @@
         </tbody>
     </table>
 
-    <h4 class="mt-4">Group Lessons</h4>
-    <table class="table table-striped">
-        <thead>
-        <tr>
-            <th>#</th>
-            <th>Lesson Type</th>
-            <th>Teacher</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="lesson, iterStat : ${groupDetails.lessonsDTO}">
-            <td th:text="${iterStat.count}"></td>
-            <td>
-                    <a th:href="@{/lesson/get(id=${lesson.id})}" th:text="${lesson.typeLesson}">Type Lesson</a>
-            </td>
-            <td th:text="${lesson.personDTO.firstName + ' ' + lesson.personDTO.lastName}"></td>
-
-        </tr>
-        <tr th:if="${#lists.isEmpty(groupDetails.lessonsDTO)}">
-            <td colspan="4" class="text-center">No courses to this group</td>
-        </tr>
-        </tbody>
-    </table>
-
     <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="mt-4">
         <h5>Add Course to Group</h5>
-        <form th:action="@{/group/profile/add-course}" method="post" class="row g-2 align-items-center">
+        <form th:action="@{/group/profile/add-course}" method="post" th:object="${groupCourseForm}" class="row g-2 align-items-center">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <input type="hidden" name="groupId" th:value="${groupDetails.id}">
-            <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
+            <div class="col-auto">
                 <select name="courseId" class="form-select" required>
                     <option th:each="course : ${coursesDTOPage}"
                             th:value="${course.id}"
@@ -130,7 +130,7 @@
         <td th:text="${student.email}"></td>
         <td>
             <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">
-                <form th:action="@{/group/profile/remove-student}" method="post">
+                <form th:action="@{/group/profile/remove-student}" method="post" th:object="${groupStudentForm}">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                     <input type="hidden" name="groupId" th:value="${groupDetails.id}">
                     <input type="hidden" name="studentId" th:value="${student.id}">
@@ -146,10 +146,10 @@
     </table>
         <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="mt-4">
             <h4>Add Student to Group</h4>
-            <form th:action="@{/group/profile/add-student}" method="post" class="row g-2 align-items-center">
+            <form th:action="@{/group/profile/add-student}" method="post" th:object="${groupStudentForm}" class="row g-2 align-items-center">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <input type="hidden" name="groupId" th:value="${groupDetails.id}">
-                <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
+                <div class="col-auto">
                     <select name="studentId" class="form-select" required>
                         <option th:each="student : ${studentsDTOPage}"
                                 th:value="${student.id}"
@@ -164,11 +164,11 @@
 
     <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="mt-4">
         <h4>Add Student by Email</h4>
-        <form th:action="@{/group/profile/add-student-by-email}" method="post" class="row g-2 align-items-center">
+        <form th:action="@{/group/profile/add-student}" method="post" th:object="${groupStudentForm}" class="row g-2 align-items-center">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <input type="hidden" th:name="groupId" th:value="${groupDetails.id}">
             <div class="col-auto">
-                <input type="email" name="email" class="form-control" placeholder="Enter student email" required>
+                <input type="email" name="studentEmail" class="form-control" placeholder="Enter student email" required>
             </div>
             <div class="col-auto">
                 <button type="submit" class="btn btn-primary">Add By Email</button>

@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import ua.com.foxminded.university_schedule.convert.GroupDTOConverter;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
+import ua.com.foxminded.university_schedule.dto.form.GroupStudentForm;
 import ua.com.foxminded.university_schedule.exeption.*;
 import ua.com.foxminded.university_schedule.model.Course;
 import ua.com.foxminded.university_schedule.model.Group;
@@ -227,17 +228,21 @@ class GroupServiceImplTest {
     }
 
     @Test
-    void addStudentToGroup_ShouldAddedStudentToGroup_WhenStudentNotAssignedToGroup() {
+    void addStudentToGroupByIdOrEmail_ShouldAddedStudentToGroup_WhenStudentByIdOrEmailNotAssignedToGroupId() {
         Student student = new Student();
         student.setId(45);
         student.setFirstName("Karl");
         student.setLastName("Nigan");
         student.setEmail("karlnigan@mail.com");
 
+        GroupStudentForm groupStudentForm = new GroupStudentForm();
+        groupStudentForm.setGroupId(groupId);
+        groupStudentForm.setStudentId(student.getId());
+
         when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
         when(studentRepository.findById(student.getId())).thenReturn(Optional.of(student));
 
-        groupServiceImpl.addStudentToGroup(groupId, student.getId());
+        groupServiceImpl.addStudentByIdOrEmail(groupStudentForm);
         assertEquals(student.getGroup().getId(), group.getId());
         assertEquals(student.getGroup().getName(), group.getName());
         assertEquals(student.getGroup().getFaculty(), group.getFaculty());
@@ -247,13 +252,18 @@ class GroupServiceImplTest {
     }
 
     @Test
-    void addStudentToGroup_ShouldThrowException_WhenStudentNotFound() {
+    void addStudentToGroupByIdOrEmail_ShouldThrowException_WhenStudentByIdOrEmailNotFoundId() {
         int studentId = 435;
+
+        GroupStudentForm groupStudentForm = new GroupStudentForm();
+        groupStudentForm.setGroupId(groupId);
+        groupStudentForm.setStudentId(studentId);
+
        when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
        when(studentRepository.findById(studentId)).thenReturn(Optional.empty());
 
         EntityNotFoundException exception = assertThrows(EntityNotFoundException.class,
-                () -> groupServiceImpl.addStudentToGroup(groupId, studentId));
+                () -> groupServiceImpl.addStudentByIdOrEmail(groupStudentForm));
 
         assertEquals("Student with ID 435 not found.", exception.getMessage());
 
@@ -290,17 +300,21 @@ class GroupServiceImplTest {
     }
 
     @Test
-    void addStudentByEmail_ShouldAddedStudentToGroup_WhenStudentNotAssignedToGroup() {
+    void addStudentToGroupByIdOrEmail_ShouldAddedStudentToGroup_WhenStudentByIdOrEmailNotAssignedToGroup() {
         Student student = new Student();
         student.setId(45);
         student.setFirstName("Karl");
         student.setLastName("Nigan");
         student.setEmail("karlnigan@mail.com");
 
+        GroupStudentForm groupStudentForm = new GroupStudentForm();
+        groupStudentForm.setGroupId(groupId);
+        groupStudentForm.setStudentEmail(student.getEmail());
+
         when(mockGroupRepository.findById(groupId)).thenReturn(Optional.of(group));
         when(studentRepository.findByEmail(student.getEmail())).thenReturn(Optional.of(student));
 
-        groupServiceImpl.addStudentByEmail(groupId, student.getEmail());
+        groupServiceImpl.addStudentByIdOrEmail(groupStudentForm);
         assertEquals(student.getGroup().getId(), group.getId());
         assertEquals(student.getGroup().getName(), group.getName());
         assertEquals(student.getGroup().getFaculty(), group.getFaculty());

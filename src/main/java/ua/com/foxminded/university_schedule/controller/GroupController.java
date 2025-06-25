@@ -12,6 +12,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.dto.StudentDTO;
+import ua.com.foxminded.university_schedule.dto.form.GroupCourseForm;
+import ua.com.foxminded.university_schedule.dto.form.GroupStudentForm;
 import ua.com.foxminded.university_schedule.service.CourseService;
 import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.StudentService;
@@ -113,52 +115,38 @@ public class GroupController {
     }
 
     @PostMapping("/profile/add-course")
-    public String addCourseToGroup(@RequestParam("groupId") int groupId,
-                                   @RequestParam("courseId") int courseId,
+    public String addCourseToGroup(@Valid @ModelAttribute GroupCourseForm groupCourseForm,
                                    RedirectAttributes redirectAttributes) {
-        groupService.aadCourseToGroup(groupId, courseId);
+        groupService.aadCourseToGroup(groupCourseForm.getGroupId(), groupCourseForm.getCourseId());
         redirectAttributes.addFlashAttribute("success", "Course added successfully!");
-        redirectAttributes.addAttribute("id", groupId);
+        redirectAttributes.addAttribute("id", groupCourseForm.getGroupId());
         return "redirect:/group/profile";
     }
 
     @PostMapping("profile/remove-course")
-    public String removeCourseFroGroup(@RequestParam("groupId") int groupId,
-                                       @RequestParam("courseId") int courseId,
+    public String removeCourseFroGroup(@Valid @ModelAttribute GroupCourseForm groupCourseForm,
                                        RedirectAttributes redirectAttributes) {
-        groupService.removeCourseFromGroup(groupId, courseId);
+        groupService.removeCourseFromGroup(groupCourseForm.getGroupId(), groupCourseForm.getCourseId());
         redirectAttributes.addFlashAttribute("success", "Course removed successfully!");
-        redirectAttributes.addAttribute("id", groupId);
+        redirectAttributes.addAttribute("id", groupCourseForm.getGroupId());
         return "redirect:/group/profile";
     }
 
     @PostMapping("profile/add-student")
-    public String addStudentToGroup(@RequestParam("groupId") int groupId,
-                                    @RequestParam("studentId") int studentId,
+    public String addStudentToGroup(@Valid @ModelAttribute GroupStudentForm groupStudentForm,
                                     RedirectAttributes redirectAttributes) {
-        groupService.addStudentToGroup(groupId, studentId);
+        groupService.addStudentByIdOrEmail(groupStudentForm);
         redirectAttributes.addFlashAttribute("success", "Student added successfully!");
-        redirectAttributes.addAttribute("id", groupId);
+        redirectAttributes.addAttribute("id", groupStudentForm.getGroupId());
         return "redirect:/group/profile";
     }
 
     @PostMapping("profile/remove-student")
-    public String removeStudentFromGroup(@RequestParam("groupId") int groupId,
-                                    @RequestParam("studentId") int studentId,
+    public String removeStudentFromGroup(@Valid @ModelAttribute GroupStudentForm groupStudentForm,
                                     RedirectAttributes redirectAttributes) {
-        groupService.removeStudentFromGroup(groupId, studentId);
+        groupService.removeStudentFromGroup(groupStudentForm.getGroupId(), groupStudentForm.getStudentId());
         redirectAttributes.addFlashAttribute("success", "Student removed successfully!");
-        redirectAttributes.addAttribute("id", groupId);
-        return "redirect:/group/profile";
-    }
-
-    @PostMapping("profile/add-student-by-email")
-    public String addStudentByEmail(@RequestParam("groupId") int groupId,
-                                    @RequestParam("email") String email,
-                                    RedirectAttributes redirectAttributes) {
-        groupService.addStudentByEmail(groupId, email);
-        redirectAttributes.addFlashAttribute("success", "Student added successfully!");
-        redirectAttributes.addAttribute("id", groupId);
+        redirectAttributes.addAttribute("id", groupStudentForm.getGroupId());
         return "redirect:/group/profile";
     }
 }

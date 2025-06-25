@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
+import ua.com.foxminded.university_schedule.dto.form.GroupStudentForm;
 
 import java.util.List;
 
@@ -35,11 +36,7 @@ public interface GroupService {
     @Transactional
     void removeCourseFromGroup(int groupId, int courseId);
 
-    @Transactional
-    void addStudentToGroup(int groupId, int studentId);
-
-    @Transactional
-    void addStudentByEmail(int id, String email);
+    void addStudentByIdOrEmail(GroupStudentForm form);
 
     @Transactional
     void removeStudentFromGroup(int groupId, int studentId);
