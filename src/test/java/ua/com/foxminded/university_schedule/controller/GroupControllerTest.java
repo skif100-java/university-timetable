@@ -307,7 +307,7 @@ class GroupControllerTest {
     }
 
     @Test
-    void addCourseToGroup_ShouldRedirect_WhenValidationFails() throws Exception {
+    void addCourseToGroup_ShouldRedirectToProfile_WhenGroupCourseFormIsEmpty() throws Exception {
         mockMvc.perform(post("/group/profile/add-course")
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
@@ -346,7 +346,7 @@ class GroupControllerTest {
     }
 
     @Test
-    void removeCourseFromGroup_ShouldRedirect_WhenValidationFails() throws Exception {
+    void removeCourseFromGroup_ShouldRedirectToProfile_WhenGroupCourseFormIsEmpty() throws Exception {
         mockMvc.perform(post("/group/profile/remove-course")
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())

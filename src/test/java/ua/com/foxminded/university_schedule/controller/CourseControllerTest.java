@@ -99,24 +99,30 @@ class CourseControllerTest {
                                 .name("QW-23")
                                         .build();
 
-        Pageable pageable = PageRequest.of(0, 10);
+        Pageable teacherPageable = PageRequest.of(0, 5);
+        Pageable groupPageable = PageRequest.of(0, 5);
 
-        when(teacherService.findAllAsDTO(pageable)).thenReturn(new PageImpl<>(Collections.singletonList(teacherDTO)));
-        when(groupService.findAllAsDTO(pageable)).thenReturn(new PageImpl<>(Collections.singletonList(groupDTO)));
+        when(teacherService.findAllAsDTO(teacherPageable)).thenReturn(new PageImpl<>(Collections.singletonList(teacherDTO)));
+        when(groupService.findAllAsDTO(groupPageable)).thenReturn(new PageImpl<>(Collections.singletonList(groupDTO)));
         when(mockCourseService.findByIdAsDTO(courseId)).thenReturn(courseDTO);
 
         mockMvc.perform(get("/course/profile")
-                .param("id", String.valueOf(courseId)))
+                .param("id", String.valueOf(courseId))
+                        .param("teacherPage", "0")
+                        .param("teacherSize", "5")
+                        .param("groupPage", "0")
+                        .param("groupSize", "5"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("course-details"))
-                .andExpect(model().attributeExists("courseDetails", "teachersDTOPage", "groupsDTOPage"))
+                .andExpect(model().attributeExists("courseDetails", "teachersDTOPage", "teacherTotalPages",
+        "teacherSizePage", "teacherCurrentPage", "groupsDTOPage", "groupTotalPages", "groupSizePage", "groupCurrentPage"))
                 .andExpect(model().attribute("courseDetails", courseDTO))
                 .andExpect(model().attribute("teachersDTOPage", hasSize(1)))
                 .andExpect(model().attribute("groupsDTOPage", hasSize(1)));
 
         verify(mockCourseService).findByIdAsDTO(courseId);
-        verify(teacherService).findAllAsDTO(pageable);
-        verify(groupService).findAllAsDTO(pageable);
+        verify(teacherService).findAllAsDTO(teacherPageable);
+        verify(groupService).findAllAsDTO(groupPageable);
     }
 
     @Test
@@ -273,13 +279,12 @@ class CourseControllerTest {
     }
 
     @Test
-    void removeTeacher_ShouldGet400_WhenInvalidId() throws Exception {
+    void removeTeacher_ShouldRedirectToProfile_WhenCourseTeacherFormIsEmpty() throws Exception {
 
         mockMvc.perform(post("/course/profile/remove-teacher")
-                        .with(csrf())
-                        .param("id", "invalid")
-                        .param("id","invalid"))
-                .andExpect(status().isBadRequest());
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/course/profile**"));
     }
 
     @Test
@@ -326,13 +331,12 @@ class CourseControllerTest {
     }
 
     @Test
-    void removeGroup_ShouldGet400_WhenInvalidId() throws Exception {
+    void removeGroup_ShouldRedirectToProfile_WhenGroupCourseFormIsEmpty() throws Exception {
 
         mockMvc.perform(post("/course/profile/remove-group")
-                        .with(csrf())
-                        .param("id", "invalid")
-                        .param("id","invalid"))
-                .andExpect(status().isBadRequest());
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/course/profile**"));
     }
 
     @Test

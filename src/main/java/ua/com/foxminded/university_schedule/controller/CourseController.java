@@ -12,6 +12,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.com.foxminded.university_schedule.dto.CourseDTO;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
+import ua.com.foxminded.university_schedule.dto.form.CourseTeacherForm;
+import ua.com.foxminded.university_schedule.dto.form.GroupCourseForm;
 import ua.com.foxminded.university_schedule.service.CourseService;
 import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.TeacherService;
@@ -51,17 +53,31 @@ public class CourseController {
     }
 
     @GetMapping("/profile")
-    public String getProfile(@RequestParam int id,
-                             @RequestParam(defaultValue = "0") int page,
-                             @RequestParam(defaultValue = "10") int size,
-                             Model model) {
-        Pageable pageable = PageRequest.of(page,size);
-        Page<TeacherDTO> teachersDTOPage = teacherService.findAllAsDTO(pageable);
-        Page<GroupDTO> groupsDTOPage = groupService.findAllAsDTO(pageable);
+    public String getProfile(Model model,
+                             @RequestParam int id,
+                             @RequestParam(defaultValue = "0", name = "teacherPage") int teacherPage,
+                             @RequestParam(defaultValue = "5", name = "teacherSize") int teacherSize,
+                             @RequestParam(defaultValue = "0", name = "groupPage") int groupPage,
+                             @RequestParam(defaultValue = "5", name = "groupSize") int groupSize) {
+        Pageable teacherPageable = PageRequest.of(teacherPage,teacherSize);
+        Pageable groupPageable = PageRequest.of(groupPage,groupSize);
+
+        Page<TeacherDTO> teachersDTOPage = teacherService.findAllAsDTO(teacherPageable);
+        Page<GroupDTO> groupsDTOPage = groupService.findAllAsDTO(groupPageable);
+
         CourseDTO courseDTO = courseService.findByIdAsDTO(id);
         model.addAttribute("courseDetails", courseDTO);
+
         model.addAttribute("teachersDTOPage", teachersDTOPage.getContent());
+        model.addAttribute("teacherTotalPages", teachersDTOPage.getTotalPages());
+        model.addAttribute("teacherSizePage", teacherSize);
+        model.addAttribute("teacherCurrentPage", teacherPage);
+
         model.addAttribute("groupsDTOPage", groupsDTOPage.getContent());
+        model.addAttribute("groupTotalPages", groupsDTOPage.getTotalPages());
+        model.addAttribute("groupSizePage", groupSize);
+        model.addAttribute("groupCurrentPage", groupPage);
+
         return COURSE_DETAILS_VIEW;
     }
 
@@ -111,42 +127,38 @@ public class CourseController {
     }
 
     @PostMapping("/profile/remove-teacher")
-    public String removeTeacher(@RequestParam("courseId") int courseId,
-                                @RequestParam("teacherId") int teacherId,
+    public String removeTeacher(@Valid @ModelAttribute CourseTeacherForm courseTeacherForm,
                                 RedirectAttributes redirectAttributes) {
-        courseService.removeTeacher(courseId, teacherId);
+        courseService.removeTeacher(courseTeacherForm.getCourseId(), courseTeacherForm.getTeacherId());
         redirectAttributes.addFlashAttribute("success", "Teacher removed successfully!");
-        redirectAttributes.addAttribute("id", courseId);
+        redirectAttributes.addAttribute("id", courseTeacherForm.getCourseId());
         return "redirect:/course/profile";
     }
 
     @PostMapping("/profile/add-teacher")
-    public String addTeacher(@RequestParam("courseId") int courseId,
-                             @RequestParam("teacherId") int teacherId,
+    public String addTeacher(@Valid @ModelAttribute CourseTeacherForm courseTeacherForm,
                              RedirectAttributes redirectAttributes) {
-        courseService.addTeacher(courseId, teacherId);
+        courseService.addTeacher(courseTeacherForm.getCourseId(), courseTeacherForm.getTeacherId());
         redirectAttributes.addFlashAttribute("success", "Teacher added successfully!");
-        redirectAttributes.addAttribute("id", courseId);
+        redirectAttributes.addAttribute("id", courseTeacherForm.getCourseId());
         return "redirect:/course/profile";
     }
 
     @PostMapping("/profile/remove-group")
-    public String removeGroup(@RequestParam("courseId") int courseId,
-                                @RequestParam("groupId") int groupId,
-                                RedirectAttributes redirectAttributes) {
-        courseService.removeGroup(courseId, groupId);
+    public String removeGroup(@Valid @ModelAttribute GroupCourseForm groupCourseForm,
+                              RedirectAttributes redirectAttributes) {
+        courseService.removeGroup(groupCourseForm.getCourseId(), groupCourseForm.getGroupId());
         redirectAttributes.addFlashAttribute("success", "Group removed successfully!");
-        redirectAttributes.addAttribute("id", courseId);
+        redirectAttributes.addAttribute("id", groupCourseForm.getCourseId());
         return "redirect:/course/profile";
     }
 
     @PostMapping("/profile/add-group")
-    public String addGroup(@RequestParam("courseId") int courseId,
-                             @RequestParam("groupId") int groupId,
+    public String addGroup(@Valid @ModelAttribute GroupCourseForm groupCourseForm,
                              RedirectAttributes redirectAttributes) {
-        courseService.addGroup(courseId, groupId);
+        courseService.addGroup(groupCourseForm.getCourseId(), groupCourseForm.getGroupId());
         redirectAttributes.addFlashAttribute("success", "Group added successfully!");
-        redirectAttributes.addAttribute("id", courseId);
+        redirectAttributes.addAttribute("id", groupCourseForm.getCourseId());
         return "redirect:/course/profile";
     }
 }

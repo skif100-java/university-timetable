@@ -13,6 +13,5 @@ public class GroupStudentForm {
     private Integer studentId;
 
     @Email
-
     private String studentEmail;
 }
