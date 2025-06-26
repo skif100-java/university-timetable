@@ -109,6 +109,22 @@
             <div class="col-auto">
                 <button type="submit" class="btn btn-primary">Add</button>
             </div>
+
+            <div class="mt-1 d-flex  justify-content-start align-items-center gap-2">
+                <span><strong>Pages:</strong></span>
+                <nav>
+                    <ul class="pagination mb-0">
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, courseTotalPages - 1)}"
+                            th:classappend="${i} == ${courseCurrentPage} ? 'active'">
+                            <a class="page-link"
+                               th:href="@{/group/profile(id=${groupDetails.id}, coursePage=${i},
+                            courseSize=${courseSize}, studentPage=${studentCurrentPage}, studentSize=${studentSize})}"
+                               th:text="${i + 1}">1</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
         </form>
     </div>
 
@@ -159,6 +175,22 @@
                 <div class="col-auto">
                     <button type="submit" class="btn btn-primary">Add</button>
                 </div>
+
+                <div class="mt-1 d-flex  justify-content-start align-items-center gap-2">
+                    <span><strong>Pages:</strong></span>
+                    <nav>
+                        <ul class="pagination mb-0">
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, studentTotalPages - 1)}"
+                                th:classappend="${i} == ${studentCurrentPage} ? 'active'">
+                                <a class="page-link"
+                                   th:href="@{/group/profile(id=${groupDetails.id}, coursePage=${courseCurrentPage},
+                            courseSize=${courseSize}, studentPage=${i}, studentSize=${studentSize})}"
+                                   th:text="${i + 1}">1</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+
             </form>
         </div>
 

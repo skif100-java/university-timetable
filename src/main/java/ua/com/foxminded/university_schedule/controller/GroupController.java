@@ -56,15 +56,29 @@ public class GroupController {
     @GetMapping("/profile")
     public String getProfile(Model model,
                              @RequestParam int id,
-                             @RequestParam(defaultValue = "0") int page,
-                             @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        Page<CourseDTO> coursesDTOPage = courseService.findAllAsDTO(pageable);
-        Page<StudentDTO> studentsDTOPage = studentService.findAllAsDTO(pageable);
+                             @RequestParam(defaultValue = "0", name = "coursePage") int coursePage,
+                             @RequestParam(defaultValue = "5", name = "courseSize") int courseSize,
+                             @RequestParam(defaultValue = "0", name = "studentPage") int studentPage,
+                             @RequestParam(defaultValue = "5", name = "studentSize") int studentSize) {
+
+        Pageable coursePageable = PageRequest.of(coursePage, courseSize);
+        Pageable studentPageable = PageRequest.of(studentPage, studentSize);
+
+        Page<CourseDTO> coursesDTOPage = courseService.findAllAsDTO(coursePageable);
+        Page<StudentDTO> studentsDTOPage = studentService.findAllAsDTO(studentPageable);
+
         GroupDTO groupDTO = groupService.findByIdAsDTO(id);
         model.addAttribute("groupDetails", groupDTO);
+
         model.addAttribute("coursesDTOPage", coursesDTOPage.getContent());
+        model.addAttribute("courseTotalPages", coursesDTOPage.getTotalPages());
+        model.addAttribute("courseSizePage", courseSize);
+        model.addAttribute("courseCurrentPage", coursePage);
+
         model.addAttribute("studentsDTOPage", studentsDTOPage.getContent());
+        model.addAttribute("studentTotalPages", studentsDTOPage.getTotalPages());
+        model.addAttribute("studentSizePage", studentSize);
+        model.addAttribute("studentCurrentPage", studentPage);
         return GROUP_DETAILS_VIEW;
     }
 

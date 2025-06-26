@@ -113,23 +113,29 @@ class GroupControllerTest {
                 .email("charlychaplin@example.com")
                 .build();
 
-        Pageable pageable = PageRequest.of(0, 10);
+        Pageable coursePageable = PageRequest.of(0, 5);
+        Pageable studentPageable = PageRequest.of(0, 5);
 
-        when(courseService.findAllAsDTO(pageable)).thenReturn(new PageImpl<>(Collections.singletonList(courseDTO)));
-        when(studentService.findAllAsDTO(pageable)).thenReturn(new PageImpl<>(Collections.singletonList(studentDTO)));
+        when(courseService.findAllAsDTO(coursePageable)).thenReturn(new PageImpl<>(Collections.singletonList(courseDTO)));
+        when(studentService.findAllAsDTO(studentPageable)).thenReturn(new PageImpl<>(Collections.singletonList(studentDTO)));
         when(mockGroupService.findByIdAsDTO(groupId)).thenReturn(groupDTO);
 
         mockMvc.perform(get("/group/profile")
-                .param("id", String.valueOf(groupId)))
+                .param("id", String.valueOf(groupId))
+                        .param("coursePage", "0")
+                        .param("courseSize", "5")
+                        .param("studentPage", "0")
+                        .param("studentSize", "5"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("group-details"))
-                .andExpect(model().attributeExists("groupDetails", "coursesDTOPage", "studentsDTOPage"))
+                .andExpect(model().attributeExists("groupDetails", "coursesDTOPage", "courseTotalPages",
+                        "courseSizePage", "courseCurrentPage", "studentTotalPages", "studentSizePage", "studentCurrentPage","studentsDTOPage"))
                 .andExpect(model().attribute("groupDetails", groupDTO))
                 .andExpect(model().attribute("coursesDTOPage", hasSize(1)))
                 .andExpect(model().attribute("studentsDTOPage", hasSize(1)));
 
-        verify(courseService).findAllAsDTO(pageable);
-        verify(studentService).findAllAsDTO(pageable);
+        verify(courseService).findAllAsDTO(coursePageable);
+        verify(studentService).findAllAsDTO(studentPageable);
         verify(mockGroupService).findByIdAsDTO(groupId);
     }
 
@@ -421,21 +427,5 @@ class GroupControllerTest {
 
         verify(mockGroupService, never()).addStudentByIdOrEmail(groupStudentForm);
     }
-
-//    @Test
-//    void addStudentByEmail_ShouldRedirectToGroupProfile_WhenAddedStudent() throws Exception {
-//        int groupId = 6;
-//        String studentEmail = "example@email.com";
-//
-//        mockMvc.perform(post("/group/profile/add-student-by-email")
-//                        .with(csrf())
-//                        .param("groupId", String.valueOf(groupId))
-//                        .param("email", studentEmail))
-//                .andExpect(status().is3xxRedirection())
-//                .andExpect(redirectedUrl("/group/profile?id=6"))
-//                .andExpect(flash().attribute("success", "Student added successfully!"));
-//
-//        verify(mockGroupService).addStudentByIdOrEmail(groupStudentForm);
-//    }
 
 }
