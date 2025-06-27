@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.dto.UserRegisterDTO;
+import ua.com.foxminded.university_schedule.dto.form.ChangePasswordForm;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
@@ -97,16 +98,14 @@ public class PersonController {
     }
 
     @PostMapping("/profile/change-password")
-    public String changePassword(@RequestParam("id") int id, @RequestParam String oldPassword,
-                                 @RequestParam String newPassword,
-                                 @RequestParam String confirmPassword,
+    public String changePassword(@Valid @ModelAttribute ChangePasswordForm changePasswordForm,
                                  RedirectAttributes redirectAttributes,
                                  @AuthenticationPrincipal CustomUserDetails userDetails) {
-
-        personService.checkEditAccess(id, userDetails);
-        personService.changePassword(id, oldPassword, newPassword, confirmPassword);
+        personService.checkEditAccess(changePasswordForm.getId(), userDetails);
+        personService.changePassword(changePasswordForm.getId(), changePasswordForm.getOldPassword(),
+                changePasswordForm.getNewPassword(), changePasswordForm.getConfirmPassword());
         redirectAttributes.addFlashAttribute("success", "Password changed successfully");
-        redirectAttributes.addAttribute("id", id);
+        redirectAttributes.addAttribute("id", changePasswordForm.getId());
         return REDIRECT_CHANGE_PASSWORD;
 
     }
