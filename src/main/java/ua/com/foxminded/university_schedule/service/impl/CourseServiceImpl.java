@@ -88,15 +88,17 @@ public class CourseServiceImpl implements CourseService {
         LOGGER.info("Deleted course with ID: {}", id);
     }
 
+    @Transactional
     @Override
     public void removeTeacher(int courseId, int teacherId) {
        Course course = findCourseByIdOrThrow(courseId);
        Teacher teacher = findTeacherByIdOrThrow(teacherId);
        course.getTeachers().remove(teacher);
        courseRepository.save(course);
-       LOGGER.info("Teacher removed from course with ID: {}", courseId);
+       LOGGER.debug("Teacher removed from course with ID: {}", courseId);
     }
 
+    @Transactional
     @Override
     public void addTeacher(int courseId, int teacherId) {
         Course course = findCourseByIdOrThrow(courseId);
@@ -108,18 +110,20 @@ public class CourseServiceImpl implements CourseService {
         }
         course.getTeachers().add(teacher);
         courseRepository.save(course);
-        LOGGER.info("Teacher added from course with ID: {}", courseId);
+        LOGGER.debug("Teacher added from course with ID: {}", courseId);
     }
 
+    @Transactional
     @Override
     public void removeGroup(int courseId, int groupId) {
         Course course = findCourseByIdOrThrow(courseId);
         Group group = findGroupByIdOrThrow(groupId);
         course.getGroups().remove(group);
         courseRepository.save(course);
-        LOGGER.info("Group removed from course with ID: {}", courseId);
+        LOGGER.debug("Group removed from course with ID: {}", courseId);
     }
 
+    @Transactional
     @Override
     public void addGroup(int courseId, int groupId) {
         Course course = findCourseByIdOrThrow(courseId);
@@ -130,7 +134,7 @@ public class CourseServiceImpl implements CourseService {
         }
         course.getGroups().add(group);
         courseRepository.save(course);
-        LOGGER.info("Group added from course with ID: {}", courseId);
+        LOGGER.debug("Group added from course with ID: {}", courseId);
     }
 
     private Course findCourseByIdOrThrow(int id) {

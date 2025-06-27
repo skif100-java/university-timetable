@@ -43,4 +43,34 @@ public class GlobalExceptionHandler {
         redirectAttributes.addAttribute("id", request.getParameter("courseId"));
         return "redirect:/course/profile";
     }
+
+    @ExceptionHandler(GroupExistsException.class)
+    public String groupExistsException(GroupExistsException exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        return "redirect:/group/create";
+    }
+
+    @ExceptionHandler(DuplicateCourseInGroupException.class)
+    public String addedCourseToGroupException(DuplicateCourseInGroupException exception, RedirectAttributes redirectAttributes,
+                                              HttpServletRequest request) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        redirectAttributes.addAttribute("id", request.getParameter("groupId"));
+        return "redirect:/group/profile";
+    }
+
+    @ExceptionHandler(DuplicateStudentInGroupException.class)
+    public String addingStudentToGroupException(DuplicateStudentInGroupException exception, RedirectAttributes redirectAttributes,
+                                                HttpServletRequest request) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        redirectAttributes.addAttribute("id", request.getParameter("groupId"));
+        return "redirect:/group/profile";
+    }
+
+    @ExceptionHandler(StudentNotFoundException.class)
+    public String notFoundException(StudentNotFoundException exception, RedirectAttributes redirectAttributes,
+                                    HttpServletRequest request) {
+        redirectAttributes.addFlashAttribute("error", "Student not found.");
+        redirectAttributes.addAttribute("id", request.getParameter("groupId"));
+        return "redirect:/group/profile";
+    }
 }

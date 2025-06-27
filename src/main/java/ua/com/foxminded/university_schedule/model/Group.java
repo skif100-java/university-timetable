@@ -9,7 +9,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -45,13 +44,8 @@ public class Group {
 	@ManyToMany(mappedBy = "groups")
 	@ToString.Exclude
 	private List<Course> courses = new ArrayList<>();
-	
-	@ManyToMany
-	@JoinTable(
-			name = "groups_lessons", schema = "university",
-			joinColumns = @JoinColumn(name = "group_id"),
-			inverseJoinColumns = @JoinColumn(name = "lesson_id")
-			)
+
+	@ManyToMany(mappedBy = "groups")
 	@ToString.Exclude
 	private List<Lesson> lessons = new ArrayList<>();
 

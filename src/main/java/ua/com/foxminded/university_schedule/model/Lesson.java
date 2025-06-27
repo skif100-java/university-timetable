@@ -33,8 +33,13 @@ public class Lesson {
 	@JoinColumn(name = "teacher_id")
 	@ToString.Exclude
 	private Teacher teacher;
-	
-	@ManyToMany(mappedBy = "lessons")
+
+	@ManyToMany
+	@JoinTable(
+			name = "groups_lessons", schema = "university",
+			joinColumns = @JoinColumn(name = "lesson_id"),
+			inverseJoinColumns = @JoinColumn(name = "group_id")
+	)
 	@ToString.Exclude
 	private List<Group> groups = new ArrayList<>();
 	

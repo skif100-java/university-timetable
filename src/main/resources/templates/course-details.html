@@ -56,7 +56,7 @@
             <td th:text="${teacher.email}"></td>
             <td>
                 <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">
-                    <form th:action="@{/course/profile/remove-teacher}" method="post">
+                    <form th:action="@{/course/profile/remove-teacher}" method="post" th:object="${groupCourseForm}">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                         <input type="hidden" name="courseId" th:value="${courseDetails.id}">
                         <input type="hidden" name="teacherId" th:value="${teacher.id}">
@@ -71,9 +71,9 @@
         </tbody>
     </table>
 
-    <div class="mt-3">
-        <h5 sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">Add Teacher to Course</h5>
-        <form th:action="@{/course/profile/add-teacher}" method="post" class="row g-2 align-items-center">
+    <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="mt-4">
+        <h5>Add Teacher to Course</h5>
+        <form th:action="@{/course/profile/add-teacher}" method="post" th:object="${groupCourseForm}" class="row g-2 align-items-center">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <input type="hidden" name="courseId" th:value="${courseDetails.id}">
             <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
@@ -83,10 +83,28 @@
                             th:text="${teacher.firstName + ' ' + teacher.lastName}"></option>
                 </select>
             </div>
-            <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
+
+            <div class="col-auto">
                 <button type="submit" class="btn btn-primary">Add</button>
             </div>
+
+            <div class="mt-1 d-flex  justify-content-start align-items-center gap-2">
+                <span><strong>Pages:</strong></span>
+                <nav>
+                    <ul class="pagination mb-0">
+                        <li class="page-item" th:each="i : ${#numbers.sequence(0, teacherTotalPages - 1)}"
+                            th:classappend="${i} == ${teacherCurrentPage} ? 'active'">
+                            <a class="page-link"
+                               th:href="@{/course/profile(id=${courseDetails.id}, teacherPage=${i},
+                            teacherSize=${teacherSize}, groupPage=${groupCurrentPage}, groupSize=${groupSize})}"
+                               th:text="${i + 1}">1</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
         </form>
+    </div>
 
         <h4 class="mt-4">Course Groups</h4>
         <table class="table table-striped">
@@ -102,7 +120,7 @@
                 <td th:text="${group.name}"></td>
                 <td>
                     <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">
-                    <form th:action="@{/course/profile/remove-group}" method="post">
+                    <form th:action="@{/course/profile/remove-group}" method="post" th:object="${groupCourseForm}">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                         <input type="hidden" th:name="courseId" th:value="${courseDetails.id}">
                         <input type="hidden" th:name="groupId" th:value="${group.id}">
@@ -116,9 +134,9 @@
             </tr>
             </tbody>
         </table>
-        <div class="mt-3">
-            <h5 sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">Add Group to Course</h5>
-            <form th:action="@{/course/profile/add-group}" method="post" class="row g-2 align-items-center">
+        <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="mt-4">
+            <h5>Add Group to Course</h5>
+            <form th:action="@{/course/profile/add-group}" method="post" th:object="${groupCourseForm}" class="row g-2 align-items-center">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <input type="hidden" th:name="courseId" th:value="${courseDetails.id}">
                 <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
@@ -128,9 +146,25 @@
                                 th:text="${group.name}"></option>
                     </select>
                 </div>
-                <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
+                <div class="col-auto">
                     <button type="submit" class="btn btn-primary">Add</button>
                 </div>
+
+                        <div class="mt-1 d-flex  justify-content-start align-items-center gap-2">
+                            <span><strong>Pages:</strong></span>
+                            <nav>
+                                <ul class="pagination mb-0">
+                                    <li class="page-item" th:each="i : ${#numbers.sequence(0, groupTotalPages - 1)}"
+                                        th:classappend="${i} == ${groupCurrentPage} ? 'active'">
+                                        <a class="page-link"
+                                           th:href="@{/course/profile(id=${courseDetails.id}, teacherPage=${teacherCurrentPage},
+                            teacherSize=${teacherSize}, groupPage=${i}, groupSize=${groupSize})}"
+                                           th:text="${i + 1}">1</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+
             </form>
         </div>
 </div>
