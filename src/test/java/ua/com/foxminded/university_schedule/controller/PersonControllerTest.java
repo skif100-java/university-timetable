@@ -172,7 +172,7 @@ class PersonControllerTest {
     void showChangePasswordForm_ShouldReturnPasswordForm_WhenUserHasAccess() throws Exception {
         int personId = 7;
 
-        mockMvc.perform(get("/person/profile/change-password")
+        mockMvc.perform(get("/person/change-password")
                         .param("id", String.valueOf(personId))
                         .with(authentication(auth)))
                 .andExpect(status().isOk())
@@ -190,7 +190,7 @@ class PersonControllerTest {
         doThrow(new AccessDeniedException("You are not allowed to edit another user's profile."))
                 .when(mockPersonService).checkEditAccess(personId, customUserDetails);
 
-        mockMvc.perform(get("/person/profile/change-password")
+        mockMvc.perform(get("/person/change-password")
                         .param("id", String.valueOf(personId))
                         .with(authentication(auth)))
                 .andExpect(status().isForbidden());
@@ -203,7 +203,7 @@ class PersonControllerTest {
         String newPassword = "newPassword";
         String confirmPassword = "newPassword";
 
-        mockMvc.perform(post("/person/profile/change-password")
+        mockMvc.perform(post("/person/change-password")
                         .param("id", String.valueOf(personId))
                         .param("oldPassword", oldPassword)
                         .param("newPassword", newPassword)
@@ -211,7 +211,7 @@ class PersonControllerTest {
                         .with(csrf())
                 .with(authentication(auth)))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/person/profile/change-password?id=7"));
+                .andExpect(redirectedUrl("/person/profile?id=7"));
 
         verify(mockPersonService).checkEditAccess(personId, customUserDetails);
         verify(mockPersonService).changePassword(personId, oldPassword, newPassword, confirmPassword);

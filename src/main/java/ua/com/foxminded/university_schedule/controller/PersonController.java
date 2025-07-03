@@ -25,7 +25,7 @@ public class PersonController {
     private static final String EDIT_PROFILE_VIEW = "userEditProfile";
     private static final String CHANGE_PASSWORD_VIEW = "change-password";
     private static final String ADD_NEW_USER = "user-register";
-    private static final String REDIRECT_CHANGE_PASSWORD = "redirect:/person/profile/change-password";
+    private static final String REDIRECT_CHANGE_PASSWORD = "redirect:/person/profile";
 
     private final PersonService personService;
 
@@ -89,7 +89,7 @@ public class PersonController {
         return "redirect:/person/profile/edit";
     }
 
-    @GetMapping("/profile/change-password")
+    @GetMapping("/change-password")
     public String showChangePasswordForm(@RequestParam int id, Model model,
                                          @AuthenticationPrincipal CustomUserDetails userDetails) {
         personService.checkEditAccess(id, userDetails);
@@ -97,7 +97,7 @@ public class PersonController {
         return CHANGE_PASSWORD_VIEW;
     }
 
-    @PostMapping("/profile/change-password")
+    @PostMapping("/change-password")
     public String changePassword(@Valid @ModelAttribute ChangePasswordForm changePasswordForm,
                                  RedirectAttributes redirectAttributes,
                                  @AuthenticationPrincipal CustomUserDetails userDetails) {
@@ -119,13 +119,20 @@ public class PersonController {
     @PostMapping("/create")
     public String createUser(@Valid @ModelAttribute("userRegisterDTO") UserRegisterDTO userRegisterDTO,
                                 BindingResult bindingResult,
-                                RedirectAttributes redirectAttributes,
-                                Model model) {
+                                RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return ADD_NEW_USER;
         }
             personService.save(userRegisterDTO);
             redirectAttributes.addFlashAttribute("success", "User created successfully!");
             return "redirect:/person/create";
+    }
+
+    @PostMapping("/profile/delete")
+    public String deleteById(@RequestParam ("id") int id, RedirectAttributes redirectAttributes) {
+        personService.deleteById(id);
+        redirectAttributes.addFlashAttribute("success", "User deleted successfully! ");
+        redirectAttributes.addAttribute("id", id);
+        return "redirect:/person";
     }
 }

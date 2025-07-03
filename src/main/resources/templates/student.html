@@ -24,7 +24,7 @@
     <tr th:each="student : ${students}">
       <td th:text="|${student.firstName} ${student.lastName}|"></td>
       <td>
-        <a th:href="@{/student/get(id=${student.id})}" th:text="${student.email}">Person-email</a>
+        <a th:href="@{/student/profile(id=${student.id})}" th:text="${student.email}">Person-email</a>
       </td>
     </tr>
     </tbody>

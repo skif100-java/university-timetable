@@ -14,7 +14,7 @@ public class GlobalExceptionHandler {
                                         HttpServletRequest request) {
         redirectAttributes.addFlashAttribute("error", exception.getMessage());
         redirectAttributes.addAttribute("id", request.getParameter("id"));
-        return "redirect:/person/profile/change-password";
+        return "redirect:/person/change-password";
     }
 
     @ExceptionHandler({UserRegistrationException.class, EntityAlreadyExistsException.class})

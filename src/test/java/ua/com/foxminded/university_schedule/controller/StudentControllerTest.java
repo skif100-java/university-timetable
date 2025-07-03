@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import ua.com.foxminded.university_schedule.config.SecurityConfiguration;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.dto.StudentDTO;
+import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.StudentService;
 
@@ -36,6 +37,9 @@ class StudentControllerTest {
 
     @MockitoBean
     private StudentService mockStudentService;
+
+    @MockitoBean
+    private GroupService groupService;
 
     @Autowired
     private MockMvc mockMvc;
@@ -68,7 +72,7 @@ class StudentControllerTest {
     }
 
     @Test
-    void getId_ShouldReturnDetailsView_WhenIdIsGiven() throws Exception {
+    void getProfile_ShouldReturnDetailsView_WhenProfileIsGiven() throws Exception {
         int studentId = 34;
         GroupDTO groupDTO = GroupDTO.builder().name("TR=65").build();
 
@@ -82,7 +86,7 @@ class StudentControllerTest {
 
         when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
 
-        mockMvc.perform(get("/student/get")
+        mockMvc.perform(get("/student/profile")
                         .param("id", String.valueOf(studentId)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("student-details"))

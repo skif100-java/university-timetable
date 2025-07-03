@@ -28,7 +28,8 @@
 
     <div class="mt-2">
         <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
-        <a sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" th:href="@{'/group/profile/edit' (id=${groupDetails.id})}" class="btn btn-secondary">Edit</a>
+        <a sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')"
+           th:href="@{'/group/profile/edit'(id=${groupDetails.id})}" class="btn btn-secondary">Edit</a>
 
         <div sec:authorize="hasAuthority('ADMIN')">
             <form th:action="@{/group/profile/delete(id=${groupDetails.id})}" method="post" class="mt-2">
