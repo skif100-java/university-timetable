@@ -24,6 +24,7 @@ public class StudentController {
     private static final String STUDENT_DETAILS_VIEW = "student-details";
     private static final String STUDENT_CREATE = "student-create";
     private static final String CHANGE_STUDENT_GROUP = "change-student-group";
+    private static final String VIEW_STUDENTS = "view-students";
 
 
     private final StudentService studentService;
@@ -89,14 +90,16 @@ public class StudentController {
                                       @RequestParam(defaultValue = "2", name = "groupSize") int groupSize,
                                       GroupStudentForm groupStudentForm) {
         StudentDTO studentDTO = studentService.findByIdAsDTO(id);
-        Pageable pageable = PageRequest.of(groupPage, groupSize);
-        Page<GroupDTO> groupsDTOPage = groupService.findAllAsDTO(pageable);
+        Pageable groupPageable = PageRequest.of(groupPage, groupSize);
+        Page<GroupDTO> groupsDTOPage = groupService.findAllAsDTO(groupPageable);
 
         model.addAttribute("studentDTO", studentDTO);
+
         model.addAttribute("groupsDTOPage", groupsDTOPage.getContent());
         model.addAttribute("groupTotalPages", groupsDTOPage.getTotalPages());
         model.addAttribute("groupSizePage", groupSize);
         model.addAttribute("groupCurrentPage", groupPage);
+
         return CHANGE_STUDENT_GROUP;
     }
 
@@ -107,5 +110,14 @@ public class StudentController {
         redirectAttributes.addFlashAttribute("success", "Student group changed.");
         redirectAttributes.addAttribute("id", groupStudentForm.getStudentId());
         return "redirect:/student/profile";
+    }
+
+    @GetMapping("/profile/view-students")
+    public String showStudentsInGroup(@RequestParam("id") int id, Model model,
+                                      RedirectAttributes redirectAttributes) {
+
+        StudentDTO studentDTO = studentService.findByIdAsDTO(id);
+        model.addAttribute("studentDTO", studentDTO);
+        return VIEW_STUDENTS;
     }
 }

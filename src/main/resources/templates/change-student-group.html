@@ -18,6 +18,7 @@
       <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
       <input type="hidden" name="studentId" th:value="${studentDTO.id}">
       <div class="mb-3">
+        <div class="mb-1">
     <label for="groupId">Select Group</label>
     <div class="text-danger" th:if="${#fields.hasErrors('groupId')}" th:errors="*{groupId}">Error</div>
     <select class="form-select" id="groupId" th:field="*{groupId}">
@@ -25,9 +26,8 @@
               th:value="${group.id}"
               th:text="${group.name}"></option>
     </select>
-      </div>
-
-      <div class="mt-1 d-flex  justify-content-start align-items-center gap-2">
+        </div>
+      <div class="mt-1 d-flex  justify-content-start align-items-center gap-2 flex-wrap">
         <span><strong>Pages:</strong></span>
         <nav>
           <ul class="pagination mb-0">
@@ -40,16 +40,42 @@
           </ul>
         </nav>
       </div>
+      </div>
 
-      <div class="mb-3">
+      <div class="mb-4 d-flex gap-2">
         <button type="submit" class="btn btn-primary">Change Group</button>
         <a th:href="@{/student/profile(id=${studentDTO.id})}" class="btn btn-secondary">Cancel</a>
       </div>
     </form>
   </div>
 
-</div>
+  <div class="mb-3" th:if="${studentDTO.groupDTO != null}">
+  <h4 class="mt-4" th:text="${studentDTO.groupDTO.name}">Group Name</h4>
+  <table class="table table-striped">
+    <thead>
+    <tr>
+      <th>#</th>
+      <th>First Name</th>
+      <th>Last Name</th>
+      <th>Email</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="student, iterStat : ${studentDTO.groupDTO.personsDTO}">
+      <td th:text="${iterStat.count}"></td>
+      <td th:text="${student.firstName}"></td>
+      <td th:text="${student.lastName}"></td>
+      <td th:text="${student.email}"></td>
 
+    </tr>
+    <tr th:if="${#lists.isEmpty(studentDTO.groupDTO.personsDTO)}">
+      <td colspan="4" class="text-center">No students assigned to this group</td>
+    </tr>
+    </tbody>
+  </table>
+  </div>
+
+</div>
 </body>
 <footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

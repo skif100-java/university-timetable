@@ -46,7 +46,7 @@
       <label for="role">Role</label>
       <div class="text-danger" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Error</div>
       <p class="form-control-plaintext" th:text="*{role}"></p>
-      <input type="hidden" th:field="*{}">
+      <input type="hidden" th:field="*{role}">
     </div>
 
     <button type="submit" class="btn btn-success">Submit</button>

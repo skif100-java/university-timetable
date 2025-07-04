@@ -35,7 +35,9 @@
         <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
         <a th:href="@{'/person/profile/edit' (id=${studentDetails.id})}" class="btn btn-secondary">Edit Profile</a>
         <a th:href="@{'/person/change-password' (id=${studentDetails.id})}" class="btn btn-secondary">Change Password</a>
-        <a th:href="@{'/student/profile/change-group' (id=${studentDetails.id})}" class="btn btn-secondary">Change Group</a>
+        <a sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')"
+           th:href="@{'/student/profile/change-group' (id=${studentDetails.id})}" class="btn btn-secondary">Change Group</a>
+        <a th:href="@{'/student/profile/view-students' (id=${studentDetails.id})}" class="btn btn-secondary">View Students</a>
 
         <div sec:authorize="hasAuthority('ADMIN')">
             <form th:action="@{/student/profile/delete(id=${studentDetails.id})}" method="post" class="mt-2">
