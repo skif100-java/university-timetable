@@ -73,4 +73,10 @@ public class GlobalExceptionHandler {
         redirectAttributes.addAttribute("id", request.getParameter("groupId"));
         return "redirect:/group/profile";
     }
+
+    @ExceptionHandler(DuplicateStudentException.class)
+    public String studentAlreadyExists(DuplicateStudentException exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        return "redirect:/student/create";
+    }
 }

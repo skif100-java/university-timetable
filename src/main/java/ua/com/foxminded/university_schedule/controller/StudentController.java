@@ -79,7 +79,7 @@ public class StudentController {
         if (bindingResult.hasErrors()) {
             return STUDENT_CREATE;
         }
-        studentService.save(studentRegisterDTO);
+        studentService.saveNewStudent(studentRegisterDTO);
         redirectAttributes.addFlashAttribute("success", "Student created successfully!");
         return "redirect:/student/create";
     }

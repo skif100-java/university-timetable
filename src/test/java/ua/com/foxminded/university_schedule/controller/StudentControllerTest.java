@@ -4,26 +4,32 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ua.com.foxminded.university_schedule.config.SecurityConfiguration;
 import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.dto.StudentDTO;
+import ua.com.foxminded.university_schedule.dto.StudentRegisterDTO;
 import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.StudentService;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.hamcrest.Matchers.in;
+import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 
@@ -97,11 +103,221 @@ class StudentControllerTest {
     }
 
     @Test
-    @WithMockUser(authorities = {"TEACHER"})
-    void getAll_ShouldGetForbidden_WhenUserHasRoleTeacher() throws Exception {
-
-        mockMvc.perform(get("/student")
+    @WithMockUser(authorities = {"TEACHER", "STUFF", "STUDENT"})
+    void showCreateForm_ShouldGetForbidden_WhenUserHasNotRoleAdmin() throws Exception {
+        mockMvc.perform(get("/student/create")
                 .with(csrf()))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void showCreateForm_ShouldReturnCreateView_WhenCalled() throws Exception {
+        GroupDTO groupDTO = GroupDTO.builder()
+                        .id(3)
+                                .name("SW-12")
+                                        .build();
+
+        Pageable pageable = PageRequest.of(0, 2);
+        List<GroupDTO> listGroup = Arrays.asList(groupDTO);
+        Page<GroupDTO> groupsDTOPage = new PageImpl<>(listGroup, PageRequest.of(0, 2), 1);
+        when(groupService.findAllAsDTO(pageable)).thenReturn(groupsDTOPage);
+
+        mockMvc.perform(get("/student/create"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("student-create"))
+                .andExpect(model().attributeExists("groupsDTOPage"))
+                .andExpect(model().attribute("groupTotalPages", 1))
+                .andExpect(model().attribute("groupSizePage", 2))
+                .andExpect(model().attribute("groupCurrentPage", 0));
+
+        verify(groupService).findAllAsDTO(pageable);
+    }
+
+    @Test
+    void createStudent_ShouldRedirectToCurrentPage_WhenValidData() throws Exception {
+        StudentRegisterDTO studentRegisterDTO = new StudentRegisterDTO();
+        studentRegisterDTO.setFirstName("Julio");
+        studentRegisterDTO.setLastName("McMael");
+        studentRegisterDTO.setEmail("juliomcmail@mail.com");
+        studentRegisterDTO.setRole("STUDENT");
+        studentRegisterDTO.setPassword("1234");
+        studentRegisterDTO.setConfirmPassword("1234");
+
+        mockMvc.perform(post("/student/create")
+                        .flashAttr("studentRegisterDTO", studentRegisterDTO)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/student/create"))
+                .andExpect(flash().attribute("success", "Student created successfully!"));
+
+
+        verify(mockStudentService).saveNewStudent(studentRegisterDTO);
+    }
+
+    @Test
+    @WithMockUser(authorities = {"TEACHER", "STUDENT"})
+    void createStudent_ShouldRedirectForbidden_WhenUserAuthorizedAsTeacherOrStudent() throws Exception {
+        StudentRegisterDTO studentRegisterDTO = new StudentRegisterDTO();
+        studentRegisterDTO.setFirstName("Julio");
+        studentRegisterDTO.setLastName("McMael");
+        studentRegisterDTO.setEmail("juliomcmail@mail.com");
+        studentRegisterDTO.setRole("STUDENT");
+        studentRegisterDTO.setPassword("1234");
+        studentRegisterDTO.setConfirmPassword("1234");
+
+        mockMvc.perform(post("/student/create")
+                        .flashAttr("studentRegisterDTO", studentRegisterDTO)
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+
+        verify(mockStudentService, never()).saveNewStudent(studentRegisterDTO);
+    }
+
+    @Test
+    @WithAnonymousUser
+    void createStudent_ShouldRedirectToLogin_WhenNoUserAuthenticated() throws Exception {
+        mockMvc.perform(get("/student/create")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("http://localhost/login"));
+    }
+
+    @Test
+    void showGroupChangeForm_ShouldGetViewForm_WhenCalled() throws Exception {
+        int studentId = 1;
+        GroupDTO groupDTO = GroupDTO.builder()
+                .id(3)
+                .name("SW-12")
+                .build();
+
+        StudentDTO studentDTO = new StudentDTO();
+        studentDTO.setId(1);
+        studentDTO.setFirstName("John");
+        studentDTO.setLastName("Doe");
+        studentDTO.setEmail("john.doe@example.com");
+
+
+        Pageable pageable = PageRequest.of(0, 2);
+        List<GroupDTO> listGroup = Arrays.asList(groupDTO);
+        Page<GroupDTO> groupsDTOPage = new PageImpl<>(listGroup, PageRequest.of(0, 2), 1);
+
+        when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
+        when(groupService.findAllAsDTO(pageable)).thenReturn(groupsDTOPage);
+
+        mockMvc.perform(get("/student/profile/change-group")
+                .with(csrf())
+                .param("id", String.valueOf(studentId)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("change-student-group"))
+                .andExpect(model().attributeExists("studentDTO"))
+                .andExpect(model().attributeExists("groupsDTOPage"))
+                .andExpect(model().attribute("groupTotalPages", 1))
+                .andExpect(model().attribute("groupSizePage", 2))
+                .andExpect(model().attribute("groupCurrentPage", 0));
+
+        verify(mockStudentService).findByIdAsDTO(studentId);
+        verify(groupService).findAllAsDTO(pageable);
+    }
+
+    @Test
+    @WithMockUser(authorities = {"TEACHER", "STUDENT"})
+    void showGroupChangeForm_ShouldGetForbidden_WhenUserAuthorizedAsTeacherOrStudent() throws Exception {
+        int studentId = 1;
+        GroupDTO groupDTO = GroupDTO.builder()
+                .id(3)
+                .name("SW-12")
+                .build();
+
+        StudentDTO studentDTO = new StudentDTO();
+        studentDTO.setId(1);
+        studentDTO.setFirstName("John");
+        studentDTO.setLastName("Doe");
+        studentDTO.setEmail("john.doe@example.com");
+
+
+        Pageable pageable = PageRequest.of(0, 2);
+        List<GroupDTO> listGroup = Arrays.asList(groupDTO);
+        Page<GroupDTO> groupsDTOPage = new PageImpl<>(listGroup, PageRequest.of(0, 2), 1);
+
+        when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
+        when(groupService.findAllAsDTO(pageable)).thenReturn(groupsDTOPage);
+
+        mockMvc.perform(get("/student/profile/change-group")
+                        .with(csrf())
+                        .param("id", String.valueOf(studentId)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void changeGroupStudent_ShouldGetBadRequest_WhenInvalidData() throws Exception {
+
+        mockMvc.perform(get("/student/profile/change-group")
+                        .param("text", "text")
+                        .param("test", "test"))
+                .andExpect(status().isBadRequest());
+
+        verify(mockStudentService, never()).changeGroupStudent(1, 2);
+    }
+
+    @Test
+    void changeGroupStudent_ShouldRedirectToProfile_WhenValidData() throws Exception {
+      int studentId = 3;
+      int groupId = 1;
+        doNothing().when(mockStudentService).changeGroupStudent(studentId, groupId);
+
+        mockMvc.perform(post("/student/profile/change-group")
+                        .with(csrf())
+                        .param("studentId", String.valueOf(studentId))
+                        .param("groupId", String.valueOf(groupId)))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/student/profile?id=3"));
+
+        verify(mockStudentService).changeGroupStudent(studentId, groupId);
+    }
+
+    @Test
+    void showStudentsInGroup_ShouldReturnStudentView_WhenValidStudentId() throws Exception {
+        int studentId = 1;
+
+        StudentDTO studentDTO = new StudentDTO();
+        studentDTO.setId(1);
+        studentDTO.setFirstName("John");
+        studentDTO.setLastName("Doe");
+        studentDTO.setEmail("john.doe@example.com");
+        when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
+
+        mockMvc.perform(get("/student/profile/view-students")
+                .with(csrf())
+                .param("id", String.valueOf(studentId)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("view-students"))
+                .andExpect(model().attributeExists("studentDTO"))
+                .andExpect(model().attribute("studentDTO", studentDTO));
+
+        verify(mockStudentService).findByIdAsDTO(studentId);
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ADMIN", "STUFF", "TEACHER", "STUDENT"})
+    void showStudentsInGroup_ShouldGetAccessToStudentView_WhenAutorizedAnyRole() throws Exception {
+        int studentId = 1;
+
+        StudentDTO studentDTO = new StudentDTO();
+        studentDTO.setId(1);
+        studentDTO.setFirstName("John");
+        studentDTO.setLastName("Doe");
+        studentDTO.setEmail("john.doe@example.com");
+        when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
+
+        mockMvc.perform(get("/student/profile/view-students")
+                        .with(csrf())
+                        .param("id", String.valueOf(studentId)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("view-students"))
+                .andExpect(model().attributeExists("studentDTO"))
+                .andExpect(model().attribute("studentDTO", studentDTO));
+
+        verify(mockStudentService).findByIdAsDTO(studentId);
+    }
+
 }

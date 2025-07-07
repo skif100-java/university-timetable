@@ -16,7 +16,7 @@ public interface StudentService {
     void save(StudentDTO studentDTO);
 
     @Transactional
-    void save(StudentRegisterDTO studentRegisterDTO);
+    void saveNewStudent(StudentRegisterDTO studentRegisterDTO);
 
     @Transactional
     void changeGroupStudent(int studentId, int groupId);
