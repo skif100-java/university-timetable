@@ -32,7 +32,9 @@ public class SecurityConfiguration {
                                 "/admin/**",
                                 "/classroom/**",
                                 "/student/create/**",
-                                "/teacher/create/**"
+                                "/teacher/create/**",
+                                "/person/profile/delete/**",
+                                "/student/profile/delete/**"
                         ).hasAuthority(ADMIN.getAuthority())
 
                         .requestMatchers(

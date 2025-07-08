@@ -293,4 +293,36 @@ class PersonControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("http://localhost/login"));
     }
+
+    @Test
+    void deleteById_ShouldRedirectToPersonPage_WhenIdCorrect() throws Exception {
+        int personId = 3;
+
+        mockMvc.perform(post("/person/profile/delete")
+                .param("id", String.valueOf(personId))
+                .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/person"))
+                .andExpect(flash().attribute("success", "User deleted successfully!"));
+    }
+
+    @Test
+    void deleteById_ShouldBadRequest_WhenInvalidId() throws Exception {
+
+        mockMvc.perform(post("/person/profile/delete")
+                        .param("idInvalid", "idInvalid")
+                        .with(csrf()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"STUDENT", "TEACHER", "STUFF"})
+    void deleteById_ShouldGetForbidden_WhenUserAuthorizedNotAdmin() throws Exception {
+        int personId = 8;
+
+        mockMvc.perform(post("/person/profile/delete")
+                .param("id", String.valueOf(personId))
+                .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
 }

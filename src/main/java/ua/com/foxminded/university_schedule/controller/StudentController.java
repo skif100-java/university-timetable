@@ -120,4 +120,11 @@ public class StudentController {
         model.addAttribute("studentDTO", studentDTO);
         return VIEW_STUDENTS;
     }
+
+    @PostMapping("/profile/delete")
+    public String deleteById(@RequestParam ("id") int id, RedirectAttributes redirectAttributes) {
+        studentService.deleteById(id);
+        redirectAttributes.addFlashAttribute("success", "Student deleted successfully!");
+        return "redirect:/student";
+    }
 }

@@ -320,4 +320,36 @@ class StudentControllerTest {
         verify(mockStudentService).findByIdAsDTO(studentId);
     }
 
+    @Test
+    void deleteById_ShouldRedirectToStudentPage_WhenIdCorrect() throws Exception {
+        int studentId = 3;
+
+        mockMvc.perform(post("/student/profile/delete")
+                        .param("id", String.valueOf(studentId))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/student"))
+                .andExpect(flash().attribute("success", "Student deleted successfully!"));
+    }
+
+    @Test
+    void deleteById_ShouldBadRequest_WhenInvalidId() throws Exception {
+
+        mockMvc.perform(post("/student/profile/delete")
+                        .param("idInvalid", "idInvalid")
+                        .with(csrf()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"STUDENT", "TEACHER", "STUFF"})
+    void deleteById_ShouldGetForbidden_WhenUserAuthorizedNotAdmin() throws Exception {
+        int studentId = 8;
+
+        mockMvc.perform(post("/student/profile/delete")
+                        .param("id", String.valueOf(studentId))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
 }

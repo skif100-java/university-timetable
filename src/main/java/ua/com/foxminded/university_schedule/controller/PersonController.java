@@ -131,8 +131,7 @@ public class PersonController {
     @PostMapping("/profile/delete")
     public String deleteById(@RequestParam ("id") int id, RedirectAttributes redirectAttributes) {
         personService.deleteById(id);
-        redirectAttributes.addFlashAttribute("success", "User deleted successfully! ");
-        redirectAttributes.addAttribute("id", id);
+        redirectAttributes.addFlashAttribute("success", "User deleted successfully!");
         return "redirect:/person";
     }
 }
