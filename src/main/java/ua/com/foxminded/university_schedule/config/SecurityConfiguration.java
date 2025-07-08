@@ -30,7 +30,11 @@ public class SecurityConfiguration {
                                 "/person/create/**",
                                 "/group/profile/delete/**",
                                 "/admin/**",
-                                "/classroom/**"
+                                "/classroom/**",
+                                "/student/create/**",
+                                "/teacher/create/**",
+                                "/person/profile/delete/**",
+                                "/student/profile/delete/**"
                         ).hasAuthority(ADMIN.getAuthority())
 
                         .requestMatchers(
@@ -48,9 +52,8 @@ public class SecurityConfiguration {
                                 "/group/profile/remove-course/**",
                                 "/group/profile/add-student/**",
                                 "/group/profile/remove-student/**",
-                                "/group/profile/add-student-by-email/**"
+                                "/student/profile/change-group/**"
                                 ).hasAnyAuthority(ADMIN.getAuthority(), STUFF.getAuthority())
-                        .requestMatchers("/student/**").hasAnyAuthority(ADMIN.getAuthority(), STUDENT.getAuthority())
                         .requestMatchers("/teacher/**", "/faculty/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
 
                         .requestMatchers(
@@ -58,7 +61,10 @@ public class SecurityConfiguration {
                                 "/course/getAll",
                                 "/course/profile",
                                 "/group/getAll",
-                                "/group/profile"
+                                "/group/profile",
+                                "/student",
+                                "/student/profile/view-students/",
+                                "/student/profile/**"
                         ).hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority(), STUFF.getAuthority())
 
                         .requestMatchers("/lesson/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.dto.UserRegisterDTO;
+import ua.com.foxminded.university_schedule.dto.form.ChangePasswordForm;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
@@ -24,7 +25,7 @@ public class PersonController {
     private static final String EDIT_PROFILE_VIEW = "userEditProfile";
     private static final String CHANGE_PASSWORD_VIEW = "change-password";
     private static final String ADD_NEW_USER = "user-register";
-    private static final String REDIRECT_CHANGE_PASSWORD = "redirect:/person/profile/change-password";
+    private static final String REDIRECT_CHANGE_PASSWORD = "redirect:/person/profile";
 
     private final PersonService personService;
 
@@ -88,7 +89,7 @@ public class PersonController {
         return "redirect:/person/profile/edit";
     }
 
-    @GetMapping("/profile/change-password")
+    @GetMapping("/change-password")
     public String showChangePasswordForm(@RequestParam int id, Model model,
                                          @AuthenticationPrincipal CustomUserDetails userDetails) {
         personService.checkEditAccess(id, userDetails);
@@ -96,17 +97,15 @@ public class PersonController {
         return CHANGE_PASSWORD_VIEW;
     }
 
-    @PostMapping("/profile/change-password")
-    public String changePassword(@RequestParam("id") int id, @RequestParam String oldPassword,
-                                 @RequestParam String newPassword,
-                                 @RequestParam String confirmPassword,
+    @PostMapping("/change-password")
+    public String changePassword(@Valid @ModelAttribute ChangePasswordForm changePasswordForm,
                                  RedirectAttributes redirectAttributes,
                                  @AuthenticationPrincipal CustomUserDetails userDetails) {
-
-        personService.checkEditAccess(id, userDetails);
-        personService.changePassword(id, oldPassword, newPassword, confirmPassword);
+        personService.checkEditAccess(changePasswordForm.getId(), userDetails);
+        personService.changePassword(changePasswordForm.getId(), changePasswordForm.getOldPassword(),
+                changePasswordForm.getNewPassword(), changePasswordForm.getConfirmPassword());
         redirectAttributes.addFlashAttribute("success", "Password changed successfully");
-        redirectAttributes.addAttribute("id", id);
+        redirectAttributes.addAttribute("id", changePasswordForm.getId());
         return REDIRECT_CHANGE_PASSWORD;
 
     }
@@ -120,13 +119,19 @@ public class PersonController {
     @PostMapping("/create")
     public String createUser(@Valid @ModelAttribute("userRegisterDTO") UserRegisterDTO userRegisterDTO,
                                 BindingResult bindingResult,
-                                RedirectAttributes redirectAttributes,
-                                Model model) {
+                                RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             return ADD_NEW_USER;
         }
             personService.save(userRegisterDTO);
             redirectAttributes.addFlashAttribute("success", "User created successfully!");
             return "redirect:/person/create";
+    }
+
+    @PostMapping("/profile/delete")
+    public String deleteById(@RequestParam ("id") int id, RedirectAttributes redirectAttributes) {
+        personService.deleteById(id);
+        redirectAttributes.addFlashAttribute("success", "User deleted successfully!");
+        return "redirect:/person";
     }
 }

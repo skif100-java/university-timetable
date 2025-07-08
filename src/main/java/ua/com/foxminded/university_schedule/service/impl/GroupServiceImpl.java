@@ -30,7 +30,8 @@ public class GroupServiceImpl implements GroupService {
     private final CourseRepository courseRepository;
     private final StudentRepository studentRepository;
 
-    public GroupServiceImpl(GroupRepository groupRepository, GroupDTOConverter groupDTOConverter, CourseRepository courseRepository, StudentRepository studentRepository) {
+    public GroupServiceImpl(GroupRepository groupRepository, GroupDTOConverter groupDTOConverter,
+                            CourseRepository courseRepository, StudentRepository studentRepository) {
         this.groupRepository = groupRepository;
         this.groupDTOConverter = groupDTOConverter;
         this.courseRepository = courseRepository;

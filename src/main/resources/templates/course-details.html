@@ -76,7 +76,7 @@
         <form th:action="@{/course/profile/add-teacher}" method="post" th:object="${groupCourseForm}" class="row g-2 align-items-center">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <input type="hidden" name="courseId" th:value="${courseDetails.id}">
-            <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')" class="col-auto">
+            <div class="col-auto">
                 <select name="teacherId" class="form-select" required>
                     <option th:each="teacher : ${teachersDTOPage}"
                             th:value="${teacher.id}"

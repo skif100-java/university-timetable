@@ -412,20 +412,4 @@ class GroupControllerTest {
 
         verify(mockGroupService, never()).removeStudentFromGroup(groupId, studentId);
     }
-
-    @Test
-    @WithMockUser(authorities = {"TEACHER", "STUDENT"})
-    void addStudentByEmail_ShouldGetForbidden_WhenUserAuthorityAsTeacherOrStudent() throws Exception {
-        int groupId = 6;
-        String studentEmail = "example@email.com";
-
-        mockMvc.perform(post("/group/profile/add-student-by-email")
-                        .with(csrf())
-                        .param("groupId", String.valueOf(groupId))
-                        .param("email", studentEmail))
-                .andExpect(status().isForbidden());
-
-        verify(mockGroupService, never()).addStudentByIdOrEmail(groupStudentForm);
-    }
-
 }
