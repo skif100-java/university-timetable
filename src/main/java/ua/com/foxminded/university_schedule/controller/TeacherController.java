@@ -1,13 +1,20 @@
 package ua.com.foxminded.university_schedule.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.com.foxminded.university_schedule.dto.TeacherDTO;
+import ua.com.foxminded.university_schedule.dto.TeacherRegisterDTO;
+import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.TeacherService;
+import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
 @Controller
 @RequestMapping("/teacher")
@@ -15,11 +22,16 @@ public class TeacherController {
 
     private static final String TEACHERS_VIEW = "teacher";
     private static final String TEACHER_DETAILS_VIEW = "teacher-details";
+    private static final String VIEW_COURSES = "view-courses";
+    private static final String TEACHER_CREATE = "teacher-create";
+    private static final String TEACHER_EDIT_PROFILE = "teacher-edit";
 
     private final TeacherService teacherService;
+    private final PersonService personService;
 
-    public TeacherController(TeacherService teacherService) {
+    public TeacherController(TeacherService teacherService, PersonService personService) {
         this.teacherService = teacherService;
+        this.personService = personService;
     }
 
     @GetMapping
@@ -37,10 +49,69 @@ public class TeacherController {
         return TEACHERS_VIEW;
     }
 
-    @GetMapping("/get")
-    public String getId(Model model, @RequestParam int id) {
+    @GetMapping("/profile")
+    public String getProfile(Model model, @RequestParam int id) {
         TeacherDTO teacherDTO = teacherService.findByIdAsDTO(id);
         model.addAttribute("teacherDetails", teacherDTO);
         return TEACHER_DETAILS_VIEW;
+    }
+
+    @GetMapping("/profile/edit")
+    public String showUpdateForm(@RequestParam("id") int id, Model model,
+                                 @AuthenticationPrincipal CustomUserDetails userDetails) {
+        personService.checkEditAccess(id, userDetails);
+        TeacherDTO teacherDTO = teacherService.findByIdAsDTO(id);
+        model.addAttribute("teacherDTO", teacherDTO);
+        return TEACHER_EDIT_PROFILE;
+    }
+
+    @PostMapping("/profile/edit")
+    public String updateTeacherProfile(@Valid @ModelAttribute("teacherDTO") TeacherDTO teacherDTO,
+                                       @AuthenticationPrincipal CustomUserDetails userDetails,
+                                       RedirectAttributes redirectAttributes,
+                                       BindingResult result) {
+        if (result.hasErrors()) {
+            return TEACHER_EDIT_PROFILE;
+        }
+        personService.checkEditAccess(teacherDTO.getId(), userDetails);
+        teacherService.update(teacherDTO);
+        redirectAttributes.addFlashAttribute("success", "Teacher profile updated!");
+        redirectAttributes.addAttribute("id", teacherDTO.getId());
+        return "redirect:/teacher/profile";
+    }
+
+    @GetMapping("/create")
+    public String showCreateForm(Model model, TeacherRegisterDTO teacherRegisterDTO) {
+        model.addAttribute("teacherRegisterDTO", teacherRegisterDTO);
+        return TEACHER_CREATE;
+    }
+
+    @PostMapping("/create")
+    public String createNewTeacher(@Valid @ModelAttribute("teacherRegisterDTO") TeacherRegisterDTO teacherRegisterDTO,
+                                   BindingResult result,
+                                   RedirectAttributes redirectAttributes) {
+
+        if (result.hasErrors()) {
+            return TEACHER_CREATE;
+        }
+        teacherService.saveNewTeacher(teacherRegisterDTO);
+        redirectAttributes.addFlashAttribute("success", "Teacher created!");
+        return "redirect:/teacher";
+    }
+
+    @GetMapping("/profile/view-courses")
+    public String showTeacherCourses(@RequestParam("id") int id, Model model,
+                                      RedirectAttributes redirectAttributes) {
+
+        TeacherDTO teacherDTO = teacherService.findByIdAsDTO(id);
+        model.addAttribute("teacherDTO", teacherDTO);
+        return VIEW_COURSES;
+    }
+
+    @PostMapping("/profile/delete")
+    public String deleteById(@RequestParam ("id") int id, RedirectAttributes redirectAttributes) {
+        teacherService.deleteById(id);
+        redirectAttributes.addFlashAttribute("success", "Teacher deleted successfully!");
+        return "redirect:/teacher";
     }
 }

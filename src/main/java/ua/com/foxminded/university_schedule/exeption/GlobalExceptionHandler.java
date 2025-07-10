@@ -79,4 +79,10 @@ public class GlobalExceptionHandler {
         redirectAttributes.addFlashAttribute("error", exception.getMessage());
         return "redirect:/student/create";
     }
+
+    @ExceptionHandler(DuplicateTeacherException.class)
+    public String teacherAlreadyExists(DuplicateTeacherException exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        return "redirect:/teacher/create";
+    }
 }

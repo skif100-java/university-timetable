@@ -18,7 +18,7 @@ import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Lesson;
 import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.repository.LessonRepository;
-import ua.com.foxminded.university_schedule.service.TeacherService;
+import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,7 +37,7 @@ class LessonServiceImplTest {
     private LessonsDTOConverter mockLessonsDTOConverter;
 
     @Mock
-    private TeacherService mockTeacherService;
+    private TeacherRepository mockTeacherRepository;
 
     @InjectMocks
     private LessonServiceImpl lessonServiceImpl;
@@ -74,13 +74,13 @@ class LessonServiceImplTest {
     @Test
     void save_ShouldSavedLesson_WhenLessonDoesNotExistsIntoDatabase() {
         when(mockLessonsDTOConverter.toLesson(lessonDTO)).thenReturn(lesson);
-        doNothing().when(mockTeacherService).checkIfExists(teacher);
+        when(mockTeacherRepository.findByEmail(teacher.getEmail())).thenReturn(Optional.empty());
         when(mockLessonRepository.findByTeacherAndStartTime(teacher, startTime)).thenReturn(Optional.empty());
 
         lessonServiceImpl.save(lessonDTO);
 
         verify(mockLessonsDTOConverter).toLesson(lessonDTO);
-        verify(mockTeacherService).checkIfExists(teacher);
+        verify(mockTeacherRepository).findByEmail(teacher.getEmail());
         verify(mockLessonRepository).findByTeacherAndStartTime(teacher, startTime);
         verify(mockLessonRepository).save(lesson);
     }
@@ -88,7 +88,7 @@ class LessonServiceImplTest {
     @Test
     void save_ShouldThrowEntityAlreadyExistsException_WhenLessonWithSameTeacherAndTimeExists() {
         when(mockLessonsDTOConverter.toLesson(lessonDTO)).thenReturn(lesson);
-        doNothing().when(mockTeacherService).checkIfExists(teacher);
+        when(mockTeacherRepository.findByEmail(teacher.getEmail())).thenReturn(Optional.empty());
         when(mockLessonRepository.findByTeacherAndStartTime(teacher, startTime)).thenReturn(Optional.of(lesson));
 
         EntityAlreadyExistsException exception = assertThrows(EntityAlreadyExistsException.class,
@@ -96,7 +96,7 @@ class LessonServiceImplTest {
 
         assertEquals("Lesson with " + "Teacher and Start time"  + " already exists.", exception.getMessage());
         verify(mockLessonsDTOConverter).toLesson(lessonDTO);
-        verify(mockTeacherService).checkIfExists(teacher);
+        verify(mockTeacherRepository).findByEmail(teacher.getEmail());
         verify(mockLessonRepository).findByTeacherAndStartTime(teacher, startTime);
         verify(mockLessonRepository, never()).save(any(Lesson.class));
     }

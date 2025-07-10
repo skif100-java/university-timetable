@@ -12,8 +12,8 @@ import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsExceptio
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Lesson;
 import ua.com.foxminded.university_schedule.repository.LessonRepository;
+import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 import ua.com.foxminded.university_schedule.service.LessonService;
-import ua.com.foxminded.university_schedule.service.TeacherService;
 
 @Service
 public class LessonServiceImpl implements LessonService {
@@ -22,12 +22,12 @@ public class LessonServiceImpl implements LessonService {
 
     private final LessonRepository lessonRepository;
     private final LessonsDTOConverter lessonsDTOConverter;
-    private final TeacherService teacherService;
+    private final TeacherRepository teacherRepository;
 
-    public LessonServiceImpl(LessonRepository lessonRepository, LessonsDTOConverter lessonsDTOConverter, TeacherService teacherService) {
+    public LessonServiceImpl(LessonRepository lessonRepository, LessonsDTOConverter lessonsDTOConverter, TeacherRepository teacherRepository) {
         this.lessonRepository = lessonRepository;
         this.lessonsDTOConverter = lessonsDTOConverter;
-        this.teacherService = teacherService;
+        this.teacherRepository = teacherRepository;
     }
 
     @Override
@@ -66,8 +66,14 @@ public class LessonServiceImpl implements LessonService {
         return lessonRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Lesson", id));
     }
 
+    private void checkTeacherIfExists(String mail) {
+        if (teacherRepository.findByEmail(mail).isPresent()) {
+            throw new EntityAlreadyExistsException("Teacher", mail);
+        }
+    }
+
     private void checkIfExists(Lesson lesson) {
-       teacherService.checkIfExists(lesson.getTeacher());
+        checkTeacherIfExists(lesson.getTeacher().getEmail());
         if (lessonRepository.findByTeacherAndStartTime(lesson.getTeacher(), lesson.getStartTime()).isPresent()) {
             throw new EntityAlreadyExistsException("Lesson", "Teacher and Start time");
         }
