@@ -114,15 +114,4 @@ public class TeacherController {
         redirectAttributes.addFlashAttribute("success", "Teacher deleted successfully!");
         return "redirect:/teacher";
     }
-
-//    має мати можливість переглянути свої курси
-//    має можливісь редагувати міняти ступінь
-//    створення вчителя
-
-//    видалення працює
-//    створення працює
-//    зміна пароля є
-//    доступи до видалення заборонено
-//    оновлення профілю є
-//    перегляд списку курсів є
 }

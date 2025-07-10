@@ -51,19 +51,29 @@ class TeacherControllerTest {
 
     private CustomUserDetails customUserDetails;
     private Authentication auth;
+    private TeacherDTO teacherDTO;
+    private Teacher teacher;
 
     @Autowired
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        Teacher teacher = new Teacher();
+        teacher = new Teacher();
         teacher.setId(45);
         teacher.setFirstName("Kell");
         teacher.setLastName("Boil");
         teacher.setEmail("kellboil@exampel.com");
         teacher.setDegree("Doctor of Science");
         teacher.setRole(Role.valueOf("TEACHER"));
+
+        teacherDTO = new TeacherDTO();
+        teacherDTO.setId(45);
+        teacherDTO.setFirstName("Kell");
+        teacherDTO.setLastName("Boil");
+        teacherDTO.setEmail("kellboil@exampel.com");
+        teacherDTO.setDegree("Doctor of Science");
+        teacherDTO.setRole("TEACHER");
 
         customUserDetails = new CustomUserDetails(teacher);
         auth = new UsernamePasswordAuthenticationToken(customUserDetails,
@@ -95,16 +105,8 @@ class TeacherControllerTest {
         CourseDTO courseDTO = CourseDTO.builder().name("Computer Science").build();
         LessonDTO lessonDTO1 = LessonDTO.builder().typeLesson("LAB").build();
         LessonDTO lessonDTO2 = LessonDTO.builder().typeLesson("LECTURE").build();
-
-        TeacherDTO teacherDTO = TeacherDTO.builder()
-                .id(5)
-                .firstName("Nik")
-                .lastName("Key")
-                .email("nikkey@email.com")
-                .degree("Professor")
-                .coursesDTO(List.of(courseDTO))
-                .lessonsDTO(List.of(lessonDTO1, lessonDTO2))
-                .build();
+        teacherDTO.setCoursesDTO(List.of(courseDTO));
+        teacherDTO.setLessonsDTO(List.of(lessonDTO1, lessonDTO2));
 
         when(mockTeacherService.findByIdAsDTO(teacherId)).thenReturn(teacherDTO);
 
@@ -121,13 +123,7 @@ class TeacherControllerTest {
     @Test
     void showUpdateForm_ShouldGetUpdateProfileForm_WhenUserHasAccess() throws Exception {
         int teacherId = 45;
-        TeacherDTO teacherDTO = new TeacherDTO();
-        teacherDTO.setId(45);
-        teacherDTO.setFirstName("Kell");
-        teacherDTO.setLastName("Boil");
-        teacherDTO.setEmail("kellboil@exampel.com");
-        teacherDTO.setDegree("Doctor of Science");
-        teacherDTO.setRole("TEACHER");
+
 
         when(mockTeacherService.findByIdAsDTO(teacherId)).thenReturn(teacherDTO);
         mockMvc.perform(get("/teacher/profile/edit")
@@ -157,13 +153,7 @@ class TeacherControllerTest {
     @Test
     void updateTeacherProfile_ShouldGetRedirect_WhenAllDataCorrect() throws Exception {
         int teacherId = 45;
-        TeacherDTO teacherDTO = new TeacherDTO();
-        teacherDTO.setId(45);
-        teacherDTO.setFirstName("Kell");
-        teacherDTO.setLastName("Boil");
-        teacherDTO.setEmail("kellboil@exampel.com");
-        teacherDTO.setDegree("Doctor of Science");
-        teacherDTO.setRole("TEACHER");
+
 
         MockHttpServletRequestBuilder requestBuilder = post("/teacher/profile/edit")
                 .param("id", String.valueOf(teacherId))
@@ -206,13 +196,6 @@ class TeacherControllerTest {
     @WithMockUser(authorities = {"ADMIN", "TEACHER"})
     void showTeacherCourses_ShouldViewCourse_WhenUserHasAccess() throws Exception {
         int teacherId = 45;
-        TeacherDTO teacherDTO = new TeacherDTO();
-        teacherDTO.setId(45);
-        teacherDTO.setFirstName("Kell");
-        teacherDTO.setLastName("Boil");
-        teacherDTO.setEmail("kellboil@exampel.com");
-        teacherDTO.setDegree("Doctor of Science");
-        teacherDTO.setRole("TEACHER");
 
         CourseDTO courseDTO = new CourseDTO();
         courseDTO.setName("Computer Science");
