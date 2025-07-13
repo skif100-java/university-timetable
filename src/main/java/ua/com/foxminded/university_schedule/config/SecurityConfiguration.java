@@ -35,7 +35,8 @@ public class SecurityConfiguration {
                                 "/teacher/create/**",
                                 "/person/profile/delete/**",
                                 "/student/profile/delete/**",
-                                "/teacher/profile/delete/**"
+                                "/teacher/profile/delete/**",
+                                "/faculty/**"
                         ).hasAuthority(ADMIN.getAuthority())
 
                         .requestMatchers(
@@ -65,7 +66,8 @@ public class SecurityConfiguration {
                                 "/group/profile",
                                 "/student",
                                 "/student/profile/view-students/",
-                                "/student/profile/**"
+                                "/student/profile/**",
+                                "/lesson/profile"
                         ).hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority(), STUFF.getAuthority())
 
                         .requestMatchers("/lesson/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
