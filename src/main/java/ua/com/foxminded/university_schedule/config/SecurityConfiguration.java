@@ -23,7 +23,7 @@ public class SecurityConfiguration {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
-                        .requestMatchers(PATH_LOGIN, "/person/create", "/welcome", "/course").permitAll()
+                        .requestMatchers(PATH_LOGIN, "/person/create", "/welcome").permitAll()
 
                         .requestMatchers(
                                 "/person/getAll/**",
@@ -35,8 +35,7 @@ public class SecurityConfiguration {
                                 "/teacher/create/**",
                                 "/person/profile/delete/**",
                                 "/student/profile/delete/**",
-                                "/teacher/profile/delete/**",
-                                "/faculty/**"
+                                "/teacher/profile/delete/**"
                         ).hasAuthority(ADMIN.getAuthority())
 
                         .requestMatchers(
@@ -54,15 +53,9 @@ public class SecurityConfiguration {
                                 "/group/profile/remove-course/**",
                                 "/group/profile/add-student/**",
                                 "/group/profile/remove-student/**",
-                                "/student/profile/change-group/**",
-                                "lesson/create/**",
-                                "lesson/profile/delete/**",
-                                "lesson/profile/edit/**"
+                                "/student/profile/change-group/**"
                                 ).hasAnyAuthority(ADMIN.getAuthority(), STUFF.getAuthority())
-
-                        .requestMatchers("student/view-lessons/**").hasAnyAuthority(ADMIN.getAuthority(), STUDENT.getAuthority())
-
-                        .requestMatchers("/teacher/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
+                        .requestMatchers("/teacher/**", "/faculty/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
 
                         .requestMatchers(
                                 "/person/**",
@@ -72,10 +65,10 @@ public class SecurityConfiguration {
                                 "/group/profile",
                                 "/student",
                                 "/student/profile/view-students/",
-                                "/student/profile/**",
-                                "/lesson",
-                                "/lesson/profile/**"
+                                "/student/profile/**"
                         ).hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority(), STUFF.getAuthority())
+
+                        .requestMatchers("/lesson/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
 
                         .anyRequest().authenticated())
                 .formLogin(login -> login
