@@ -56,7 +56,7 @@ public class SecurityConfiguration {
                                 "/group/profile/remove-student/**",
                                 "/student/profile/change-group/**"
                                 ).hasAnyAuthority(ADMIN.getAuthority(), STUFF.getAuthority())
-                        .requestMatchers("/teacher/**", "/faculty/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
+                        .requestMatchers("/teacher/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
 
                         .requestMatchers(
                                 "/person/**",

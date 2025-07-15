@@ -12,10 +12,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import ua.com.foxminded.university_schedule.convert.FacultyDTOConverter;
 import ua.com.foxminded.university_schedule.dto.FacultyDTO;
-import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
+import ua.com.foxminded.university_schedule.dto.form.FacultyDtoForm;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
+import ua.com.foxminded.university_schedule.exeption.FacultyExistsException;
 import ua.com.foxminded.university_schedule.model.Faculty;
 import ua.com.foxminded.university_schedule.repository.FacultyRepository;
+import ua.com.foxminded.university_schedule.repository.GroupRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,6 +31,10 @@ class FacultyServiceImplTest {
     @Mock
     private FacultyRepository mockFacultyRepository;
 
+
+    @Mock
+    private GroupRepository groupRepository;
+
     @Mock
     private FacultyDTOConverter mockFacultyDTOConverter;
 
@@ -37,6 +43,8 @@ class FacultyServiceImplTest {
 
     private Faculty faculty;
     private FacultyDTO facultyDTO;
+    private FacultyDtoForm facultyDtoForm;
+
     private final int facultyId = 32;
     private final String facultyName = "Mathematics";
 
@@ -48,6 +56,10 @@ class FacultyServiceImplTest {
 
         facultyDTO = new FacultyDTO();
         facultyDTO.setName(facultyName);
+
+        facultyDtoForm = new FacultyDtoForm();
+        facultyDtoForm.setId(facultyId);
+        facultyDtoForm.setName(facultyName);
     }
 
     @Test
@@ -67,7 +79,7 @@ class FacultyServiceImplTest {
         when(mockFacultyDTOConverter.toFaculty(facultyDTO)).thenReturn(faculty);
         when(mockFacultyRepository.findByName(facultyName)).thenReturn(Optional.of(faculty));
 
-        EntityAlreadyExistsException exception = assertThrows(EntityAlreadyExistsException.class,
+        FacultyExistsException exception = assertThrows(FacultyExistsException.class,
                 () -> facultyServiceImpl.save(facultyDTO));
 
         assertEquals("Faculty with " + facultyName + " already exists.", exception.getMessage());
@@ -139,5 +151,46 @@ class FacultyServiceImplTest {
         assertEquals("Faculty with ID " + facultyId + " not found.", exception.getMessage());
         verify(mockFacultyRepository).findById(facultyId);
         verify(mockFacultyRepository, never()).deleteById(facultyId);
+    }
+
+    @Test
+    void update_ShouldGetUpdateProfile_WhenIdIsExists() {
+        when(mockFacultyRepository.findById(facultyId)).thenReturn(Optional.of(faculty));
+        facultyServiceImpl.update(facultyDtoForm);
+        verify(mockFacultyRepository).findById(facultyId);
+        verify(mockFacultyRepository).save(faculty);
+    }
+
+    @Test
+    void update_ShouldGetExceptionNotFound_WhenIdNotExists() {
+        when(mockFacultyRepository.findById(facultyId)).thenReturn(Optional.empty());
+
+        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class,
+                () -> facultyServiceImpl.update(facultyDtoForm));
+        assertEquals("Faculty with ID 32 not found.", exception.getMessage());
+        verify(mockFacultyRepository, never()).save(faculty);
+    }
+
+    @Test
+    void saveNewFaculty_ShouldGetSavedNewFaculty_WhenIdIsNotExists() {
+        Faculty savedFaculty = new Faculty();
+        savedFaculty.setName("Physics");
+
+        FacultyDtoForm newFaculty = new FacultyDtoForm();
+        newFaculty.setName("Physics");
+        when(mockFacultyRepository.findByName(newFaculty.getName())).thenReturn(Optional.empty());
+        facultyServiceImpl.saveNewFaculty(newFaculty);
+        verify(mockFacultyRepository).findByName(newFaculty.getName());
+        verify(mockFacultyRepository).save(savedFaculty);
+    }
+
+    @Test
+    void saveNewFaculty_ShouldGetExceptionEntityExists_WhenIdExists() {
+        when(mockFacultyRepository.findByName(facultyName)).thenReturn(Optional.of(faculty));
+
+        FacultyExistsException exception = assertThrows(FacultyExistsException.class,
+                () -> facultyServiceImpl.saveNewFaculty(facultyDtoForm));
+        assertEquals("Faculty with Mathematics already exists.", exception.getMessage());
+        verify(mockFacultyRepository, never()).save(faculty);
     }
 }

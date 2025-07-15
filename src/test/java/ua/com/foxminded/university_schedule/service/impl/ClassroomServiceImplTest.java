@@ -180,7 +180,7 @@ class ClassroomServiceImplTest {
     }
 
     @Test
-    void update_ShouldGetExceptionEntityExists_WhenIdExists() {
+    void saveNewClassroom_ShouldGetExceptionEntityExists_WhenIdExists() {
         when(mockClassroomRepository.findByName(classroomName)).thenReturn(Optional.of(classroom));
 
         DuplicateClassroomException exception = assertThrows(DuplicateClassroomException.class,

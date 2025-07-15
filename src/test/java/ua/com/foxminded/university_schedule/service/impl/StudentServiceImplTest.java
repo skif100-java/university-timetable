@@ -249,8 +249,6 @@ class StudentServiceImplTest {
 
     @Test
     void changeGroupStudent_ShouldGerChangedStudentGroup_WhenGroupExists() {
-        int studentId = 98;
-        Group group = new Group();
         group.setId(3);
         group.setName("WW-21");
 

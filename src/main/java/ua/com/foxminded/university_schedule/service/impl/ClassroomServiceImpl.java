@@ -86,11 +86,6 @@ public class ClassroomServiceImpl implements ClassroomService {
                 .orElseThrow(() -> new EntityNotFoundException("Classroom", id));
     }
 
-    private Classroom findByNameOrThrow(String name) {
-        return classroomRepository.findByName(name)
-                .orElseThrow(() -> new EntityNotFoundException("Classroom", name));
-    }
-
     private void checkIfExists(String name) {
        if (classroomRepository.findByName(name).isPresent()) {
            throw new DuplicateClassroomException("Classroom", name);
