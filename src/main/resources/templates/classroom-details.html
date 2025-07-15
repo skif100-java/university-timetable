@@ -29,6 +29,34 @@
     </div>
 </div>
 
+    <div class="container mt-4">
+        <div class="mb-3" th:if="${classroomDetails.lessonsDTO != null}">
+            <h4 th:text="'Lessons in Room: ' + ${classroomDetails.name}">Classroom Name</h4>
+            <table class="table table-striper">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Type Lessons</th>
+                    <th>Start Lessons</th>
+                    <th>End Lessons</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="lesson, iterStat : ${classroomDetails.lessonsDTO}">
+                    <td th:text="${iterStat.count}"></td>
+                    <td th:text="${lesson.typeLesson}"></td>
+                    <td th:text="${#temporals.format(lesson.startTime, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td th:text="${#temporals.format(lesson.endTime, 'yyyy-MM-dd HH:mm')}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(classroomDetails.lessonsDTO)}">
+                    <td colspan="4" class="text-center">No lessons in this room</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 </body>
 <footer th:replace="~{fragments/navbar :: footer}"></footer>
 </html>

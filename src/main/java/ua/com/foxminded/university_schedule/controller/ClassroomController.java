@@ -95,6 +95,3 @@ public class ClassroomController {
         return "redirect:/classroom";
     }
 }
-
-// можливо відобразити список уроків
-//перейти до факультету
