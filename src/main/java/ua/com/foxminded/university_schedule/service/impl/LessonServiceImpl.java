@@ -10,16 +10,13 @@ import ua.com.foxminded.university_schedule.convert.LessonsDTOConverter;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.exeption.LessonExistsException;
-import ua.com.foxminded.university_schedule.model.Group;
 import ua.com.foxminded.university_schedule.model.Lesson;
 import ua.com.foxminded.university_schedule.model.Teacher;
-import ua.com.foxminded.university_schedule.repository.GroupRepository;
 import ua.com.foxminded.university_schedule.repository.LessonRepository;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 import ua.com.foxminded.university_schedule.service.LessonService;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Service
 public class LessonServiceImpl implements LessonService {
@@ -29,14 +26,12 @@ public class LessonServiceImpl implements LessonService {
     private final LessonRepository lessonRepository;
     private final LessonsDTOConverter lessonsDTOConverter;
     private final TeacherRepository teacherRepository;
-    private final GroupRepository groupRepository;
 
     public LessonServiceImpl(LessonRepository lessonRepository, LessonsDTOConverter lessonsDTOConverter,
-                             TeacherRepository teacherRepository, GroupRepository groupRepository) {
+                             TeacherRepository teacherRepository) {
         this.lessonRepository = lessonRepository;
         this.lessonsDTOConverter = lessonsDTOConverter;
         this.teacherRepository = teacherRepository;
-        this.groupRepository = groupRepository;
     }
 
     @Override
@@ -51,8 +46,8 @@ public class LessonServiceImpl implements LessonService {
     @Transactional
     @Override
     public void update(LessonDTO lessonDTO) {
+        findByIdOrThrow(lessonDTO.getId());
         Lesson lesson = lessonsDTOConverter.toLesson(lessonDTO);
-        findByIdOrThrow(lesson.getId());
         lessonRepository.save(lesson);
         LOGGER.debug("The lesson has been updated.");
     }
@@ -78,13 +73,6 @@ public class LessonServiceImpl implements LessonService {
         findByIdOrThrow(id);
         lessonRepository.deleteById(id);
         LOGGER.info("Lesson was deleted");
-    }
-
-    private List<Group> groups(List<String> stringIds) {
-        List<Integer> ids = stringIds.stream()
-                .map(Integer::parseInt)
-                .toList();
-        return groupRepository.findAllById(ids);
     }
 
     private Lesson findByIdOrThrow(int id) {

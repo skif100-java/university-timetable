@@ -21,6 +21,7 @@ import ua.com.foxminded.university_schedule.dto.TeacherDTO;
 import ua.com.foxminded.university_schedule.dto.TeacherRegisterDTO;
 import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.model.enums.Role;
+import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
@@ -48,6 +49,9 @@ class TeacherControllerTest {
 
     @MockitoBean
     private TeacherService mockTeacherService;
+
+    @MockitoBean
+    private GroupService groupService;
 
     private CustomUserDetails customUserDetails;
     private Authentication auth;

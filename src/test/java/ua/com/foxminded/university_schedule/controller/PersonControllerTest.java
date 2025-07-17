@@ -23,6 +23,7 @@ import ua.com.foxminded.university_schedule.dto.UserRegisterDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.model.enums.Role;
+import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
@@ -47,6 +48,9 @@ class PersonControllerTest {
 
     @MockitoBean
     private PasswordEncoder encoder;
+
+    @MockitoBean
+    private GroupService groupService;
 
     @Autowired
     private MockMvc mockMvc;

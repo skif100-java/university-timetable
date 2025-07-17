@@ -13,8 +13,8 @@ import org.springframework.data.domain.Pageable;
 import ua.com.foxminded.university_schedule.convert.LessonsDTOConverter;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
-import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
+import ua.com.foxminded.university_schedule.exeption.LessonExistsException;
 import ua.com.foxminded.university_schedule.model.Lesson;
 import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.repository.LessonRepository;
@@ -73,30 +73,32 @@ class LessonServiceImplTest {
 
     @Test
     void save_ShouldSavedLesson_WhenLessonDoesNotExistsIntoDatabase() {
+        teacher.setId(2);
         when(mockLessonsDTOConverter.toLesson(lessonDTO)).thenReturn(lesson);
-        when(mockTeacherRepository.findByEmail(teacher.getEmail())).thenReturn(Optional.empty());
+        when(mockTeacherRepository.findById(teacher.getId())).thenReturn(Optional.of(teacher));
         when(mockLessonRepository.findByTeacherAndStartTime(teacher, startTime)).thenReturn(Optional.empty());
 
         lessonServiceImpl.save(lessonDTO);
 
         verify(mockLessonsDTOConverter).toLesson(lessonDTO);
-        verify(mockTeacherRepository).findByEmail(teacher.getEmail());
+        verify(mockTeacherRepository).findById(teacher.getId());
         verify(mockLessonRepository).findByTeacherAndStartTime(teacher, startTime);
         verify(mockLessonRepository).save(lesson);
     }
 
     @Test
     void save_ShouldThrowEntityAlreadyExistsException_WhenLessonWithSameTeacherAndTimeExists() {
+        teacher.setId(2);
         when(mockLessonsDTOConverter.toLesson(lessonDTO)).thenReturn(lesson);
-        when(mockTeacherRepository.findByEmail(teacher.getEmail())).thenReturn(Optional.empty());
+        when(mockTeacherRepository.findById(teacher.getId())).thenReturn(Optional.of(teacher));
         when(mockLessonRepository.findByTeacherAndStartTime(teacher, startTime)).thenReturn(Optional.of(lesson));
 
-        EntityAlreadyExistsException exception = assertThrows(EntityAlreadyExistsException.class,
+        LessonExistsException exception = assertThrows(LessonExistsException.class,
                 () -> lessonServiceImpl.save(lessonDTO));
 
         assertEquals("Lesson with " + "Teacher and Start time"  + " already exists.", exception.getMessage());
         verify(mockLessonsDTOConverter).toLesson(lessonDTO);
-        verify(mockTeacherRepository).findByEmail(teacher.getEmail());
+        verify(mockTeacherRepository).findById(teacher.getId());
         verify(mockLessonRepository).findByTeacherAndStartTime(teacher, startTime);
         verify(mockLessonRepository, never()).save(any(Lesson.class));
     }
@@ -168,5 +170,30 @@ class LessonServiceImplTest {
         assertEquals("Lesson with ID " + lessonId + " not found.", exception.getMessage());
         verify(mockLessonRepository).findById(lessonId);
         verify(mockLessonRepository, never()).deleteById(lessonId);
+    }
+
+    @Test
+    void update_ShouldUpdateLesson_WhenLessonExists() {
+        when(mockLessonRepository.findById(lessonId)).thenReturn(Optional.of(lesson));
+        when(mockLessonsDTOConverter.toLesson(lessonDTO)).thenReturn(lesson);
+
+        lessonServiceImpl.update(lessonDTO);
+
+        verify(mockLessonRepository).findById(lessonId);
+        verify(mockLessonsDTOConverter).toLesson(lessonDTO);
+        verify(mockLessonRepository).save(lesson);
+    }
+
+    @Test
+    void update_ShouldThrowEntityNotFoundException_WhenLessonDoesNotExists() {
+        when(mockLessonRepository.findById(lessonId)).thenReturn(Optional.empty());
+
+        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class,
+                () -> lessonServiceImpl.update(lessonDTO));
+
+        assertEquals("Lesson with ID " + lessonId + " not found.", exception.getMessage());
+        verify(mockLessonRepository).findById(lessonId);
+        verify(mockLessonsDTOConverter, never()).toLesson(lessonDTO);
+        verify(mockLessonRepository, never()).save(any(Lesson.class));
     }
 }

@@ -59,8 +59,32 @@ public class LessonController {
     }
 
     @GetMapping("/create")
-    public String showCreateForm(Model model, LessonDTO lessonDTO) {
-        model.addAttribute("lessonDTO", lessonDTO);
+    public String showCreateForm(Model model, LessonDTO lessonDTO,
+                                 @RequestParam(defaultValue = "0", name = "coursePage") int coursePage,
+                                 @RequestParam(defaultValue = "5", name = "courseSize") int courseSize,
+                                 @RequestParam(defaultValue = "0", name = "teacherPage") int teacherPage,
+                                 @RequestParam(defaultValue = "5", name = "teacherSize") int teacherSize,
+                                 @RequestParam(defaultValue = "0", name = "classroomPage") int classroomPage,
+                                 @RequestParam(defaultValue = "5", name = "classroomSize") int classroomSize,
+                                 @RequestParam(defaultValue = "0", name = "groupPage") int groupPage,
+                                 @RequestParam(defaultValue = "5", name = "groupSize") int groupSize) {
+
+        Pageable coursePageable = PageRequest.of(coursePage, courseSize);
+        Page<CourseDTO> coursesPage = courseService.findAllAsDTO(coursePageable);
+
+        Pageable teacherPageable = PageRequest.of(teacherPage, teacherSize);
+        Page<TeacherDTO> teachersPage = teacherService.findAllAsDTO(teacherPageable);
+
+        Pageable classroomPageable = PageRequest.of(classroomPage, classroomSize);
+        Page<ClassroomDTO> classroomsPage = classroomService.findAllAsDTO(classroomPageable);
+
+        Pageable groupPageable = PageRequest.of(groupPage, groupSize);
+        Page<GroupDTO> groupsPage = groupService.findAllAsDTO(groupPageable);
+
+        model.addAttribute("teachers", teachersPage.getContent());
+        model.addAttribute("courses", coursesPage.getContent());
+        model.addAttribute("classrooms", classroomsPage.getContent());
+        model.addAttribute("groups", groupsPage.getContent());
         return LESSON_CREATE_VIEW;
     }
 
@@ -111,7 +135,7 @@ public class LessonController {
     }
 
     @PostMapping("/profile/edit")
-    public String updateProfile(@Valid @ModelAttribute("lessonDTO") LessonDTO lessonDTO,
+    public String updateLesson(@Valid @ModelAttribute("lessonDTO") LessonDTO lessonDTO,
                                 BindingResult result, RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             return LESSON_EDIT;
