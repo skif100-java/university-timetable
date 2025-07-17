@@ -75,7 +75,7 @@ class ClassroomServiceImplTest {
         when(mockClassroomDTOConverter.toClassroom(classroomDTO)).thenReturn(classroom);
         when(mockClassroomRepository.findByName(classroom.getName())).thenReturn(Optional.of(classroom));
 
-        EntityAlreadyExistsException exception = assertThrows(EntityAlreadyExistsException.class,
+        DuplicateClassroomException exception = assertThrows(DuplicateClassroomException.class,
                 () -> classroomServiceImpl.save(classroomDTO));
 
         assertEquals("Classroom with " + classroomName + " already exists.", exception.getMessage());

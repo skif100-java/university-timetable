@@ -17,6 +17,7 @@ import ua.com.foxminded.university_schedule.dto.CourseDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.dto.form.ClassroomDtoForm;
 import ua.com.foxminded.university_schedule.service.ClassroomService;
+import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.PersonService;
 
 import java.util.Arrays;
@@ -42,6 +43,9 @@ class ClassroomControllerTest {
 
     @MockitoBean
     private ClassroomDtoForm classroomDtoForm;
+
+    @MockitoBean
+    private GroupService groupService;
 
     @Autowired
     private MockMvc mockMvc;
