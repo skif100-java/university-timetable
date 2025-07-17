@@ -41,7 +41,7 @@ class LessonControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    void getAll_ShouldReturnLessonsView_WhenPageIsRequest() throws Exception {
+    void getProfileAll_ShouldReturnLessonsView_WhenPageIsRequest() throws Exception {
         GroupDTO groupDTO = GroupDTO.builder().name("TR=65").build();
         PersonDTO personDTO = PersonDTO.builder().firstName("Paulo").lastName("Magellan").build();
         ClassroomDTO classroomDTO = ClassroomDTO.builder().name("B404").build();
@@ -71,7 +71,7 @@ class LessonControllerTest {
     }
 
     @Test
-    void getId_ShouldReturnDetailsView_WhenIdIsGiven() throws Exception {
+    void getProfileId_ShouldReturnDetailsView_WhenIdIsGiven() throws Exception {
         int lessonId = 45;
         GroupDTO groupDTO = GroupDTO.builder().name("TR=65").build();
         PersonDTO personDTO = PersonDTO.builder().firstName("Paulo").lastName("Magellan").build();
@@ -105,7 +105,7 @@ class LessonControllerTest {
 
     @Test
     @WithMockUser(authorities = {"STUFF"})
-    void getAll_ShouldGetForbidden_WhenUserAuthoritiesAsStuff() throws Exception {
+    void getAll_ShouldGetProfileForbidden_WhenUserAuthoritiesAsStuff() throws Exception {
         mockMvc.perform(get("/lesson")
                         .with(csrf()))
                 .andExpect(status().isForbidden());

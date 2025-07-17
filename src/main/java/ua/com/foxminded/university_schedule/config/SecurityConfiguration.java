@@ -54,8 +54,12 @@ public class SecurityConfiguration {
                                 "/group/profile/remove-course/**",
                                 "/group/profile/add-student/**",
                                 "/group/profile/remove-student/**",
-                                "/student/profile/change-group/**"
+                                "/student/profile/change-group/**",
+                                "lesson/create/**",
+                                "lesson/profile/delete/**",
+                                "lesson/profile/edit/**"
                                 ).hasAnyAuthority(ADMIN.getAuthority(), STUFF.getAuthority())
+
                         .requestMatchers("/teacher/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
 
                         .requestMatchers(
@@ -67,10 +71,9 @@ public class SecurityConfiguration {
                                 "/student",
                                 "/student/profile/view-students/",
                                 "/student/profile/**",
-                                "/lesson/profile"
+                                "/lesson",
+                                "/lesson/profile/**"
                         ).hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority(), STUFF.getAuthority())
-
-                        .requestMatchers("/lesson/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority())
 
                         .anyRequest().authenticated())
                 .formLogin(login -> login
