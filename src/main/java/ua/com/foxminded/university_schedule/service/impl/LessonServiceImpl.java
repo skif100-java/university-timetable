@@ -8,15 +8,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.LessonsDTOConverter;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
+import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
-import ua.com.foxminded.university_schedule.exeption.LessonExistsException;
 import ua.com.foxminded.university_schedule.model.Lesson;
-import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.repository.LessonRepository;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 import ua.com.foxminded.university_schedule.service.LessonService;
-
-import java.time.LocalDateTime;
 
 @Service
 public class LessonServiceImpl implements LessonService {
@@ -27,8 +24,7 @@ public class LessonServiceImpl implements LessonService {
     private final LessonsDTOConverter lessonsDTOConverter;
     private final TeacherRepository teacherRepository;
 
-    public LessonServiceImpl(LessonRepository lessonRepository, LessonsDTOConverter lessonsDTOConverter,
-                             TeacherRepository teacherRepository) {
+    public LessonServiceImpl(LessonRepository lessonRepository, LessonsDTOConverter lessonsDTOConverter, TeacherRepository teacherRepository) {
         this.lessonRepository = lessonRepository;
         this.lessonsDTOConverter = lessonsDTOConverter;
         this.teacherRepository = teacherRepository;
@@ -38,18 +34,9 @@ public class LessonServiceImpl implements LessonService {
     @Transactional
     public void save(LessonDTO lessonDTO) {
         Lesson lesson = lessonsDTOConverter.toLesson(lessonDTO);
-        checkIfExists(lesson.getTeacher(), lesson.getStartTime());
+        checkIfExists(lesson);
         lessonRepository.save(lesson);
         LOGGER.debug("Saved lesson");
-    }
-
-    @Transactional
-    @Override
-    public void update(LessonDTO lessonDTO) {
-        findByIdOrThrow(lessonDTO.getId());
-        Lesson lesson = lessonsDTOConverter.toLesson(lessonDTO);
-        lessonRepository.save(lesson);
-        LOGGER.debug("The lesson has been updated.");
     }
 
     @Override
@@ -76,19 +63,19 @@ public class LessonServiceImpl implements LessonService {
     }
 
     private Lesson findByIdOrThrow(int id) {
-        return lessonRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Lesson", id));
+        return lessonRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Lesson", id));
     }
 
-    private void findByTeacherIdOrThrow(int id) {
-        teacherRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Teacher", id));
+    private void checkTeacherIfExists(String mail) {
+        if (teacherRepository.findByEmail(mail).isPresent()) {
+            throw new EntityAlreadyExistsException("Teacher", mail);
+        }
     }
 
-    private void checkIfExists(Teacher teacher, LocalDateTime startTime) {
-        findByTeacherIdOrThrow(teacher.getId());
-        if (lessonRepository.findByTeacherAndStartTime(teacher, startTime).isPresent()) {
-            throw new LessonExistsException("Lesson", "Teacher and Start time");
+    private void checkIfExists(Lesson lesson) {
+        checkTeacherIfExists(lesson.getTeacher().getEmail());
+        if (lessonRepository.findByTeacherAndStartTime(lesson.getTeacher(), lesson.getStartTime()).isPresent()) {
+            throw new EntityAlreadyExistsException("Lesson", "Teacher and Start time");
         }
     }
 }
