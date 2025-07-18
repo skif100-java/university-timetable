@@ -1,5 +1,6 @@
 package ua.com.foxminded.university_schedule.dto;
 
+import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -19,10 +20,12 @@ public class LessonDTO {
 
     @NotNull(message = "Start time is required")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm")
+    @Future(message = "Start time must be in the future")
     private LocalDateTime startTime;
 
     @NotNull(message = "End time is required")
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm")
+    @Future(message = "Start time must be in the future")
     private LocalDateTime endTime;
 
     private PersonDTO personDTO;
