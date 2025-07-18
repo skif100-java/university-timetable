@@ -14,7 +14,6 @@ import ua.com.foxminded.university_schedule.convert.ClassroomDTOConverter;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
 import ua.com.foxminded.university_schedule.dto.form.ClassroomDtoForm;
 import ua.com.foxminded.university_schedule.exeption.DuplicateClassroomException;
-import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Classroom;
 import ua.com.foxminded.university_schedule.repository.ClassroomRepository;
