@@ -127,4 +127,11 @@ public class StudentController {
         redirectAttributes.addFlashAttribute("success", "Student deleted successfully!");
         return "redirect:/student";
     }
+
+    @GetMapping("/schedule")
+    public String viewLessonsStudent(Model model, int id) {
+        StudentDTO studentDTO = studentService.findByIdAsDTO(id);
+        model.addAttribute("studentDTO", studentDTO);
+        return "student-schedule";
+    }
 }

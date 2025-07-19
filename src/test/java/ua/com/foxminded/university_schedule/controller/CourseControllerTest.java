@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -362,5 +363,32 @@ class CourseControllerTest {
                         .with(csrf())
                         .param("id", String.valueOf(courseId)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void getAll_ShouldViewListCourse_WhenUserNotAuthorized() throws Exception {
+        CourseDTO courseDTO1 = CourseDTO.builder()
+                .name("Computer Science")
+                .description("The study of algorithms, computing systems, and data processing")
+                .build();
+
+        Pageable pageable = PageRequest.of(0, 10);
+
+        when(mockCourseService.findAllAsDTO(pageable)).thenReturn(new PageImpl<>(Collections.singletonList(courseDTO1)));
+
+        mockMvc.perform(get("/course")
+                        .param("page", "0")
+                        .param("size", "10"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void getAll_ShouldGetRedirectToLogin_WhenAnonymousUserTriesToGoToProfile() throws Exception {
+        mockMvc.perform(get("/course/profile?id=1")
+                .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("http://localhost/login"));
     }
 }

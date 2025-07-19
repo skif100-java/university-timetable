@@ -23,7 +23,7 @@ public class SecurityConfiguration {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
-                        .requestMatchers(PATH_LOGIN, "/person/create", "/welcome").permitAll()
+                        .requestMatchers(PATH_LOGIN, "/person/create", "/welcome", "/course").permitAll()
 
                         .requestMatchers(
                                 "/person/getAll/**",
@@ -59,6 +59,8 @@ public class SecurityConfiguration {
                                 "lesson/profile/delete/**",
                                 "lesson/profile/edit/**"
                                 ).hasAnyAuthority(ADMIN.getAuthority(), STUFF.getAuthority())
+
+                        .requestMatchers("student/view-lessons/**").hasAnyAuthority(ADMIN.getAuthority(), STUDENT.getAuthority())
 
                         .requestMatchers("/teacher/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
 
