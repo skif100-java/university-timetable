@@ -12,6 +12,9 @@
 <div class="table-container">
   <h1 class="center-title">Person</h1>
 
+  <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+  <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
   <table class="table table-dark">
     <thead>
     <tr>

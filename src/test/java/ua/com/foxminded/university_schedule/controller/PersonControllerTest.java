@@ -23,6 +23,7 @@ import ua.com.foxminded.university_schedule.dto.UserRegisterDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
 import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.model.enums.Role;
+import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
@@ -47,6 +48,9 @@ class PersonControllerTest {
 
     @MockitoBean
     private PasswordEncoder encoder;
+
+    @MockitoBean
+    private GroupService groupService;
 
     @Autowired
     private MockMvc mockMvc;
@@ -172,7 +176,7 @@ class PersonControllerTest {
     void showChangePasswordForm_ShouldReturnPasswordForm_WhenUserHasAccess() throws Exception {
         int personId = 7;
 
-        mockMvc.perform(get("/person/profile/change-password")
+        mockMvc.perform(get("/person/change-password")
                         .param("id", String.valueOf(personId))
                         .with(authentication(auth)))
                 .andExpect(status().isOk())
@@ -190,7 +194,7 @@ class PersonControllerTest {
         doThrow(new AccessDeniedException("You are not allowed to edit another user's profile."))
                 .when(mockPersonService).checkEditAccess(personId, customUserDetails);
 
-        mockMvc.perform(get("/person/profile/change-password")
+        mockMvc.perform(get("/person/change-password")
                         .param("id", String.valueOf(personId))
                         .with(authentication(auth)))
                 .andExpect(status().isForbidden());
@@ -203,7 +207,7 @@ class PersonControllerTest {
         String newPassword = "newPassword";
         String confirmPassword = "newPassword";
 
-        mockMvc.perform(post("/person/profile/change-password")
+        mockMvc.perform(post("/person/change-password")
                         .param("id", String.valueOf(personId))
                         .param("oldPassword", oldPassword)
                         .param("newPassword", newPassword)
@@ -211,7 +215,7 @@ class PersonControllerTest {
                         .with(csrf())
                 .with(authentication(auth)))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/person/profile/change-password?id=7"));
+                .andExpect(redirectedUrl("/person/profile?id=7"));
 
         verify(mockPersonService).checkEditAccess(personId, customUserDetails);
         verify(mockPersonService).changePassword(personId, oldPassword, newPassword, confirmPassword);
@@ -292,5 +296,37 @@ class PersonControllerTest {
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("http://localhost/login"));
+    }
+
+    @Test
+    void deleteById_ShouldRedirectToPersonPage_WhenIdCorrect() throws Exception {
+        int personId = 3;
+
+        mockMvc.perform(post("/person/profile/delete")
+                .param("id", String.valueOf(personId))
+                .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/person"))
+                .andExpect(flash().attribute("success", "User deleted successfully!"));
+    }
+
+    @Test
+    void deleteById_ShouldBadRequest_WhenInvalidId() throws Exception {
+
+        mockMvc.perform(post("/person/profile/delete")
+                        .param("idInvalid", "idInvalid")
+                        .with(csrf()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"STUDENT", "TEACHER", "STUFF"})
+    void deleteById_ShouldGetForbidden_WhenUserAuthorizedNotAdmin() throws Exception {
+        int personId = 8;
+
+        mockMvc.perform(post("/person/profile/delete")
+                .param("id", String.valueOf(personId))
+                .with(csrf()))
+                .andExpect(status().isForbidden());
     }
 }

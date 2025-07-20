@@ -12,6 +12,8 @@
 <div class="table-container">
   <h1 class="center-title">Lesson</h1>
 
+  <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
   <table class="table table-dark">
     <thead>
     <tr>
@@ -25,12 +27,14 @@
     <tbody>
     <tr th:each="lesson : ${lessons}">
       <td>
-        <a th:href="@{/lesson/get(id=${lesson.id})}" th:text="${lesson.typeLesson}">Type Lesson</a>
+        <a th:href="@{/lesson/profile(id=${lesson.id})}" th:text="${lesson.typeLesson}">Type Lesson</a>
       </td>
       <td th:text="${#temporals.format(lesson.startTime, 'yyyy-MM-dd HH:mm')}"></td>
       <td th:text="${#temporals.format(lesson.endTime, 'yyyy-MM-dd HH:mm')}"></td>
-      <td th:text="${lesson.classroomDTO.name}"></td>
-      <td th:text="${lesson.courseDTO.name}"></td>
+      <td th:if="${lesson.classroomDTO != null}" th:text="${lesson.classroomDTO.name}">Room</td>
+      <td th:if="${lesson.classroomDTO == null}">-</td>
+      <td th:if="${lesson.courseDTO != null}" th:text="${lesson.courseDTO.name}">Course</td>
+      <td th:if="${lesson.courseDTO == null}">-</td>
     </tbody>
   </table>
   <div th:replace="~{fragments/pagination :: pagination('lesson', ${currentPage}, ${totalPages}, ${sizePage})}"></div>

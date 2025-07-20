@@ -12,6 +12,9 @@
 <div class="table-container">
     <h1 class="center-title">Classroom</h1>
 
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
     <table class="table table-dark">
         <thead>
         <tr>
@@ -23,7 +26,7 @@
         <tbody>
         <tr th:each="classroom : ${classrooms}">
             <td>
-                <a th:href="@{/classroom/get(id=${classroom.id})}" th:text="${classroom.name}"></a>
+                <a th:href="@{/classroom/profile(id=${classroom.id})}" th:text="${classroom.name}"></a>
             </td>
             <td th:text="${classroom.floor}"></td>
         </tr>

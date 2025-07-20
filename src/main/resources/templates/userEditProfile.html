@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<html lang="en" xmlns:th="https://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
 <head>
   <title>Edit User Profile</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -31,7 +31,7 @@
       <input type="email" id="email" th:field="*{email}" class="form-control">
       <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</div>
     </div>
-    <div class="mb-3"th:if="${#authorization.expression('hasAuthority(''ADMIN'')')}">
+    <div class="mb-3" sec:authorize="hasAuthority('ADMIN')">
       <label for="role">Role</label>
       <div class="text-danger" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Error</div>
       <select class="form-select" id="role" th:field="*{role}">
@@ -41,6 +41,14 @@
         <option value="ADMIN">ADMIN</option>
       </select>
     </div>
+
+    <div class="mb-3" sec:authorize="hasAuthority('STUDENT') or hasAuthority('TEACHER') or hasAuthority('STUFF')">
+      <label for="role">Role</label>
+      <div class="text-danger" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Error</div>
+      <p class="form-control-plaintext" th:text="*{role}"></p>
+      <input type="hidden" th:field="*{role}">
+    </div>
+
     <button type="submit" class="btn btn-success">Submit</button>
   </form>
 </div>

@@ -30,6 +30,13 @@
                 <a th:href="@{/login}">Guest</a>
             </div>
             <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-outline-light">Admin Panel</a>
+
+            <div sec:authorize="hasAuthority('STUDENT')" class="navbar-text text-light me-3">
+                <span th:unless="${currentUser != null}">User</span>
+            <a th:href="@{/student/schedule(id=${currentUser.id})}" class="btn btn-outline-light">My Schedule</a>
+            </div>
+
+            <a sec:authorize="hasAuthority('TEACHER')" th:href="@{/teacher/teacher-schedule}" class="btn btn-outline-light">My Schedule</a>
             <div sec:authorize="isAuthenticated">
         <form th:action="@{/logout}" method="post" class="ms-3">
             <button type="submit" class="btn btn-outline-light">Logout</button>

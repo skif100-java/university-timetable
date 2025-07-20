@@ -14,6 +14,7 @@ import ua.com.foxminded.university_schedule.config.SecurityConfiguration;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.model.Person;
 import ua.com.foxminded.university_schedule.model.enums.Role;
+import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
 
@@ -32,6 +33,9 @@ class AdminControllerTest {
 
     @MockitoBean
     private PersonService mockPersonService;
+
+    @MockitoBean
+    private GroupService groupService;
 
     @Autowired
     private MockMvc mockMvc;

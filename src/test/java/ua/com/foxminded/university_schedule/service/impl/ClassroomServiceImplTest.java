@@ -12,7 +12,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import ua.com.foxminded.university_schedule.convert.ClassroomDTOConverter;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
-import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
+import ua.com.foxminded.university_schedule.dto.form.ClassroomDtoForm;
+import ua.com.foxminded.university_schedule.exeption.DuplicateClassroomException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Classroom;
 import ua.com.foxminded.university_schedule.repository.ClassroomRepository;
@@ -37,8 +38,10 @@ class ClassroomServiceImplTest {
 
     private ClassroomDTO classroomDTO;
     private Classroom classroom;
+    private ClassroomDtoForm classroomDtoForm;
     private final int classroomId = 43;
     private final String classroomName = "K709";
+    private final int classroomFloor = 4;
 
     @BeforeEach
     void setUp() {
@@ -48,6 +51,11 @@ class ClassroomServiceImplTest {
         classroom = new Classroom();
         classroom.setName(classroomName);
         classroom.setId(classroomId);
+
+        classroomDtoForm = new ClassroomDtoForm();
+        classroomDtoForm.setId(classroomId);
+        classroomDtoForm.setName(classroomName);
+        classroomDtoForm.setFloor(classroomFloor);
     }
 
     @Test
@@ -66,7 +74,7 @@ class ClassroomServiceImplTest {
         when(mockClassroomDTOConverter.toClassroom(classroomDTO)).thenReturn(classroom);
         when(mockClassroomRepository.findByName(classroom.getName())).thenReturn(Optional.of(classroom));
 
-        EntityAlreadyExistsException exception = assertThrows(EntityAlreadyExistsException.class,
+        DuplicateClassroomException exception = assertThrows(DuplicateClassroomException.class,
                 () -> classroomServiceImpl.save(classroomDTO));
 
         assertEquals("Classroom with " + classroomName + " already exists.", exception.getMessage());
@@ -135,5 +143,48 @@ class ClassroomServiceImplTest {
         assertEquals("Classroom with ID " + classroomId + " not found.", exception.getMessage());
         verify(mockClassroomRepository).findById(classroomId);
         verify(mockClassroomRepository, never()).deleteById(classroomId);
+    }
+
+    @Test
+    void update_ShouldGetUpdateProfile_WhenIdIsExists() {
+        when(mockClassroomRepository.findById(classroomId)).thenReturn(Optional.of(classroom));
+        classroomServiceImpl.update(classroomDtoForm);
+        verify(mockClassroomRepository).findById(classroomId);
+        verify(mockClassroomRepository).save(classroom);
+    }
+
+    @Test
+    void update_ShouldGetExceptionNotFound_WhenIdNotExists() {
+        when(mockClassroomRepository.findById(classroomId)).thenReturn(Optional.empty());
+
+        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class,
+                () -> classroomServiceImpl.update(classroomDtoForm));
+        assertEquals("Classroom with ID 43 not found.", exception.getMessage());
+        verify(mockClassroomRepository, never()).save(classroom);
+    }
+
+    @Test
+    void saveNewClassroom_ShouldGetSavedNewClassroom_WhenIdIsNotExists() {
+        Classroom savedClassroom = new Classroom();
+        savedClassroom.setName("N123");
+        savedClassroom.setFloor(2);
+
+        ClassroomDtoForm newClassroom = new ClassroomDtoForm();
+        newClassroom.setName("N123");
+        newClassroom.setFloor(2);
+        when(mockClassroomRepository.findByName(newClassroom.getName())).thenReturn(Optional.empty());
+        classroomServiceImpl.saveNewClassroom(newClassroom);
+        verify(mockClassroomRepository).findByName(newClassroom.getName());
+        verify(mockClassroomRepository).save(savedClassroom);
+    }
+
+    @Test
+    void saveNewClassroom_ShouldGetExceptionEntityExists_WhenIdExists() {
+        when(mockClassroomRepository.findByName(classroomName)).thenReturn(Optional.of(classroom));
+
+        DuplicateClassroomException exception = assertThrows(DuplicateClassroomException.class,
+                () -> classroomServiceImpl.saveNewClassroom(classroomDtoForm));
+        assertEquals("Classroom with K709 already exists.", exception.getMessage());
+        verify(mockClassroomRepository, never()).save(classroom);
     }
 }

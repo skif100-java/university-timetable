@@ -8,7 +8,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.ClassroomDTOConverter;
 import ua.com.foxminded.university_schedule.dto.ClassroomDTO;
-import ua.com.foxminded.university_schedule.exeption.EntityAlreadyExistsException;
+import ua.com.foxminded.university_schedule.dto.form.ClassroomDtoForm;
+import ua.com.foxminded.university_schedule.exeption.DuplicateClassroomException;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.model.Classroom;
 import ua.com.foxminded.university_schedule.repository.ClassroomRepository;
@@ -31,9 +32,30 @@ public class ClassroomServiceImpl implements ClassroomService {
     @Transactional
     public void save(ClassroomDTO classroomDTO) {
         Classroom classroom = classroomDTOConverter.toClassroom(classroomDTO);
-        checkIfExists(classroom);
+        checkIfExists(classroom.getName());
         classroomRepository.save(classroom);
         LOGGER.info("Saved classroom {}", classroom.getName());
+    }
+
+    @Transactional
+    @Override
+    public void saveNewClassroom(ClassroomDtoForm classroomDtoForm) {
+        checkIfExists(classroomDtoForm.getName());
+        Classroom classroom = new Classroom();
+        classroom.setName(classroomDtoForm.getName());
+        classroom.setFloor(classroomDtoForm.getFloor());
+        classroomRepository.save(classroom);
+        LOGGER.info("Saved new classroom {}", classroom.getName());
+    }
+
+    @Transactional
+    @Override
+    public void update(ClassroomDtoForm classroomDtoForm) {
+        Classroom classroom = findByIdOrThrow(classroomDtoForm.getId());
+        classroom.setName(classroomDtoForm.getName());
+        classroom.setFloor(classroomDtoForm.getFloor());
+        classroomRepository.save(classroom);
+        LOGGER.info("Updated classroom {}", classroom.getName());
     }
 
     @Override
@@ -64,9 +86,9 @@ public class ClassroomServiceImpl implements ClassroomService {
                 .orElseThrow(() -> new EntityNotFoundException("Classroom", id));
     }
 
-    private void checkIfExists(Classroom classroom) {
-       if (classroomRepository.findByName(classroom.getName()).isPresent()) {
-           throw new EntityAlreadyExistsException("Classroom", classroom.getName());
+    private void checkIfExists(String name) {
+       if (classroomRepository.findByName(name).isPresent()) {
+           throw new DuplicateClassroomException("Classroom", name);
        }
     }
 }

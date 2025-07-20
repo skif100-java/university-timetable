@@ -14,7 +14,7 @@ public class GlobalExceptionHandler {
                                         HttpServletRequest request) {
         redirectAttributes.addFlashAttribute("error", exception.getMessage());
         redirectAttributes.addAttribute("id", request.getParameter("id"));
-        return "redirect:/person/profile/change-password";
+        return "redirect:/person/change-password";
     }
 
     @ExceptionHandler({UserRegistrationException.class, EntityAlreadyExistsException.class})
@@ -36,6 +36,7 @@ public class GlobalExceptionHandler {
         redirectAttributes.addAttribute("id", request.getParameter("courseId"));
         return "redirect:/course/profile";
     }
+
     @ExceptionHandler(DuplicateGroupInCourseException.class)
     public String addedGroupToCourseException(DuplicateGroupInCourseException exception, RedirectAttributes redirectAttributes,
                                               HttpServletRequest request) {
@@ -72,5 +73,43 @@ public class GlobalExceptionHandler {
         redirectAttributes.addFlashAttribute("error", "Student not found.");
         redirectAttributes.addAttribute("id", request.getParameter("groupId"));
         return "redirect:/group/profile";
+    }
+
+    @ExceptionHandler(DuplicateStudentException.class)
+    public String studentAlreadyExists(DuplicateStudentException exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        return "redirect:/student/create";
+    }
+
+    @ExceptionHandler(DuplicateTeacherException.class)
+    public String teacherAlreadyExists(DuplicateTeacherException exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        return "redirect:/teacher/create";
+    }
+
+    @ExceptionHandler(DuplicateClassroomException.class)
+    public String classroomAlreadyExists(DuplicateClassroomException exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        return "redirect:/classroom/create";
+    }
+
+    @ExceptionHandler(DuplicateGroupInFacultyException.class)
+    public String addedGroupToFacultyException(DuplicateGroupInFacultyException exception, RedirectAttributes redirectAttributes,
+                                                HttpServletRequest request) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        redirectAttributes.addAttribute("id", request.getParameter("facultyId"));
+        return "redirect:/faculty/profile";
+    }
+
+    @ExceptionHandler(FacultyExistsException.class)
+    public String registrationFacultyException(FacultyExistsException exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        return "redirect:/faculty/create";
+    }
+
+    @ExceptionHandler(LessonExistsException.class)
+    public String registrationLessonException(LessonExistsException exception, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        return "redirect:/lesson/create";
     }
 }

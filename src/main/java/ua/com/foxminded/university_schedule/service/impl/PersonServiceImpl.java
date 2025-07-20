@@ -74,7 +74,7 @@ public class PersonServiceImpl implements PersonService {
     @Override
     public void update(Person person) {
         findByIdOrThrow(person.getId());
-        LOGGER.debug("Person saved");
+        LOGGER.debug("Person updated");
         personRepository.save(person);
     }
 
@@ -94,8 +94,7 @@ public class PersonServiceImpl implements PersonService {
     @Transactional
     @Override
     public void update(PersonDTO personDTO) {
-        Person person = personRepository.findById(personDTO.getId())
-                .orElseThrow(() -> new EntityNotFoundException(PERSON, personDTO.getId()));
+        Person person = findByIdOrThrow(personDTO.getId());
 
         person.setFirstName(personDTO.getFirstName());
         person.setLastName(personDTO.getLastName());
