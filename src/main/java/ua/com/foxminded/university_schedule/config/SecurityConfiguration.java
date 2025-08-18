@@ -60,7 +60,10 @@ public class SecurityConfiguration {
                                 "lesson/profile/edit/**"
                                 ).hasAnyAuthority(ADMIN.getAuthority(), STUFF.getAuthority())
 
-                        .requestMatchers("/teacher/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
+                        .requestMatchers(
+                                "/teacher",
+                                "/teacher/profile/**"
+                        ).hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
 
                         .requestMatchers(
                                 "/person/**",
@@ -80,6 +83,11 @@ public class SecurityConfiguration {
                                 "/student/week-schedule/**",
                                 "/student/schedule/**"
                                 ).hasAnyAuthority(STUDENT.getAuthority())
+
+                        .requestMatchers(
+                                "/teacher/day-schedule/**",
+                                "/teacher/schedule/**"
+                        ).hasAnyAuthority(TEACHER.getAuthority())
 
                         .anyRequest().authenticated())
                 .formLogin(login -> login
