@@ -13,9 +13,6 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import ua.com.foxminded.university_schedule.config.SecurityConfiguration;
 import ua.com.foxminded.university_schedule.dto.*;
 import ua.com.foxminded.university_schedule.model.enums.LessonType;
@@ -27,7 +24,6 @@ import ua.com.foxminded.university_schedule.service.StudentService;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static org.hamcrest.Matchers.hasSize;
