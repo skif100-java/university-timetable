@@ -547,4 +547,28 @@ class StudentControllerTest {
         verify(lessonService).getScheduleBetween(startOfDay, endOfDay);
         verify(lessonService).getDailySchedule(lessonsDTO);
     }
+
+    @Test
+    @WithMockUser(authorities = {"ADMIN", "STUFF", "TEACHER"})
+    void viewLessonsStudent_ShouldGetForbidden_WhenUserHasRoleStudent() throws Exception {
+        mockMvc.perform(get("/student/schedule")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ADMIN", "STUFF", "TEACHER"})
+    void viewDaySchedule_ShouldGetForbidden_WhenUserHasRoleStudent() throws Exception {
+        mockMvc.perform(get("/student/day-schedule")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ADMIN", "STUFF", "TEACHER"})
+    void viewWeekSchedule_ShouldGetForbidden_WhenUserHasRoleStudent() throws Exception {
+        mockMvc.perform(get("/student/week-schedule")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
 }
