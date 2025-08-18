@@ -193,5 +193,4 @@ public class StudentController {
     private String getDayOfWeek(DayOfWeek dayOfWeek) {
         return dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     }
-
 }
