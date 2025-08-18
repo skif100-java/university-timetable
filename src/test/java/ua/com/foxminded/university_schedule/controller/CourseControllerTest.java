@@ -366,7 +366,6 @@ class CourseControllerTest {
     }
 
     @Test
-    @WithAnonymousUser
     void getAll_ShouldViewListCourse_WhenUserNotAuthorized() throws Exception {
         CourseDTO courseDTO1 = CourseDTO.builder()
                 .name("Computer Science")

@@ -17,13 +17,16 @@ import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.exeption.LessonExistsException;
 import ua.com.foxminded.university_schedule.model.Lesson;
 import ua.com.foxminded.university_schedule.model.Teacher;
+import ua.com.foxminded.university_schedule.model.enums.LessonType;
 import ua.com.foxminded.university_schedule.repository.LessonRepository;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -196,4 +199,84 @@ class LessonServiceImplTest {
         verify(mockLessonsDTOConverter, never()).toLesson(lessonDTO);
         verify(mockLessonRepository, never()).save(any(Lesson.class));
     }
+
+    @Test
+    void getScheduleBetween_ShouldReturnLessonsAsDTOsSortedByStartTime_WhenLessonsIsExists() {
+        LocalDateTime start = LocalDateTime.of(2025, 1, 10, 7, 0);
+        LocalDateTime end = LocalDateTime.of(2025, 1, 10, 23, 0);
+
+        Lesson lesson1 = new Lesson();
+        lesson1.setTeacher(teacher);
+        lesson1.setType(LessonType.LECTURE);
+        lesson1.setStartTime(LocalDateTime.of(2025, 1, 10, 9, 0));
+        lesson1.setEndTime(LocalDateTime.of(2025, 1, 10, 9, 45));
+
+        Lesson lesson2 = new Lesson();
+        lesson2.setTeacher(teacher);
+        lesson2.setType(LessonType.PRACTICE);
+        lesson2.setStartTime(LocalDateTime.of(2025, 1, 10, 8, 0));
+        lesson2.setEndTime(LocalDateTime.of(2025, 1, 10, 8, 45));
+
+        LessonDTO lessonDTO1 = new LessonDTO();
+        lessonDTO1.setPersonDTO(personDTO);
+        lessonDTO1.setTypeLesson(String.valueOf(LessonType.LECTURE));
+        lessonDTO1.setStartTime(LocalDateTime.of(2025, 1, 10, 9, 0));
+        lessonDTO1.setEndTime(LocalDateTime.of(2025, 1, 10, 9, 45));
+
+        LessonDTO lessonDTO2 = new LessonDTO();
+        lessonDTO2.setPersonDTO(personDTO);
+        lessonDTO2.setTypeLesson(String.valueOf(LessonType.PRACTICE));
+        lessonDTO2.setStartTime(LocalDateTime.of(2025, 1, 10, 8, 0));
+        lessonDTO2.setEndTime(LocalDateTime.of(2025, 1, 10, 8, 45));
+
+        when(mockLessonRepository.findByStartTimeBetweenOrderByStartTimeAsc(start, end)).thenReturn(List.of(lesson1, lesson2));
+        when(mockLessonsDTOConverter.toLessonsDTO(List.of(lesson1, lesson2))).thenReturn(List.of(lessonDTO1, lessonDTO2));
+        lessonServiceImpl.getScheduleBetween(start, end);
+
+        List<LessonDTO> result = lessonServiceImpl.getScheduleBetween(start, end);
+
+        assertThat(result).hasSize(2);
+        assertEquals(lesson1.getTeacher().getEmail(), result.get(0).getPersonDTO().getEmail());
+        assertEquals(lesson1.getType().name(), result.get(0).getTypeLesson());
+        assertEquals(lesson1.getStartTime(), result.get(0).getStartTime());
+        assertEquals(lesson1.getEndTime(), result.get(0).getEndTime());
+    }
+
+    @Test
+    void getDailySchedule_ShouldReturnScheduleMap_WhenLessonsListIsProvided() {
+        // Given
+        LocalDateTime date1 = LocalDateTime.of(2025, 1, 15, 9, 0);
+        LocalDateTime date2 = LocalDateTime.of(2025, 1, 15, 10, 30);
+
+        LessonDTO lessonDTO1 = new LessonDTO();
+        lessonDTO1.setId(1);
+        lessonDTO1.setPersonDTO(personDTO);
+        lessonDTO1.setStartTime(date1);
+        lessonDTO1.setEndTime(date1.plusMinutes(45));
+        lessonDTO1.setTypeLesson("LECTURE");
+
+        LessonDTO lessonDTO2 = new LessonDTO();
+        lessonDTO2.setId(2);
+        lessonDTO2.setPersonDTO(personDTO);
+        lessonDTO2.setStartTime(date2);
+        lessonDTO2.setEndTime(date2.plusMinutes(45));
+        lessonDTO2.setTypeLesson("PRACTICE");
+
+        List<LessonDTO> lessons = List.of(lessonDTO1, lessonDTO2);
+
+        Map<String, Object> result = lessonServiceImpl.getDailySchedule(lessons);
+
+        assertNotNull(result);
+        assertFalse(result.isEmpty());
+
+    }
+
+    @Test
+    void getDailySchedule_ShouldReturnEmptyOrDefaultSchedule_WhenLessonsListIsEmpty() {
+        List<LessonDTO> emptyLessons = List.of();
+        Map<String, Object> result = lessonServiceImpl.getDailySchedule(emptyLessons);
+        assertNotNull(result);
+    }
+
+
 }

@@ -75,6 +75,12 @@ public class SecurityConfiguration {
                                 "/lesson/profile/**"
                         ).hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority(), STUFF.getAuthority())
 
+                        .requestMatchers(
+                                "/student/day-schedule/**",
+                                "/student/week-schedule/**",
+                                "/student/schedule/**"
+                                ).hasAnyAuthority(STUDENT.getAuthority())
+
                         .anyRequest().authenticated())
                 .formLogin(login -> login
                         .loginPage(PATH_LOGIN)

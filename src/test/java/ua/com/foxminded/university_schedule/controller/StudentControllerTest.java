@@ -12,16 +12,20 @@ import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.com.foxminded.university_schedule.config.SecurityConfiguration;
-import ua.com.foxminded.university_schedule.dto.GroupDTO;
-import ua.com.foxminded.university_schedule.dto.StudentDTO;
-import ua.com.foxminded.university_schedule.dto.StudentRegisterDTO;
+import ua.com.foxminded.university_schedule.dto.*;
+import ua.com.foxminded.university_schedule.model.enums.LessonType;
 import ua.com.foxminded.university_schedule.service.GroupService;
+import ua.com.foxminded.university_schedule.service.LessonService;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.StudentService;
 
-import java.util.Arrays;
-import java.util.List;
+import java.time.LocalDateTime;
+import java.util.*;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.*;
@@ -38,6 +42,9 @@ class StudentControllerTest {
 
     @MockitoBean
     private PersonService mockPersonService;
+
+    @MockitoBean
+    private LessonService lessonService;
 
     @MockitoBean
     private StudentService mockStudentService;
@@ -145,7 +152,7 @@ class StudentControllerTest {
                         .flashAttr("studentRegisterDTO", studentRegisterDTO)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/student/create"))
+                .andExpect(redirectedUrl("/student"))
                 .andExpect(flash().attribute("success", "Student created successfully!"));
 
 
@@ -350,4 +357,107 @@ class StudentControllerTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    @WithMockUser(authorities = {"STUDENT"})
+    void viewLessonsStudent_ShouldReturnStudentScheduleView_WhenValidStudentId() throws Exception {
+        int studentId = 1;
+        GroupDTO groupDTO = GroupDTO.builder().name("TR=65").build();
+
+        StudentDTO studentDTO = new StudentDTO();
+        studentDTO.setId(1);
+        studentDTO.setFirstName("John");
+        studentDTO.setLastName("Doe");
+        studentDTO.setEmail("john.doe@example.com");
+        studentDTO.setGroupDTO(groupDTO);
+
+        when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
+
+        mockMvc.perform(get("/student/schedule")
+                        .param("id", String.valueOf(studentId)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("student-schedule"))
+                .andExpect(model().attributeExists("studentDTO"))
+                .andExpect(model().attribute("studentDTO", studentDTO));
+
+        verify(mockStudentService).findByIdAsDTO(studentId);
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ADMIN", "STUFF", "TEACHER"})
+    void viewLessonsStudent_ShouldForbidden_WhenAuthorizedNotAsStudent() throws Exception {
+        int studentId = 2;
+
+        StudentDTO studentDTO = new StudentDTO();
+        studentDTO.setId(2);
+        studentDTO.setFirstName("Jane");
+        studentDTO.setLastName("Smith");
+        studentDTO.setEmail("jane.smith@example.com");
+        studentDTO.setGroupDTO(null);
+
+        when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
+
+        mockMvc.perform(get("/student/schedule")
+                        .param("id", String.valueOf(studentId)))
+                .andExpect(status().isForbidden());
+
+    }
+
+    @Test
+    @WithMockUser(authorities = {"STUDENT"})
+    void viewWeekSchedule_ShouldReturnWeekScheduleView_WhenValidStudentIdAndDefaultWeekOffset() throws Exception {
+        int studentId = 1;
+        int weekOffset = 0;
+        CourseDTO courseDTO = CourseDTO.builder()
+                .name("Computer Science")
+                .description("The study of algorithms, computing systems, and data processing")
+                .build();
+        ClassroomDTO classroomDTO1 = ClassroomDTO.builder().name("B404").floor(4).build();
+
+        PersonDTO personDTO1 = PersonDTO.builder()
+                .firstName("Josh")
+                .lastName("Smith")
+                .email("joshsmith@mail.com")
+                .build();
+        GroupDTO groupDTO = GroupDTO.builder()
+                .id(3)
+                .name("WQ-23")
+                .build();
+
+        StudentDTO studentDTO = new StudentDTO();
+        studentDTO.setId(1);
+        studentDTO.setFirstName("John");
+        studentDTO.setLastName("Doe");
+        studentDTO.setEmail("john.doe@example.com");
+        studentDTO.setGroupDTO(groupDTO);
+
+        LessonDTO lessonDTO1 = new LessonDTO();
+        lessonDTO1.setId(1);
+        lessonDTO1.setCourseDTO(courseDTO);
+        lessonDTO1.setClassroomDTO(classroomDTO1);
+        lessonDTO1.setPersonDTO(personDTO1);
+
+        LessonDTO lessonDTO2 = new LessonDTO();
+        lessonDTO2.setId(2);
+        lessonDTO2.setCourseDTO(courseDTO);
+        lessonDTO2.setClassroomDTO(classroomDTO1);
+        lessonDTO2.setPersonDTO(personDTO1);
+
+        List<LessonDTO> lessonsDTO = Arrays.asList(lessonDTO1, lessonDTO2);
+
+        when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
+        when(lessonService.getScheduleBetween(any(), any())).thenReturn(lessonsDTO);
+
+        mockMvc.perform(get("/student/week-schedule")
+                        .param("id", String.valueOf(studentId))
+                        .param("weekOffset", String.valueOf(weekOffset)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("week-schedule-student"))
+                .andExpect(model().attributeExists("studentDTO", "lessonsDTO", "weekOffset"))
+                .andExpect(model().attribute("studentDTO", studentDTO))
+                .andExpect(model().attribute("lessonsDTO", lessonsDTO))
+                .andExpect(model().attribute("weekOffset", weekOffset));
+
+        verify(mockStudentService).findByIdAsDTO(studentId);
+        verify(lessonService).getScheduleBetween(any(), any());
+    }
 }

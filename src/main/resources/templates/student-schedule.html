@@ -46,6 +46,9 @@
 
     <div class="mb-4 d-flex gap-2">
         <a th:href="@{/student/profile(id=${studentDTO.id})}" class="btn btn-secondary">Cancel</a>
+        <a th:href="@{/student/week-schedule(id=${studentDTO.id})}" class="btn btn-secondary">Week Lessons</a>
+        <a th:href="@{/student/day-schedule(id=${studentDTO.id})}" class="btn btn-primary">View Daily Schedule</a>
+
     </div>
 </div>
 </body>

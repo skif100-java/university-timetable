@@ -33,7 +33,8 @@
 
             <div sec:authorize="hasAuthority('STUDENT')" class="navbar-text text-light me-3">
                 <span th:unless="${currentUser != null}">User</span>
-            <a th:href="@{/student/schedule(id=${currentUser.id})}" class="btn btn-outline-light">My Schedule</a>
+            <a th:if="${currentUser != mull}"
+                    th:href="@{/student/schedule(id=${currentUser.id})}" class="btn btn-outline-light">My Schedule</a>
             </div>
 
             <a sec:authorize="hasAuthority('TEACHER')" th:href="@{/teacher/teacher-schedule}" class="btn btn-outline-light">My Schedule</a>

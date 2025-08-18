@@ -61,7 +61,7 @@
            th:href="@{'/lesson/profile/edit' (id=${lessonDetails.id})}" class="btn btn-secondary">Edit</a>
 
         <a sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')"
-           th:href="@{'/lesson/create' (id=${lessonDetails.id})}" class="btn btn-secondary">Add New Lesson</a>
+           th:href="@{'/lesson/create'}" class="btn btn-secondary">Add New Lesson</a>
 
         <div sec:authorize="hasAuthority('ADMIN') or hasAuthority('STUFF')">
             <form th:action="@{/lesson/profile/delete(id=${lessonDetails.id})}" method="post" class="mt-2">

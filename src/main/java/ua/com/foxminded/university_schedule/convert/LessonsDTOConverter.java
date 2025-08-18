@@ -5,6 +5,8 @@ import org.mapstruct.Mapping;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.model.Lesson;
 
+import java.util.List;
+
 @Mapper(componentModel = "spring")
 public interface LessonsDTOConverter {
 
@@ -21,4 +23,6 @@ public interface LessonsDTOConverter {
     @Mapping(source = "groupsDTO", target = "groups")
     @Mapping(source = "courseDTO", target = "course")
     Lesson toLesson(LessonDTO lessonDTO);
+
+    List<LessonDTO> toLessonsDTO(List<Lesson> lessons);
 }
