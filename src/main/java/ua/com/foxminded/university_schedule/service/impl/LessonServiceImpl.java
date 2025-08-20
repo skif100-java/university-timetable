@@ -7,7 +7,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.LessonsDTOConverter;
+import ua.com.foxminded.university_schedule.dto.DailyScheduleDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
+import ua.com.foxminded.university_schedule.dto.LessonSlotDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.exeption.LessonExistsException;
 import ua.com.foxminded.university_schedule.model.Lesson;
@@ -16,34 +18,42 @@ import ua.com.foxminded.university_schedule.repository.LessonRepository;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 import ua.com.foxminded.university_schedule.service.LessonService;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.format.TextStyle;
+import java.util.*;
+import java.util.function.Predicate;
 
 @Service
 public class LessonServiceImpl implements LessonService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(LessonServiceImpl.class);
-    private static final int TIME_TOLERANCE_MINUTES = 5;
 
-
-    private static final Map<Integer, String> LESSON_SCHEDULE = Map.of(
-            1, "08:00-08:45",
-            2, "09:00-09:45",
-            3, "10:05-10:50",
-            4, "11:10-11:55",
-            5, "12:10-12:55",
-            6, "13:10-13:55"
+    private static final List<LocalTime> LESSON_START_TIME = List.of(
+            LocalTime.of(8,0),
+            LocalTime.of(9,0),
+            LocalTime.of(10,5),
+            LocalTime.of(11,10),
+            LocalTime.of(12,10),
+            LocalTime.of(13,10)
     );
-    private static final Map<Integer, String> BREAK_SCHEDULE = Map.of(
-            1, "15 minutes",
-            2, "20 minutes",
-            3, "20 minutes",
-            4, "15 minutes",
-            5, "15 minutes"
+
+    private static final List<LocalTime> LESSON_END_TIME = List.of(
+            LocalTime.of(8,45),
+            LocalTime.of(9,45),
+            LocalTime.of(10,50),
+            LocalTime.of(11,55),
+            LocalTime.of(12,55),
+            LocalTime.of(13,55)
+    );
+    private static final List<String> BREAK_SCHEDULE = List.of(
+            "15 minutes",
+            "20 minutes",
+            "20 minutes",
+            "15 minutes",
+            "15 minutes"
     );
 
     private final LessonRepository lessonRepository;
@@ -99,15 +109,65 @@ public class LessonServiceImpl implements LessonService {
     }
 
     @Override
-    public List<LessonDTO> getScheduleBetween(LocalDateTime startDataTime, LocalDateTime endDataTime) {
-        List<Lesson> lessons = lessonRepository.findByStartTimeBetweenOrderByStartTimeAsc(startDataTime, endDataTime);
-        return lessonsDTOConverter.toLessonsDTO(lessons);
+    public List<LessonDTO> findLessonsForWeek(int weekOffset, int groupId) {
+        LocalDate monday = LocalDate.now()
+                .with(DayOfWeek.MONDAY)
+                .plusWeeks(weekOffset);
+        LocalDate sanday = monday.plusDays(6);
+
+        LocalDateTime startOfMonday =  monday.atStartOfDay();
+        LocalDateTime endOfSunday =  sanday.atTime(LocalTime.MAX);
+
+        Predicate<LessonDTO> byGroup = lesson -> belongsToGroup(lesson, groupId);
+        return filterLessons(findLessonsBetween(startOfMonday, endOfSunday), byGroup);
+    }
+
+    private List<LessonDTO> filterLessons(List<LessonDTO> lessons, Predicate<LessonDTO> predicate) {
+        return lessons.stream().filter(predicate).toList();
+    }
+
+    private boolean belongsToGroup(LessonDTO lesson, int groupId) {
+        return lesson.getGroupsDTO().stream().anyMatch(g -> g.getId() == groupId);
     }
 
     @Override
-    public Map<String, Object> getDailySchedule(List<LessonDTO> createDailySchedule) {
-        return createDailySchedule(createDailySchedule);
+    public DailyScheduleDTO getScheduleForGroup(String date, int groupId) {
+        return getDailySchedule(date, findLessonsForGroup(date, groupId));
+    }
 
+    @Override
+    public DailyScheduleDTO getScheduleForTeacher(String date, int teacherId) {
+        return getDailySchedule(date, findLessonsForTeacher(date, teacherId));
+    }
+
+    private DailyScheduleDTO getDailySchedule(String date, List<LessonDTO> lessons) {
+        LocalDate targetDate = resolvedDate(date);
+        List<LessonSlotDTO> dailySchedule = createDailySchedule(lessons);
+
+        return DailyScheduleDTO.builder()
+                .date(targetDate)
+                .dayOfWeek(getDayOfWeek(targetDate.getDayOfWeek()))
+                .slots(dailySchedule)
+                .build();
+    }
+
+    private List<LessonDTO> findLessonsBetween(LocalDateTime startTime, LocalDateTime endTime) {
+        List<Lesson> lessons = lessonRepository.findByStartTimeBetweenOrderByStartTimeAsc(startTime, endTime);
+        return lessonsDTOConverter.toLessonsDTO(lessons);
+    }
+
+    private List<LessonDTO> findLessonsForGroup(String date, int groupId) {
+        LocalDateTime startTime = resolvedDate(date).atStartOfDay();
+        LocalDateTime endTime = resolvedDate(date).atTime(LocalTime.MAX);
+        return lessonsDTOConverter.toLessonsDTO(
+                lessonRepository.findLessonsForGroupBetween(groupId,startTime, endTime));
+    }
+
+    private List<LessonDTO> findLessonsForTeacher(String date, int teacherId) {
+        LocalDateTime startTime = resolvedDate(date).atStartOfDay();
+        LocalDateTime endTime = resolvedDate(date).atTime(LocalTime.MAX);
+        return lessonsDTOConverter.toLessonsDTO(
+                lessonRepository.findLessonsForTeacherBetween(teacherId, startTime, endTime));
     }
 
     private Lesson findByIdOrThrow(int id) {
@@ -127,40 +187,47 @@ public class LessonServiceImpl implements LessonService {
         }
     }
 
-    private Map<String, Object> createDailySchedule(List<LessonDTO> lessons) {
-        Map<String, Object> schedule = new LinkedHashMap<>();
+    private List<LessonSlotDTO> createDailySchedule(List<LessonDTO> lessons) {
+        List<LessonSlotDTO> schedule = new ArrayList<>();
 
-        for (int num = 1; num <= 6; num++) {
-            LessonDTO lesson = findLessonByTime(lessons, num);
+        for (int num = 1; num <= LESSON_END_TIME.size(); num++) {
+            int index = num - 1;
+            LessonDTO lesson = findLessonByTime(lessons, index);
 
-            Map<String, Object> period = new HashMap<>();
-            period.put("number", num);
-            period.put("time", LESSON_SCHEDULE.get(num));
-            period.put("hasLesson", lesson != null);
-            period.put("lesson", lesson);
-            period.put("breakDuration", num < 6 ? BREAK_SCHEDULE.get(num) : null);
+           LessonSlotDTO slot = LessonSlotDTO.builder()
+                   .number(num)
+                   .startTime(LESSON_START_TIME.get(index))
+                   .endTime(LESSON_END_TIME.get(index))
+                   .hasLesson(lesson != null)
+                   .lesson(lesson)
+                   .breakDuration(index < BREAK_SCHEDULE.size() ? BREAK_SCHEDULE.get(index) : null)
+                   .build();
 
-            schedule.put("lesson" + num, period);
+            schedule.add(slot);
         }
         return schedule;
     }
 
     private LessonDTO findLessonByTime(List<LessonDTO> lessons, int lessonNumber) {
-        String timeSlot = LESSON_SCHEDULE.get(lessonNumber);
-        String[] times = timeSlot.split("-");
+        LocalTime startTime = LESSON_START_TIME.get(lessonNumber);
+        LocalTime endTime = LESSON_END_TIME.get(lessonNumber);
 
-        LocalTime startTime = LocalTime.parse(times[0]);
-        LocalTime endTime = LocalTime.parse(times[1]);
 
         return lessons.stream()
-                .filter(lesson -> isWithinTolerance(lesson.getStartTime().toLocalTime(), startTime) &&
-                                          isWithinTolerance(lesson.getEndTime().toLocalTime(), endTime))
+                .filter(lesson -> lesson.getStartTime().toLocalTime().equals(startTime) &&
+                                          lesson.getEndTime().toLocalTime().equals(endTime))
                 .findFirst()
                 .orElse(null);
     }
 
-    private boolean isWithinTolerance(LocalTime actual, LocalTime expected) {
-        return !actual.isBefore(expected.minusMinutes(TIME_TOLERANCE_MINUTES)) &&
-                !actual.isAfter(expected.plusMinutes(TIME_TOLERANCE_MINUTES));
+    private LocalDate resolvedDate(String date) {
+        return Optional.ofNullable(date)
+                .filter(s -> !s.isEmpty())
+                .map(LocalDate::parse)
+                .orElse(LocalDate.now());
+    }
+
+    private String getDayOfWeek(DayOfWeek dayOfWeek) {
+        return dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     }
 }

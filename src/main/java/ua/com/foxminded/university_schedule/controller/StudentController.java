@@ -9,18 +9,12 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import ua.com.foxminded.university_schedule.dto.GroupDTO;
-import ua.com.foxminded.university_schedule.dto.LessonDTO;
-import ua.com.foxminded.university_schedule.dto.StudentDTO;
-import ua.com.foxminded.university_schedule.dto.StudentRegisterDTO;
+import ua.com.foxminded.university_schedule.dto.*;
 import ua.com.foxminded.university_schedule.dto.form.GroupStudentForm;
 import ua.com.foxminded.university_schedule.service.GroupService;
 import ua.com.foxminded.university_schedule.service.LessonService;
 import ua.com.foxminded.university_schedule.service.StudentService;
 
-import java.time.*;
-import java.time.format.DateTimeFormatter;
-import java.time.format.TextStyle;
 import java.util.*;
 
 @Controller
@@ -148,16 +142,8 @@ public class StudentController {
     public String viewWeekSchedule(Model model, int id,
                                    @RequestParam(defaultValue = "0") int weekOffset) {
         StudentDTO studentDTO = studentService.findByIdAsDTO(id);
+        List<LessonDTO> lessonsDTO = lessonService.findLessonsForWeek(weekOffset, studentDTO.getGroupDTO().getId());
 
-        LocalDate monday = LocalDate.now()
-                .with(DayOfWeek.MONDAY)
-                .plusWeeks(weekOffset);
-        LocalDate sanday = monday.plusDays(6);
-       
-        LocalDateTime startOfMonday =  monday.atStartOfDay();
-        LocalDateTime endOfSunday =  sanday.atTime(LocalTime.MAX);
-
-        List<LessonDTO> lessonsDTO = lessonService.getScheduleBetween(startOfMonday, endOfSunday);
         model.addAttribute("studentDTO", studentDTO);
         model.addAttribute("lessonsDTO", lessonsDTO);
         model.addAttribute("weekOffset", weekOffset);
@@ -169,28 +155,11 @@ public class StudentController {
     public String viewDaySchedule(Model model, int id,
                                   @RequestParam(required = false) String date) {
         StudentDTO studentDTO = studentService.findByIdAsDTO(id);
-
-        LocalDate targetDate = Optional.ofNullable(date)
-                .filter(s -> !s.isEmpty())
-                .map(LocalDate::parse)
-                .orElse(LocalDate.now());
-
-        LocalDateTime startOfDay = targetDate.atStartOfDay();
-        LocalDateTime endOfDay = targetDate.atTime(LocalTime.MAX);
-
-        List<LessonDTO> lessonsDTO = lessonService.getScheduleBetween(startOfDay, endOfDay);
-        Map<String, Object> dailySchedule = lessonService.getDailySchedule(lessonsDTO);
+        DailyScheduleDTO dailySchedule = lessonService.getScheduleForGroup(date, studentDTO.getGroupDTO().getId());
 
         model.addAttribute("studentDTO", studentDTO);
         model.addAttribute("dailySchedule", dailySchedule);
-        model.addAttribute("currentDate", targetDate);
-        model.addAttribute("formattedDate",targetDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")));
-        model.addAttribute("dayOfWeek", getDayOfWeek(targetDate.getDayOfWeek()));
 
         return "day-schedule-student";
-    }
-
-    private String getDayOfWeek(DayOfWeek dayOfWeek) {
-        return dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     }
 }

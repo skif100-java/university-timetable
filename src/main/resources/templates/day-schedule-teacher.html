@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk" xmlns:th="https://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<html lang="uk" xmlns:th="https://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Daily Schedule</title>
@@ -16,7 +16,7 @@
     </div>
 
     <div class="text-center mb-4">
-        <h3 class="text-primary" th:text="${dayOfWeek} + ', ' + ${formattedDate}">Day of Week, Date</h3>
+        <h3 class="text-primary" th:text="${dailySchedule.dayOfWeek} + ', ' + ${#temporals.format(dailySchedule.date, 'yyyy-MM-dd')}">Day of Week, Date</h3>
         <h4 th:text="|${teacherDTO.firstName} ${teacherDTO.lastName}|">Teacher</h4>
     </div>
 
@@ -25,61 +25,67 @@
             <input type="hidden" name="id" th:value="${teacherDTO.id}">
             <div class="input-group">
                 <input type="date" class="form-control" name="date"
-                       th:value="${currentDate}" id="dateInput">
+                       th:value="${dailySchedule.date}" id="dateInput">
                 <button type="submit" class="btn btn-primary">View</button>
             </div>
         </form>
     </div>
 
     <div class="navigation-buttons">
-        <a th:href="@{/teacher/day-schedule(id=${teacherDTO.id}, date=${currentDate.minusDays(1)})}"
+        <a th:href="@{/teacher/day-schedule(id=${teacherDTO.id}, date=${dailySchedule.date.minusDays(1)})}"
            class="btn btn-outline-secondary me-2">← Previous day</a>
         <a th:href="@{/teacher/day-schedule(id=${teacherDTO.id})}"
            class="btn btn-outline-primary me-2">Current day</a>
-        <a th:href="@{/teacher/day-schedule(id=${teacherDTO.id}, date=${currentDate.plusDays(1)})}"
+        <a th:href="@{/teacher/day-schedule(id=${teacherDTO.id}, date=${dailySchedule.date.plusDays(1)})}"
            class="btn btn-outline-secondary">Next day →</a>
     </div>
 
     <div class="schedule-container">
-        <div th:each="period : ${dailySchedule}" class="mb-3">
-            <div th:with="lessonData=${period.value}">
+        <div th:each="slot : ${dailySchedule.slots}" class="mb-3">
 
-                <div class="card lesson-card" th:classappend="${lessonData.hasLesson} ? '' : 'empty-lesson'">
+                <div class="card lesson-card" th:classappend="${slot.hasLesson} ? '' : 'empty-lesson'">
                     <div class="card-body">
                         <div class="row align-items-center">
 
                             <div class="col-md-2">
-                                <div class="lesson-number" th:text="${lessonData.number} + ' pair'">1 pair</div>
-                                <div class="lesson-time" th:text="${lessonData.time}">08:00-08:45</div>
+                                <div class="lesson-number" th:text="${slot.number} + ' pair'">1 pair</div>
+                                <div class="lesson-time" th:text="|${slot.startTime} - ${slot.endTime}|">08:00-08:45</div>
                             </div>
 
                             <div class="col-md-10">
-                                <div th:if="${lessonData.hasLesson}">
+                                <div th:if="${slot.hasLesson}">
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <h5 class="card-title mb-1" th:text="${lessonData.lesson.courseDTO.name}">Course name</h5>
+                                            <h5 class="card-title mb-1" th:text="${slot.lesson.courseDTO.name}">Course name</h5>
                                             <p class="card-text mb-1">
-                                                <strong>Тип:</strong> <span th:text="${lessonData.lesson.typeLesson}">Type</span>
+                                                <strong>Тип:</strong> <span th:text="${slot.lesson.typeLesson}">Type</span>
                                             </p>
-<!--                                            <p class="card-text mb-1">-->
-<!--                                                <strong>Teacher:</strong>-->
-<!--                                                <span th:text="|${lessonData.lesson.personDTO.firstName} ${lessonData.lesson.personDTO.lastName}|">Teacher Name</span>-->
-<!--                                            </p>-->
                                         </div>
+
+                                        <div class="col-md-12">
+                                            <p class="card-text mb-1">
+                                                <strong>Groups:</strong>
+                                            <ul>
+                                                <li th:each="group : ${slot.lesson.groupsDTO}"
+                                                    th:text="${group.name}"></li>
+                                            </ul>
+                                            </p>
+                                        </div>
+
                                         <div class="col-md-6">
                                             <p class="card-text mb-1">
-                                                <strong>Classroom:</strong> <span th:text="${lessonData.lesson.classroomDTO.name}"></span>
+                                                <strong>Classroom:</strong> <span th:text="${slot.lesson.classroomDTO.name}"></span>
                                             </p>
                                             <p class="card-text mb-1">
                                                 <strong>Time:</strong>
-                                                <span th:text="${#temporals.format(lessonData.lesson.startTime, 'HH:mm')}">08:00</span>
+                                                <span th:text="${#temporals.format(slot.lesson.startTime, 'HH:mm')}">08:00</span>
                                                 -
-                                                <span th:text="${#temporals.format(lessonData.lesson.endTime, 'HH:mm')}">08:45</span>
+                                                <span th:text="${#temporals.format(slot.lesson.endTime, 'HH:mm')}">08:45</span>
                                             </p>
                                         </div>
                                     </div>
                                 </div>
-                                <div th:unless="${lessonData.hasLesson}">
+                                <div th:unless="${slot.hasLesson}">
                                     <h5 class="card-title text-muted mb-0">Free Time</h5>
                                     <p class="card-text text-muted">There is no lessons</p>
                                 </div>
@@ -88,7 +94,7 @@
                     </div>
                 </div>
 
-                <div th:if="${lessonData.breakDuration}" class="mt-2 mb-2">
+                <div th:if="${slot.breakDuration}" class="mt-2 mb-2">
                     <div class="card break-indicator">
                         <div class="card-body py-2">
                             <div class="row align-items-center">
@@ -96,14 +102,13 @@
                                     <small class="break-time">Break</small>
                                 </div>
                                 <div class="col-md-10">
-                                    <small class="break-time" th:text="${lessonData.breakDuration}">15 minutes</small>
+                                    <small class="break-time" th:text="${slot.breakDuration}">15 minutes</small>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
     </div>
 
     <div class="text-center mt-4 mb-4">

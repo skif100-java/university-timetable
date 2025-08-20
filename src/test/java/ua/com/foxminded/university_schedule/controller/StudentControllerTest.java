@@ -23,7 +23,6 @@ import ua.com.foxminded.university_schedule.service.StudentService;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.*;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -47,6 +46,9 @@ class StudentControllerTest {
 
     @MockitoBean
     private StudentService mockStudentService;
+
+    @MockitoBean
+    private DailyScheduleDTO dailyScheduleDTO;
 
     @MockitoBean
     private GroupService groupService;
@@ -407,71 +409,6 @@ class StudentControllerTest {
         int studentId = 1;
         int weekOffset = 0;
 
-        CourseDTO courseDTO = CourseDTO.builder()
-                .name("Computer Science")
-                .description("The study of algorithms, computing systems, and data processing")
-                .build();
-
-        ClassroomDTO classroomDTO = ClassroomDTO.builder().name("B404").floor(4).build();
-
-        PersonDTO personDTO = PersonDTO.builder()
-                .firstName("Josh")
-                .lastName("Smith")
-                .email("joshsmith@mail.com")
-                .build();
-
-        GroupDTO groupDTO = GroupDTO.builder()
-                .id(3)
-                .name("WQ-23")
-                .build();
-
-        StudentDTO studentDTO = new StudentDTO();
-        studentDTO.setId(1);
-        studentDTO.setFirstName("John");
-        studentDTO.setLastName("Doe");
-        studentDTO.setEmail("john.doe@example.com");
-        studentDTO.setGroupDTO(groupDTO);
-
-        LessonDTO lessonDTO1 = new LessonDTO();
-        lessonDTO1.setId(1);
-        lessonDTO1.setCourseDTO(courseDTO);
-        lessonDTO1.setClassroomDTO(classroomDTO);
-        lessonDTO1.setPersonDTO(personDTO);
-
-        LessonDTO lessonDTO2 = new LessonDTO();
-        lessonDTO2.setId(2);
-        lessonDTO2.setCourseDTO(courseDTO);
-        lessonDTO2.setClassroomDTO(classroomDTO);
-        lessonDTO2.setPersonDTO(personDTO);
-
-        List<LessonDTO> lessonsDTO = Arrays.asList(lessonDTO1, lessonDTO2);
-
-        when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
-        when(lessonService.getScheduleBetween(any(), any())).thenReturn(lessonsDTO);
-
-        mockMvc.perform(get("/student/week-schedule")
-                        .param("id", String.valueOf(studentId))
-                        .param("weekOffset", String.valueOf(weekOffset)))
-                .andExpect(status().isOk())
-                .andExpect(view().name("week-schedule-student"))
-                .andExpect(model().attributeExists("studentDTO", "lessonsDTO", "weekOffset"))
-                .andExpect(model().attribute("studentDTO", studentDTO))
-                .andExpect(model().attribute("lessonsDTO", lessonsDTO))
-                .andExpect(model().attribute("weekOffset", weekOffset));
-
-        verify(mockStudentService).findByIdAsDTO(studentId);
-        verify(lessonService).getScheduleBetween(any(), any());
-    }
-
-    @Test
-    @WithMockUser(authorities = {"STUDENT"})
-    void viewDaySchedule_ShouldReturnDayScheduleView_WhenValidStudentIdAndSpecificDate() throws Exception {
-        int studentId = 2;
-        LocalDate dateParam = LocalDate.of(2025, 1, 10);
-
-        LocalDateTime startOfDay = dateParam.atStartOfDay();
-        LocalDateTime endOfDay = dateParam.atTime(LocalTime.MAX);
-
         PersonDTO personDTO = PersonDTO.builder()
                 .firstName("Josh")
                 .lastName("Smith")
@@ -501,7 +438,6 @@ class StudentControllerTest {
         lessonDTO2.setCourseDTO(courseDTO);
         lessonDTO2.setClassroomDTO(classroomDTO);
 
-
         List<LessonDTO> lessonsDTO = Arrays.asList(lessonDTO1, lessonDTO2);
 
         GroupDTO groupDTO = GroupDTO.builder()
@@ -516,36 +452,62 @@ class StudentControllerTest {
         studentDTO.setEmail("jane.smith@example.com");
         studentDTO.setGroupDTO(groupDTO);
 
-        Map<String, Object> dailySchedule = new LinkedHashMap<>();
-        for (int i = 1; i <= 6; i++) {
-            Map<String, Object> period = new HashMap<>();
-            period.put("number", i);
-            period.put("time", i == 1 ? "08:00-08:45" : "09:00-09:45");
-            period.put("hasLesson", i == 1);
-            period.put("lesson", i == 1 ? lessonDTO1 : null);
-            period.put("breakDuration", i < 6 ? "15 minutes" : null);
+        when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
+        when(lessonService.findLessonsForWeek(weekOffset, groupDTO.getId())).thenReturn(lessonsDTO);
 
-            dailySchedule.put("lesson" + i, period);
-        }
+        mockMvc.perform(get("/student/week-schedule")
+                        .param("id", String.valueOf(studentId))
+                        .param("weekOffset", String.valueOf(weekOffset)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("week-schedule-student"))
+                .andExpect(model().attributeExists("studentDTO", "lessonsDTO", "weekOffset"))
+                .andExpect(model().attribute("studentDTO", studentDTO))
+                .andExpect(model().attribute("lessonsDTO", lessonsDTO))
+                .andExpect(model().attribute("weekOffset", weekOffset));
+
+        verify(mockStudentService).findByIdAsDTO(studentId);
+        verify(lessonService).findLessonsForWeek(weekOffset, groupDTO.getId());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"STUDENT"})
+    void viewDaySchedule_ShouldReturnDayScheduleView_WhenValidStudentIdAndSpecificDate() throws Exception {
+        int studentId = 2;
+        String dateParam = "2025-01-10";
+
+        GroupDTO groupDTO = GroupDTO.builder()
+                .id(10)
+                .name("TR=65")
+                .build();
+
+        StudentDTO studentDTO = StudentDTO.builder()
+                .id(studentId)
+                .firstName("Jane")
+                .lastName("Smith")
+                .email("jane.smith@example.com")
+                .groupDTO(groupDTO)
+                .build();
+
+        DailyScheduleDTO dailySchedule = DailyScheduleDTO.builder()
+                .date(LocalDate.parse(dateParam))
+                .dayOfWeek("Friday")
+                .slots(Collections.emptyList())
+                .build();
 
         when(mockStudentService.findByIdAsDTO(studentId)).thenReturn(studentDTO);
-        when(lessonService.getScheduleBetween(startOfDay, endOfDay)).thenReturn(lessonsDTO);
-        when(lessonService.getDailySchedule(lessonsDTO)).thenReturn(dailySchedule);
+        when(lessonService.getScheduleForGroup(dateParam, groupDTO.getId())).thenReturn(dailySchedule);
 
         mockMvc.perform(get("/student/day-schedule")
                         .param("id", String.valueOf(studentId))
-                        .param("date", String.valueOf(dateParam)))
+                        .param("date", dateParam))
                 .andExpect(status().isOk())
                 .andExpect(view().name("day-schedule-student"))
-                .andExpect(model().attributeExists("studentDTO", "dailySchedule", "currentDate", "formattedDate", "dayOfWeek"))
+                .andExpect(model().attributeExists("studentDTO", "dailySchedule"))
                 .andExpect(model().attribute("studentDTO", studentDTO))
-                .andExpect(model().attribute("dailySchedule", dailySchedule))
-                .andExpect(model().attribute("formattedDate", "10.01.2025"))
-                .andExpect(model().attribute("dayOfWeek", "Friday"));
+                .andExpect(model().attribute("dailySchedule", dailySchedule));
 
         verify(mockStudentService).findByIdAsDTO(studentId);
-        verify(lessonService).getScheduleBetween(startOfDay, endOfDay);
-        verify(lessonService).getDailySchedule(lessonsDTO);
+        verify(lessonService).getScheduleForGroup(dateParam, groupDTO.getId());
     }
 
     @Test

@@ -11,6 +11,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import ua.com.foxminded.university_schedule.convert.LessonsDTOConverter;
+import ua.com.foxminded.university_schedule.dto.DailyScheduleDTO;
+import ua.com.foxminded.university_schedule.dto.GroupDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 import ua.com.foxminded.university_schedule.dto.PersonDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
@@ -21,7 +23,10 @@ import ua.com.foxminded.university_schedule.model.enums.LessonType;
 import ua.com.foxminded.university_schedule.repository.LessonRepository;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -201,82 +206,127 @@ class LessonServiceImplTest {
     }
 
     @Test
-    void getScheduleBetween_ShouldReturnLessonsAsDTOsSortedByStartTime_WhenLessonsIsExists() {
-        LocalDateTime start = LocalDateTime.of(2025, 1, 10, 7, 0);
-        LocalDateTime end = LocalDateTime.of(2025, 1, 10, 23, 0);
+    void findLessonsForWeek_ShouldReturnLessonsForCurrentWeek_WhenWeekOffsetIsZero() {
+        int weekOffset = 0;
+        int groupId = 1;
 
-        Lesson lesson1 = new Lesson();
-        lesson1.setTeacher(teacher);
-        lesson1.setType(LessonType.LECTURE);
-        lesson1.setStartTime(LocalDateTime.of(2025, 1, 10, 9, 0));
-        lesson1.setEndTime(LocalDateTime.of(2025, 1, 10, 9, 45));
+        LocalDate currentMonday = LocalDate.now().with(DayOfWeek.MONDAY);
+        LocalDate currentSunday = currentMonday.plusDays(6);
+        LocalDateTime startOfMonday = currentMonday.atStartOfDay();
+        LocalDateTime endOfSunday = currentSunday.atTime(LocalTime.MAX);
 
-        Lesson lesson2 = new Lesson();
-        lesson2.setTeacher(teacher);
-        lesson2.setType(LessonType.PRACTICE);
-        lesson2.setStartTime(LocalDateTime.of(2025, 1, 10, 8, 0));
-        lesson2.setEndTime(LocalDateTime.of(2025, 1, 10, 8, 45));
+        GroupDTO groupDTO = new GroupDTO();
+        groupDTO.setId(groupId);
 
-        LessonDTO lessonDTO1 = new LessonDTO();
-        lessonDTO1.setPersonDTO(personDTO);
-        lessonDTO1.setTypeLesson(String.valueOf(LessonType.LECTURE));
-        lessonDTO1.setStartTime(LocalDateTime.of(2025, 1, 10, 9, 0));
-        lessonDTO1.setEndTime(LocalDateTime.of(2025, 1, 10, 9, 45));
+        LessonDTO lessonForGroup = new LessonDTO();
+        lessonForGroup.setId(1);
+        lessonForGroup.setStartTime(startOfMonday.plusHours(9));
+        lessonForGroup.setGroupsDTO(List.of(groupDTO));
 
-        LessonDTO lessonDTO2 = new LessonDTO();
-        lessonDTO2.setPersonDTO(personDTO);
-        lessonDTO2.setTypeLesson(String.valueOf(LessonType.PRACTICE));
-        lessonDTO2.setStartTime(LocalDateTime.of(2025, 1, 10, 8, 0));
-        lessonDTO2.setEndTime(LocalDateTime.of(2025, 1, 10, 8, 45));
+        LessonDTO lessonForOtherGroup = new LessonDTO();
+        lessonForOtherGroup.setId(2);
+        lessonForOtherGroup.setStartTime(startOfMonday.plusHours(10));
+        GroupDTO otherGroup = new GroupDTO();
+        otherGroup.setId(2);
+        lessonForOtherGroup.setGroupsDTO(List.of(otherGroup));
 
-        when(mockLessonRepository.findByStartTimeBetweenOrderByStartTimeAsc(start, end)).thenReturn(List.of(lesson1, lesson2));
-        when(mockLessonsDTOConverter.toLessonsDTO(List.of(lesson1, lesson2))).thenReturn(List.of(lessonDTO1, lessonDTO2));
-        lessonServiceImpl.getScheduleBetween(start, end);
+        List<Lesson> foundLessons = List.of(new Lesson(), new Lesson());
+        List<LessonDTO> allLessonsDTO = List.of(lessonForGroup, lessonForOtherGroup);
 
-        List<LessonDTO> result = lessonServiceImpl.getScheduleBetween(start, end);
+        when(mockLessonRepository.findByStartTimeBetweenOrderByStartTimeAsc(startOfMonday, endOfSunday))
+                .thenReturn(foundLessons);
+        when(mockLessonsDTOConverter.toLessonsDTO(foundLessons)).thenReturn(allLessonsDTO);
 
-        assertThat(result).hasSize(2);
-        assertEquals(lesson1.getTeacher().getEmail(), result.get(0).getPersonDTO().getEmail());
-        assertEquals(lesson1.getType().name(), result.get(0).getTypeLesson());
-        assertEquals(lesson1.getStartTime(), result.get(0).getStartTime());
-        assertEquals(lesson1.getEndTime(), result.get(0).getEndTime());
+        List<LessonDTO> result = lessonServiceImpl.findLessonsForWeek(weekOffset, groupId);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0)).isEqualTo(lessonForGroup);
+        assertThat(result.get(0).getGroupsDTO().get(0).getId()).isEqualTo(groupId);
+
+        verify(mockLessonRepository).findByStartTimeBetweenOrderByStartTimeAsc(startOfMonday, endOfSunday);
+        verify(mockLessonsDTOConverter).toLessonsDTO(foundLessons);
     }
 
     @Test
-    void getDailySchedule_ShouldReturnScheduleMap_WhenLessonsListIsProvided() {
-        // Given
-        LocalDateTime date1 = LocalDateTime.of(2025, 1, 15, 9, 0);
-        LocalDateTime date2 = LocalDateTime.of(2025, 1, 15, 10, 30);
+    void getScheduleForGroup_ShouldReturnDailySchedule_WhenDateAndGroupIdProvided() {
+        String date = "2024-03-15";
+        int groupId = 2;
+        LocalDate targetDate = LocalDate.parse(date);
+        LocalDateTime startOfDay = targetDate.atStartOfDay();
+        LocalDateTime endOfDay = targetDate.atTime(LocalTime.MAX);
 
-        LessonDTO lessonDTO1 = new LessonDTO();
-        lessonDTO1.setId(1);
-        lessonDTO1.setPersonDTO(personDTO);
-        lessonDTO1.setStartTime(date1);
-        lessonDTO1.setEndTime(date1.plusMinutes(45));
-        lessonDTO1.setTypeLesson("LECTURE");
+        GroupDTO groupDTO = new GroupDTO();
+        groupDTO.setId(groupId);
 
-        LessonDTO lessonDTO2 = new LessonDTO();
-        lessonDTO2.setId(2);
-        lessonDTO2.setPersonDTO(personDTO);
-        lessonDTO2.setStartTime(date2);
-        lessonDTO2.setEndTime(date2.plusMinutes(45));
-        lessonDTO2.setTypeLesson("PRACTICE");
+        LessonDTO lesson1 = new LessonDTO();
+        lesson1.setId(10);
+        lesson1.setStartTime(startOfDay.plusHours(9));
+        lesson1.setEndTime(startOfDay.plusHours(10).plusMinutes(30));
+        lesson1.setGroupsDTO(List.of(groupDTO));
 
-        List<LessonDTO> lessons = List.of(lessonDTO1, lessonDTO2);
+        LessonDTO lesson2 = new LessonDTO();
+        lesson2.setId(11);
+        lesson2.setStartTime(startOfDay.plusHours(11));
+        lesson2.setEndTime(startOfDay.plusHours(12).plusMinutes(30));
+        lesson2.setGroupsDTO(List.of(groupDTO));
 
-        Map<String, Object> result = lessonServiceImpl.getDailySchedule(lessons);
+        List<Lesson> foundLessons = List.of(new Lesson(), new Lesson());
+        List<LessonDTO> lessonsDTO = List.of(lesson1, lesson2);
+
+        when(mockLessonRepository.findLessonsForGroupBetween(groupId, startOfDay, endOfDay))
+                .thenReturn(foundLessons);
+        when(mockLessonsDTOConverter.toLessonsDTO(foundLessons)).thenReturn(lessonsDTO);
+
+        DailyScheduleDTO result = lessonServiceImpl.getScheduleForGroup(date, groupId);
 
         assertNotNull(result);
-        assertFalse(result.isEmpty());
+        assertThat(result.getDate()).isEqualTo(targetDate);
+        assertThat(result.getDayOfWeek()).isEqualTo("Friday");
+        assertNotNull(result.getSlots());
 
+        verify(mockLessonRepository).findLessonsForGroupBetween(groupId, startOfDay, endOfDay);
+        verify(mockLessonsDTOConverter).toLessonsDTO(foundLessons);
     }
 
     @Test
-    void getDailySchedule_ShouldReturnEmptyOrDefaultSchedule_WhenLessonsListIsEmpty() {
-        List<LessonDTO> emptyLessons = List.of();
-        Map<String, Object> result = lessonServiceImpl.getDailySchedule(emptyLessons);
+    void getScheduleForTeacher_ShouldReturnDailySchedule_WhenDateAndTeacherIdProvided() {
+        String date = "2024-03-20";
+        int teacherId = 5;
+        LocalDate targetDate = LocalDate.parse(date);
+        LocalDateTime startOfDay = targetDate.atStartOfDay();
+        LocalDateTime endOfDay = targetDate.atTime(LocalTime.MAX);
+
+        PersonDTO teacherDTO = new PersonDTO();
+        teacherDTO.setId(teacherId);
+        teacherDTO.setEmail("teacher@example.com");
+
+        LessonDTO lesson1 = new LessonDTO();
+        lesson1.setId(20);
+        lesson1.setStartTime(startOfDay.plusHours(8));
+        lesson1.setEndTime(startOfDay.plusHours(9).plusMinutes(30));
+        lesson1.setPersonDTO(teacherDTO);
+
+        LessonDTO lesson2 = new LessonDTO();
+        lesson2.setId(21);
+        lesson2.setStartTime(startOfDay.plusHours(10)); // 10:00
+        lesson2.setEndTime(startOfDay.plusHours(11).plusMinutes(30));
+        lesson2.setPersonDTO(teacherDTO);
+
+        List<Lesson> foundLessons = List.of(new Lesson(), new Lesson());
+        List<LessonDTO> lessonsDTO = List.of(lesson1, lesson2);
+
+        when(mockLessonRepository.findLessonsForTeacherBetween(teacherId, startOfDay, endOfDay))
+                .thenReturn(foundLessons);
+        when(mockLessonsDTOConverter.toLessonsDTO(foundLessons)).thenReturn(lessonsDTO);
+
+        DailyScheduleDTO result = lessonServiceImpl.getScheduleForTeacher(date, teacherId);
+
         assertNotNull(result);
+        assertThat(result.getDate()).isEqualTo(targetDate);
+        assertThat(result.getDayOfWeek()).isEqualTo("Wednesday");
+        assertNotNull(result.getSlots());
+
+        verify(mockLessonRepository).findLessonsForTeacherBetween(teacherId, startOfDay, endOfDay);
+        verify(mockLessonsDTOConverter).toLessonsDTO(foundLessons);
     }
-
-
 }

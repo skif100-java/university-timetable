@@ -4,11 +4,10 @@ import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import ua.com.foxminded.university_schedule.dto.DailyScheduleDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public interface LessonService {
@@ -24,7 +23,11 @@ public interface LessonService {
 
     void deleteById(int id);
 
-    List<LessonDTO> getScheduleBetween(LocalDateTime startDataTime, LocalDateTime endDataTime);
 
-    Map<String, Object> getDailySchedule(List<LessonDTO> createDailySchedule);
+    List<LessonDTO> findLessonsForWeek(int weekOffset, int groupId);
+
+    DailyScheduleDTO getScheduleForGroup(String date, int groupId);
+
+    DailyScheduleDTO getScheduleForTeacher(String date, int teacherId);
+
 }
