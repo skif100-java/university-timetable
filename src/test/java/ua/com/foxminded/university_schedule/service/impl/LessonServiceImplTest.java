@@ -19,7 +19,6 @@ import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.exeption.LessonExistsException;
 import ua.com.foxminded.university_schedule.model.Lesson;
 import ua.com.foxminded.university_schedule.model.Teacher;
-import ua.com.foxminded.university_schedule.model.enums.LessonType;
 import ua.com.foxminded.university_schedule.repository.LessonRepository;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 
@@ -28,7 +27,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
