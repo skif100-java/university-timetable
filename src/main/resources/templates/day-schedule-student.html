@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Daily Schedule</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+<body>
+<div class="container">
+
+    <div class="center-title">
+        Daily Schedule
+    </div>
+
+    <div class="text-center mb-4">
+        <h3 class="text-primary" th:text="${dailySchedule.dayOfWeek} + ', ' + ${#temporals.format(dailySchedule.date, 'yyyy-MM-dd')}">Day of Week, Date</h3>
+        <h4 th:text="|${studentDTO.firstName} ${studentDTO.lastName}|">Student</h4>
+        <p class="text-muted" th:if="${studentDTO.groupDTO}" th:text="|Group: ${studentDTO.groupDTO.name}|">Group</p>
+    </div>
+
+    <div class="date-selector">
+        <form method="get" th:action="@{/student/day-schedule}">
+            <input type="hidden" name="id" th:value="${studentDTO.id}">
+            <div class="input-group">
+                <input type="date" class="form-control" name="date"
+                       th:value="${dailySchedule.date}" id="dateInput">
+                <button type="submit" class="btn btn-primary">View</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="navigation-buttons">
+        <a th:href="@{/student/day-schedule(id=${studentDTO.id}, date=${dailySchedule.date.minusDays(1)})}"
+           class="btn btn-outline-secondary me-2">← Previous day</a>
+        <a th:href="@{/student/day-schedule(id=${studentDTO.id})}"
+           class="btn btn-outline-primary me-2">Current day</a>
+        <a th:href="@{/student/day-schedule(id=${studentDTO.id}, date=${dailySchedule.date.plusDays(1)})}"
+           class="btn btn-outline-secondary">Next day →</a>
+    </div>
+
+    <div class="schedule-container">
+        <div th:each="slot : ${dailySchedule.slots}" class="mb-3">
+
+                <div class="card lesson-card" th:classappend="${slot.hasLesson} ? '' : 'empty-lesson'">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+
+                            <div class="col-md-2">
+                                <div class="lesson-number" th:text="${slot.number} + ' pair'">1 pair</div>
+                                <div class="lesson-time" th:text="|${slot.startTime} - ${slot.endTime}|">08:00-08:45</div>
+                            </div>
+
+                            <div class="col-md-10">
+                                <div th:if="${slot.hasLesson}">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h5 class="card-title mb-1" th:text="${slot.lesson.courseDTO.name}">Course name</h5>
+                                            <p class="card-text mb-1">
+                                                <strong>Тип:</strong> <span th:text="${slot.lesson.typeLesson}">Type</span>
+                                            </p>
+                                            <p class="card-text mb-1">
+                                                <strong>Teacher:</strong>
+                                                <span th:text="|${slot.lesson.personDTO.firstName} ${slot.lesson.personDTO.lastName}|">Teacher Name</span>
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="card-text mb-1">
+                                                <strong>Classroom:</strong> <span th:text="${slot.lesson.classroomDTO.name}"></span>
+                                            </p>
+                                            <p class="card-text mb-1">
+                                                <strong>Time:</strong>
+                                                <span th:text="${#temporals.format(slot.lesson.startTime, 'HH:mm')}">08:00</span>
+                                                -
+                                                <span th:text="${#temporals.format(slot.lesson.endTime, 'HH:mm')}">08:45</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div th:unless="${slot.hasLesson}">
+                                    <h5 class="card-title text-muted mb-0">Free Time</h5>
+                                    <p class="card-text text-muted">There is no lessons</p>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+
+                <div th:if="${slot.breakDuration}" class="mt-2 mb-2">
+                    <div class="card break-indicator">
+                        <div class="card-body py-2">
+                            <div class="row align-items-center">
+                                <div class="col-md-2">
+                                    <small class="break-time">Break</small>
+                                </div>
+                                <div class="col-md-10">
+                                    <small class="break-time" th:text="${slot.breakDuration.toMinutes()} + ' minutes'">15 minutes</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4 mb-4">
+        <div class="d-flex gap-2 justify-content-center">
+            <a th:href="@{/student/profile(id=${studentDTO.id})}" class="btn btn-secondary">← Back to profile</a>
+            <a th:href="@{/student/week-schedule(id=${studentDTO.id})}" class="btn btn-outline-primary">Week schedule</a>
+        </div>
+    </div>
+
+    <div class="schedule-info">
+        <div class="alert alert-info">
+            <h6 class="center-title" style="font-size: 1.2rem;">Info to schedule</h6>
+            <div class="table-container">
+                <table class="table table-sm">
+                    <tbody>
+                    <tr><td><strong>1 pair:</strong></td><td>08:00-08:45 (break 15 min)</td></tr>
+                    <tr><td><strong>2 pair:</strong></td><td>09:00-09:45 (break 20 min)</td></tr>
+                    <tr><td><strong>3 pair:</strong></td><td>10:05-10:50 (break 20 min)</td></tr>
+                    <tr><td><strong>4 pair:</strong></td><td>11:10-11:55 (break 15 min)</td></tr>
+                    <tr><td><strong>5 pair:</strong></td><td>12:10-12:55 (break 15 min)</td></tr>
+                    <tr><td><strong>6 pair:</strong></td><td>13:10-13:55</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+<footer th:replace="~{fragments/navbar :: footer}"></footer>
+</html>

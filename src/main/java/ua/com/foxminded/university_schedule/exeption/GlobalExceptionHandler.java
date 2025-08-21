@@ -106,10 +106,4 @@ public class GlobalExceptionHandler {
         redirectAttributes.addFlashAttribute("error", exception.getMessage());
         return "redirect:/faculty/create";
     }
-
-    @ExceptionHandler(LessonExistsException.class)
-    public String registrationLessonException(LessonExistsException exception, RedirectAttributes redirectAttributes) {
-        redirectAttributes.addFlashAttribute("error", exception.getMessage());
-        return "redirect:/lesson/create";
-    }
 }

@@ -92,7 +92,7 @@ class ClassroomControllerTest {
     }
 
     @Test
-    void showCreateForm_ShouldGetCreateForm_WhenAllDataCorrect() throws Exception {
+    void create_ShouldGetCreateForm_WhenAllDataCorrect() throws Exception {
         mockMvc.perform(get("/classroom/create"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("classroom-create"))
@@ -100,7 +100,7 @@ class ClassroomControllerTest {
     }
 
     @Test
-    void createNewClassroom_ShouldGetRedirectToClassrooms_WhenAllDataCorrect() throws Exception {
+    void create_ShouldGetRedirectToClassrooms_WhenAllDataCorrect() throws Exception {
         mockMvc.perform(post("/classroom/create")
                         .with(csrf())
                         .param("name", "D123")
@@ -110,7 +110,7 @@ class ClassroomControllerTest {
     }
 
     @Test
-    void updateProfile_ShouldGetRedirectToProfile_WhenAllDataCorrect() throws Exception {
+    void create_ShouldGetRedirectToProfile_WhenAllDataCorrect() throws Exception {
         int classroomId = 4;
         mockMvc.perform(post("/classroom/profile/edit")
                         .with(csrf())

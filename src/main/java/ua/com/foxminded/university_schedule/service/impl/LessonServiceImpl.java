@@ -7,7 +7,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ua.com.foxminded.university_schedule.convert.LessonsDTOConverter;
+import ua.com.foxminded.university_schedule.dto.DailyScheduleDTO;
 import ua.com.foxminded.university_schedule.dto.LessonDTO;
+import ua.com.foxminded.university_schedule.dto.LessonSlotDTO;
 import ua.com.foxminded.university_schedule.exeption.EntityNotFoundException;
 import ua.com.foxminded.university_schedule.exeption.LessonExistsException;
 import ua.com.foxminded.university_schedule.model.Lesson;
@@ -16,12 +18,39 @@ import ua.com.foxminded.university_schedule.repository.LessonRepository;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 import ua.com.foxminded.university_schedule.service.LessonService;
 
-import java.time.LocalDateTime;
+import java.time.*;
+import java.time.format.TextStyle;
+import java.util.*;
 
 @Service
 public class LessonServiceImpl implements LessonService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(LessonServiceImpl.class);
+
+    private static final List<LocalTime> LESSON_START_TIME = List.of(
+            LocalTime.of(8,0),
+            LocalTime.of(9,0),
+            LocalTime.of(10,5),
+            LocalTime.of(11,10),
+            LocalTime.of(12,10),
+            LocalTime.of(13,10)
+    );
+
+    private static final List<LocalTime> LESSON_END_TIME = List.of(
+            LocalTime.of(8,45),
+            LocalTime.of(9,45),
+            LocalTime.of(10,50),
+            LocalTime.of(11,55),
+            LocalTime.of(12,55),
+            LocalTime.of(13,55)
+    );
+    private static final List<Duration> BREAK_SCHEDULE = List.of(
+            Duration.ofMinutes(15),
+            Duration.ofMinutes(20),
+            Duration.ofMinutes(20),
+            Duration.ofMinutes(15),
+            Duration.ofMinutes(15)
+    );
 
     private final LessonRepository lessonRepository;
     private final LessonsDTOConverter lessonsDTOConverter;
@@ -75,6 +104,55 @@ public class LessonServiceImpl implements LessonService {
         LOGGER.info("Lesson was deleted");
     }
 
+    @Override
+    public List<LessonDTO> findLessonsForWeek(int weekOffset, int groupId) {
+        LocalDate monday = LocalDate.now()
+                .with(DayOfWeek.MONDAY)
+                .plusWeeks(weekOffset);
+        LocalDate sanday = monday.plusDays(6);
+
+        LocalDateTime startOfMonday =  monday.atStartOfDay();
+        LocalDateTime endOfSunday =  sanday.atTime(LocalTime.MAX);
+
+        return lessonsDTOConverter.toLessonsDTO(
+                lessonRepository.findLessonsForGroupBetween(groupId,startOfMonday, endOfSunday));
+    }
+
+    @Override
+    public DailyScheduleDTO getScheduleForGroup(String date, int groupId) {
+        return getDailySchedule(date, findLessonsForGroup(date, groupId));
+    }
+
+    @Override
+    public DailyScheduleDTO getScheduleForTeacher(String date, int teacherId) {
+        return getDailySchedule(date, findLessonsForTeacher(date, teacherId));
+    }
+
+    private DailyScheduleDTO getDailySchedule(String date, List<LessonDTO> lessons) {
+        LocalDate targetDate = resolvedDate(date);
+        List<LessonSlotDTO> dailySchedule = createDailySchedule(lessons);
+
+        return DailyScheduleDTO.builder()
+                .date(targetDate)
+                .dayOfWeek(getDayOfWeek(targetDate.getDayOfWeek()))
+                .slots(dailySchedule)
+                .build();
+    }
+
+    private List<LessonDTO> findLessonsForGroup(String date, int groupId) {
+        LocalDateTime startTime = resolvedDate(date).atStartOfDay();
+        LocalDateTime endTime = resolvedDate(date).atTime(LocalTime.MAX);
+        return lessonsDTOConverter.toLessonsDTO(
+                lessonRepository.findLessonsForGroupBetween(groupId,startTime, endTime));
+    }
+
+    private List<LessonDTO> findLessonsForTeacher(String date, int teacherId) {
+        LocalDateTime startTime = resolvedDate(date).atStartOfDay();
+        LocalDateTime endTime = resolvedDate(date).atTime(LocalTime.MAX);
+        return lessonsDTOConverter.toLessonsDTO(
+                lessonRepository.findLessonsForTeacherBetween(teacherId, startTime, endTime));
+    }
+
     private Lesson findByIdOrThrow(int id) {
         return lessonRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("Lesson", id));
@@ -90,5 +168,49 @@ public class LessonServiceImpl implements LessonService {
         if (lessonRepository.findByTeacherAndStartTime(teacher, startTime).isPresent()) {
             throw new LessonExistsException("Lesson", "Teacher and Start time");
         }
+    }
+
+    private List<LessonSlotDTO> createDailySchedule(List<LessonDTO> lessons) {
+        List<LessonSlotDTO> schedule = new ArrayList<>();
+
+        for (int num = 1; num <= LESSON_END_TIME.size(); num++) {
+            int index = num - 1;
+            LessonDTO lesson = findLessonByTime(lessons, index);
+
+           LessonSlotDTO slot = LessonSlotDTO.builder()
+                   .number(num)
+                   .startTime(LESSON_START_TIME.get(index))
+                   .endTime(LESSON_END_TIME.get(index))
+                   .hasLesson(lesson != null)
+                   .lesson(lesson)
+                   .breakDuration(index < BREAK_SCHEDULE.size() ? BREAK_SCHEDULE.get(index) : null)
+                   .build();
+
+            schedule.add(slot);
+        }
+        return schedule;
+    }
+
+    private LessonDTO findLessonByTime(List<LessonDTO> lessons, int lessonNumber) {
+        LocalTime startTime = LESSON_START_TIME.get(lessonNumber);
+        LocalTime endTime = LESSON_END_TIME.get(lessonNumber);
+
+
+        return lessons.stream()
+                .filter(lesson -> lesson.getStartTime().toLocalTime().equals(startTime) &&
+                                          lesson.getEndTime().toLocalTime().equals(endTime))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private LocalDate resolvedDate(String date) {
+        return Optional.ofNullable(date)
+                .filter(s -> !s.isEmpty())
+                .map(LocalDate::parse)
+                .orElse(LocalDate.now());
+    }
+
+    private String getDayOfWeek(DayOfWeek dayOfWeek) {
+        return dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     }
 }

@@ -23,7 +23,7 @@ public class SecurityConfiguration {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
-                        .requestMatchers(PATH_LOGIN, "/person/create", "/welcome", "/course").permitAll()
+                        .requestMatchers(PATH_LOGIN, "/person/create", "/welcome").permitAll()
 
                         .requestMatchers(
                                 "/person/getAll/**",
@@ -60,9 +60,10 @@ public class SecurityConfiguration {
                                 "lesson/profile/edit/**"
                                 ).hasAnyAuthority(ADMIN.getAuthority(), STUFF.getAuthority())
 
-                        .requestMatchers("student/view-lessons/**").hasAnyAuthority(ADMIN.getAuthority(), STUDENT.getAuthority())
-
-                        .requestMatchers("/teacher/**").hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
+                        .requestMatchers(
+                                "/teacher",
+                                "/teacher/profile/**"
+                        ).hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority())
 
                         .requestMatchers(
                                 "/person/**",
@@ -76,6 +77,17 @@ public class SecurityConfiguration {
                                 "/lesson",
                                 "/lesson/profile/**"
                         ).hasAnyAuthority(ADMIN.getAuthority(), TEACHER.getAuthority(), STUDENT.getAuthority(), STUFF.getAuthority())
+
+                        .requestMatchers(
+                                "/student/day-schedule/**",
+                                "/student/week-schedule/**",
+                                "/student/schedule/**"
+                                ).hasAnyAuthority(STUDENT.getAuthority())
+
+                        .requestMatchers(
+                                "/teacher/day-schedule/**",
+                                "/teacher/schedule/**"
+                        ).hasAnyAuthority(TEACHER.getAuthority())
 
                         .anyRequest().authenticated())
                 .formLogin(login -> login

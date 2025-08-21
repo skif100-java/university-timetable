@@ -9,12 +9,13 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import ua.com.foxminded.university_schedule.dto.GroupDTO;
-import ua.com.foxminded.university_schedule.dto.StudentDTO;
-import ua.com.foxminded.university_schedule.dto.StudentRegisterDTO;
+import ua.com.foxminded.university_schedule.dto.*;
 import ua.com.foxminded.university_schedule.dto.form.GroupStudentForm;
 import ua.com.foxminded.university_schedule.service.GroupService;
+import ua.com.foxminded.university_schedule.service.LessonService;
 import ua.com.foxminded.university_schedule.service.StudentService;
+
+import java.util.*;
 
 @Controller
 @RequestMapping("/student")
@@ -29,10 +30,12 @@ public class StudentController {
 
     private final StudentService studentService;
     private final GroupService groupService;
+    private final LessonService lessonService;
 
-    public StudentController(StudentService studentService, GroupService groupService) {
+    public StudentController(StudentService studentService, GroupService groupService, LessonService lessonService) {
         this.studentService = studentService;
         this.groupService = groupService;
+        this.lessonService = lessonService;
     }
 
     @GetMapping
@@ -81,7 +84,7 @@ public class StudentController {
         }
         studentService.saveNewStudent(studentRegisterDTO);
         redirectAttributes.addFlashAttribute("success", "Student created successfully!");
-        return "redirect:/student/create";
+        return "redirect:/student";
     }
 
     @GetMapping("/profile/change-group")
@@ -133,5 +136,30 @@ public class StudentController {
         StudentDTO studentDTO = studentService.findByIdAsDTO(id);
         model.addAttribute("studentDTO", studentDTO);
         return "student-schedule";
+    }
+
+    @GetMapping("/week-schedule")
+    public String viewWeekSchedule(Model model, int id,
+                                   @RequestParam(defaultValue = "0") int weekOffset) {
+        StudentDTO studentDTO = studentService.findByIdAsDTO(id);
+        List<LessonDTO> lessonsDTO = lessonService.findLessonsForWeek(weekOffset, studentDTO.getGroupDTO().getId());
+
+        model.addAttribute("studentDTO", studentDTO);
+        model.addAttribute("lessonsDTO", lessonsDTO);
+        model.addAttribute("weekOffset", weekOffset);
+
+        return "week-schedule-student";
+    }
+
+    @GetMapping("/day-schedule")
+    public String viewDaySchedule(Model model, int id,
+                                  @RequestParam(required = false) String date) {
+        StudentDTO studentDTO = studentService.findByIdAsDTO(id);
+        DailyScheduleDTO dailySchedule = lessonService.getScheduleForGroup(date, studentDTO.getGroupDTO().getId());
+
+        model.addAttribute("studentDTO", studentDTO);
+        model.addAttribute("dailySchedule", dailySchedule);
+
+        return "day-schedule-student";
     }
 }

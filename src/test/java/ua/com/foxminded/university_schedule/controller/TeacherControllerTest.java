@@ -22,6 +22,7 @@ import ua.com.foxminded.university_schedule.dto.TeacherRegisterDTO;
 import ua.com.foxminded.university_schedule.model.Teacher;
 import ua.com.foxminded.university_schedule.model.enums.Role;
 import ua.com.foxminded.university_schedule.service.GroupService;
+import ua.com.foxminded.university_schedule.service.LessonService;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
@@ -49,6 +50,9 @@ class TeacherControllerTest {
 
     @MockitoBean
     private TeacherService mockTeacherService;
+
+    @MockitoBean
+    private LessonService lessonService;
 
     @MockitoBean
     private GroupService groupService;
@@ -257,6 +261,22 @@ class TeacherControllerTest {
     @WithMockUser(authorities = {"STUDENT"})
     void getAll_ShouldGetForbidden_WhenUserHasRoleStudent() throws Exception {
         mockMvc.perform(get("/teacher")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ADMIN", "STUFF", "STUDENT"})
+    void viewLessonsTeacher_ShouldGetForbidden_WhenUserHasRoleStudent() throws Exception {
+        mockMvc.perform(get("/teacher/schedule")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(authorities = {"ADMIN", "STUFF", "STUDENT"})
+    void viewDaySchedule_ShouldGetForbidden_WhenUserHasRoleStudent() throws Exception {
+        mockMvc.perform(get("/teacher/day-schedule")
                         .with(csrf()))
                 .andExpect(status().isForbidden());
     }

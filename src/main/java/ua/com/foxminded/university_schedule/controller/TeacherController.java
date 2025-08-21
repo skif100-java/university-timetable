@@ -10,8 +10,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import ua.com.foxminded.university_schedule.dto.TeacherDTO;
-import ua.com.foxminded.university_schedule.dto.TeacherRegisterDTO;
+import ua.com.foxminded.university_schedule.dto.*;
+import ua.com.foxminded.university_schedule.service.LessonService;
 import ua.com.foxminded.university_schedule.service.PersonService;
 import ua.com.foxminded.university_schedule.service.TeacherService;
 import ua.com.foxminded.university_schedule.service.security.CustomUserDetails;
@@ -28,10 +28,12 @@ public class TeacherController {
 
     private final TeacherService teacherService;
     private final PersonService personService;
+    private final LessonService lessonService;
 
-    public TeacherController(TeacherService teacherService, PersonService personService) {
+    public TeacherController(TeacherService teacherService, PersonService personService, LessonService lessonService) {
         this.teacherService = teacherService;
         this.personService = personService;
+        this.lessonService = lessonService;
     }
 
     @GetMapping
@@ -113,5 +115,25 @@ public class TeacherController {
         teacherService.deleteById(id);
         redirectAttributes.addFlashAttribute("success", "Teacher deleted successfully!");
         return "redirect:/teacher";
+    }
+
+    @GetMapping("/schedule")
+    public String viewLessonsTeacher(Model model, int id) {
+        TeacherDTO teacherDTO = teacherService.findByIdAsDTO(id);
+        model.addAttribute("teacherDTO", teacherDTO);
+        return "teacher-schedule";
+    }
+
+    @GetMapping("/day-schedule")
+    public String viewDaySchedule(Model model, int id,
+                                  @RequestParam(required = false) String date) {
+        TeacherDTO teacherDTO = teacherService.findByIdAsDTO(id);
+
+        DailyScheduleDTO dailySchedule = lessonService.getScheduleForTeacher(date, teacherDTO.getId());
+
+        model.addAttribute("teacherDTO", teacherDTO);
+        model.addAttribute("dailySchedule", dailySchedule);
+
+        return "day-schedule-teacher";
     }
 }

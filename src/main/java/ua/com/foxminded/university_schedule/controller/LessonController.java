@@ -29,7 +29,9 @@ public class LessonController {
     private final ClassroomService classroomService;
     private final GroupService groupService;
 
-    public LessonController(LessonService lessonService, CourseService courseService, TeacherService teacherService, ClassroomService classroomService, GroupService groupService) {
+    public LessonController(LessonService lessonService, CourseService courseService,
+                            TeacherService teacherService, ClassroomService classroomService,
+                            GroupService groupService) {
         this.lessonService = lessonService;
         this.courseService = courseService;
         this.teacherService = teacherService;
@@ -69,22 +71,9 @@ public class LessonController {
                                  @RequestParam(defaultValue = "0", name = "groupPage") int groupPage,
                                  @RequestParam(defaultValue = "5", name = "groupSize") int groupSize) {
 
-        Pageable coursePageable = PageRequest.of(coursePage, courseSize);
-        Page<CourseDTO> coursesPage = courseService.findAllAsDTO(coursePageable);
-
-        Pageable teacherPageable = PageRequest.of(teacherPage, teacherSize);
-        Page<TeacherDTO> teachersPage = teacherService.findAllAsDTO(teacherPageable);
-
-        Pageable classroomPageable = PageRequest.of(classroomPage, classroomSize);
-        Page<ClassroomDTO> classroomsPage = classroomService.findAllAsDTO(classroomPageable);
-
-        Pageable groupPageable = PageRequest.of(groupPage, groupSize);
-        Page<GroupDTO> groupsPage = groupService.findAllAsDTO(groupPageable);
-
-        model.addAttribute("teachers", teachersPage.getContent());
-        model.addAttribute("courses", coursesPage.getContent());
-        model.addAttribute("classrooms", classroomsPage.getContent());
-        model.addAttribute("groups", groupsPage.getContent());
+        prepareLessonFormData(model, coursePage, courseSize, teacherPage, teacherSize,
+                classroomPage, classroomSize, groupPage, groupSize);
+        model.addAttribute("lessonDTO", lessonDTO);
         return LESSON_CREATE_VIEW;
     }
 
@@ -111,31 +100,17 @@ public class LessonController {
                                  @RequestParam(defaultValue = "0", name = "groupPage") int groupPage,
                                  @RequestParam(defaultValue = "5", name = "groupSize") int groupSize) {
 
-        Pageable coursePageable = PageRequest.of(coursePage, courseSize);
-        Page<CourseDTO> coursesPage = courseService.findAllAsDTO(coursePageable);
-
-        Pageable teacherPageable = PageRequest.of(teacherPage, teacherSize);
-        Page<TeacherDTO> teachersPage = teacherService.findAllAsDTO(teacherPageable);
-
-        Pageable classroomPageable = PageRequest.of(classroomPage, classroomSize);
-        Page<ClassroomDTO> classroomsPage = classroomService.findAllAsDTO(classroomPageable);
-
-        Pageable groupPageable = PageRequest.of(groupPage, groupSize);
-        Page<GroupDTO> groupsPage = groupService.findAllAsDTO(groupPageable);
-
+        prepareLessonFormData(model, coursePage, courseSize, teacherPage, teacherSize,
+                classroomPage, classroomSize, groupPage, groupSize);
         LessonDTO lessonDTO = lessonService.findByIdAsDTO(id);
 
         model.addAttribute("lessonDTO", lessonDTO);
-        model.addAttribute("teachers", teachersPage.getContent());
-        model.addAttribute("courses", coursesPage.getContent());
-        model.addAttribute("classrooms", classroomsPage.getContent());
-        model.addAttribute("groups", groupsPage.getContent());
 
         return LESSON_EDIT;
     }
 
     @PostMapping("/profile/edit")
-    public String updateLesson(@Valid @ModelAttribute("lessonDTO") LessonDTO lessonDTO,
+    public String updateProfile(@Valid @ModelAttribute("lessonDTO") LessonDTO lessonDTO,
                                 BindingResult result, RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             return LESSON_EDIT;
@@ -151,5 +126,29 @@ public class LessonController {
         lessonService.deleteById(id);
         redirectAttributes.addFlashAttribute("success", "Lesson deleted successful.");
         return "redirect:/lesson";
+    }
+
+    private void prepareLessonFormData(Model model,
+                                       int coursePage, int courseSize,
+                                       int teacherPage, int teacherSize,
+                                       int classroomPage, int classroomSize,
+                                       int groupPage, int groupSize) {
+
+        Pageable coursePageable = PageRequest.of(coursePage, courseSize);
+        Page<CourseDTO> coursesPage = courseService.findAllAsDTO(coursePageable);
+
+        Pageable teacherPageable = PageRequest.of(teacherPage, teacherSize);
+        Page<TeacherDTO> teachersPage = teacherService.findAllAsDTO(teacherPageable);
+
+        Pageable classroomPageable = PageRequest.of(classroomPage, classroomSize);
+        Page<ClassroomDTO> classroomsPage = classroomService.findAllAsDTO(classroomPageable);
+
+        Pageable groupPageable = PageRequest.of(groupPage, groupSize);
+        Page<GroupDTO> groupsPage = groupService.findAllAsDTO(groupPageable);
+
+        model.addAttribute("courses", coursesPage.getContent());
+        model.addAttribute("teachers", teachersPage.getContent());
+        model.addAttribute("classrooms", classroomsPage.getContent());
+        model.addAttribute("groups", groupsPage.getContent());
     }
 }
