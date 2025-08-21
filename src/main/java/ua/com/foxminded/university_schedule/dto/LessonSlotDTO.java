@@ -3,6 +3,7 @@ package ua.com.foxminded.university_schedule.dto;
 import lombok.Builder;
 import lombok.Data;
 
+import java.time.Duration;
 import java.time.LocalTime;
 
 @Data
@@ -14,5 +15,5 @@ public class LessonSlotDTO {
     private LocalTime endTime;
     private boolean hasLesson;
     private LessonDTO lesson;
-    private String breakDuration;
+    private Duration breakDuration;
 }

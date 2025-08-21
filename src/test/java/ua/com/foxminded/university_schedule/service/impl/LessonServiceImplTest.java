@@ -226,14 +226,16 @@ class LessonServiceImplTest {
         LessonDTO lessonForOtherGroup = new LessonDTO();
         lessonForOtherGroup.setId(2);
         lessonForOtherGroup.setStartTime(startOfMonday.plusHours(10));
+
         GroupDTO otherGroup = new GroupDTO();
         otherGroup.setId(2);
+
         lessonForOtherGroup.setGroupsDTO(List.of(otherGroup));
 
-        List<Lesson> foundLessons = List.of(new Lesson(), new Lesson());
-        List<LessonDTO> allLessonsDTO = List.of(lessonForGroup, lessonForOtherGroup);
+        List<Lesson> foundLessons = List.of(new Lesson());
+        List<LessonDTO> allLessonsDTO = List.of(lessonForGroup);
 
-        when(mockLessonRepository.findByStartTimeBetweenOrderByStartTimeAsc(startOfMonday, endOfSunday))
+        when(mockLessonRepository.findLessonsForGroupBetween(groupId, startOfMonday, endOfSunday))
                 .thenReturn(foundLessons);
         when(mockLessonsDTOConverter.toLessonsDTO(foundLessons)).thenReturn(allLessonsDTO);
 
@@ -243,7 +245,7 @@ class LessonServiceImplTest {
         assertThat(result.get(0)).isEqualTo(lessonForGroup);
         assertThat(result.get(0).getGroupsDTO().get(0).getId()).isEqualTo(groupId);
 
-        verify(mockLessonRepository).findByStartTimeBetweenOrderByStartTimeAsc(startOfMonday, endOfSunday);
+        verify(mockLessonRepository).findLessonsForGroupBetween(groupId, startOfMonday, endOfSunday);
         verify(mockLessonsDTOConverter).toLessonsDTO(foundLessons);
     }
 

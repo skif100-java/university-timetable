@@ -59,17 +59,23 @@ class LessonRepositoryTest {
         Teacher teacher = new Teacher();
         teacher.setId(2);
 
+        Group group = new Group();
+        group.setId(1);
+        group.setName("CS-101");
+
         Lesson lesson1 = new Lesson();
         lesson1.setTeacher(teacher);
         lesson1.setStartTime(LocalDateTime.of(2025, 1, 10, 9, 0));
         lesson1.setEndTime(LocalDateTime.of(2025, 1, 10, 9, 45));
         lesson1.setType(LessonType.LECTURE);
+        lesson1.setGroups(List.of(group));
 
         Lesson lesson2 = new Lesson();
         lesson2.setTeacher(teacher);
         lesson2.setStartTime(LocalDateTime.of(2025, 1, 10, 8, 0));
         lesson2.setEndTime(LocalDateTime.of(2025, 1, 10, 8, 45));
         lesson2.setType(LessonType.PRACTICE);
+        lesson2.setGroups(List.of(group));
 
         Lesson lesson3 = new Lesson();
         lesson3.setTeacher(teacher);
@@ -82,7 +88,7 @@ class LessonRepositoryTest {
         LocalDateTime start = LocalDateTime.of(2025, 1, 10, 7, 0);
         LocalDateTime end = LocalDateTime.of(2025, 1, 10, 23, 0);
 
-        List<Lesson> result = lessonRepository.findByStartTimeBetweenOrderByStartTimeAsc(start, end);
+        List<Lesson> result = lessonRepository.findLessonsForGroupBetween(group.getId(), start, end);
 
         assertThat(result).hasSize(2);
         assertThat(result.get(0).getStartTime()).isEqualTo(lesson2.getStartTime());

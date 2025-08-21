@@ -16,8 +16,6 @@ public interface LessonRepository extends JpaRepository<Lesson, Integer> {
 
     Optional<Lesson> findByTeacherAndStartTime(Teacher teacher, LocalDateTime startTime);
 
-    List<Lesson> findByStartTimeBetweenOrderByStartTimeAsc(LocalDateTime startTime, LocalDateTime endTime);
-
     @Query("SELECT l FROM Lesson l JOIN l.groups g WHERE g.id = :groupId AND l.startTime BETWEEN :start AND :end ORDER BY l.startTime" )
     List<Lesson> findLessonsForGroupBetween(@Param("groupId") int groupId,
                                             @Param("start") LocalDateTime start,

@@ -95,7 +95,7 @@
                                     <small class="break-time">Break</small>
                                 </div>
                                 <div class="col-md-10">
-                                    <small class="break-time" th:text="${slot.breakDuration}">15 minutes</small>
+                                    <small class="break-time" th:text="${slot.breakDuration.toMinutes()} + ' minutes'">15 minutes</small>
                                 </div>
                             </div>
                         </div>

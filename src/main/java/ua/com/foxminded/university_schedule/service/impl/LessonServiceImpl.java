@@ -18,13 +18,9 @@ import ua.com.foxminded.university_schedule.repository.LessonRepository;
 import ua.com.foxminded.university_schedule.repository.TeacherRepository;
 import ua.com.foxminded.university_schedule.service.LessonService;
 
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.time.*;
 import java.time.format.TextStyle;
 import java.util.*;
-import java.util.function.Predicate;
 
 @Service
 public class LessonServiceImpl implements LessonService {
@@ -48,12 +44,12 @@ public class LessonServiceImpl implements LessonService {
             LocalTime.of(12,55),
             LocalTime.of(13,55)
     );
-    private static final List<String> BREAK_SCHEDULE = List.of(
-            "15 minutes",
-            "20 minutes",
-            "20 minutes",
-            "15 minutes",
-            "15 minutes"
+    private static final List<Duration> BREAK_SCHEDULE = List.of(
+            Duration.ofMinutes(15),
+            Duration.ofMinutes(20),
+            Duration.ofMinutes(20),
+            Duration.ofMinutes(15),
+            Duration.ofMinutes(15)
     );
 
     private final LessonRepository lessonRepository;
@@ -118,16 +114,8 @@ public class LessonServiceImpl implements LessonService {
         LocalDateTime startOfMonday =  monday.atStartOfDay();
         LocalDateTime endOfSunday =  sanday.atTime(LocalTime.MAX);
 
-        Predicate<LessonDTO> byGroup = lesson -> belongsToGroup(lesson, groupId);
-        return filterLessons(findLessonsBetween(startOfMonday, endOfSunday), byGroup);
-    }
-
-    private List<LessonDTO> filterLessons(List<LessonDTO> lessons, Predicate<LessonDTO> predicate) {
-        return lessons.stream().filter(predicate).toList();
-    }
-
-    private boolean belongsToGroup(LessonDTO lesson, int groupId) {
-        return lesson.getGroupsDTO().stream().anyMatch(g -> g.getId() == groupId);
+        return lessonsDTOConverter.toLessonsDTO(
+                lessonRepository.findLessonsForGroupBetween(groupId,startOfMonday, endOfSunday));
     }
 
     @Override
@@ -149,11 +137,6 @@ public class LessonServiceImpl implements LessonService {
                 .dayOfWeek(getDayOfWeek(targetDate.getDayOfWeek()))
                 .slots(dailySchedule)
                 .build();
-    }
-
-    private List<LessonDTO> findLessonsBetween(LocalDateTime startTime, LocalDateTime endTime) {
-        List<Lesson> lessons = lessonRepository.findByStartTimeBetweenOrderByStartTimeAsc(startTime, endTime);
-        return lessonsDTOConverter.toLessonsDTO(lessons);
     }
 
     private List<LessonDTO> findLessonsForGroup(String date, int groupId) {
