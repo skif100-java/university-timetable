@@ -25,6 +25,8 @@
             <div class="text-danger" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</div>
         </div>
         <button type="submit" class="btn btn-success">Submit</button>
+        <a th:href="@{/course/profile(id=${courseDTO.id})}" class="btn btn-secondary">Cancel</a>
+
     </form>
 
 </div>

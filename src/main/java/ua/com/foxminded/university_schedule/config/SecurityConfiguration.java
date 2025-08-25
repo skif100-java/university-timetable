@@ -28,6 +28,7 @@ public class SecurityConfiguration {
                         .requestMatchers(
                                 "/person/getAll/**",
                                 "/person/create/**",
+                                "person/find",
                                 "/group/profile/delete/**",
                                 "/admin/**",
                                 "/classroom/**",

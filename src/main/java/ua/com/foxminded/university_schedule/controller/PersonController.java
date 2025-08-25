@@ -48,6 +48,14 @@ public class PersonController {
         return PERSONS_VIEW;
     }
 
+    @PostMapping("/find")
+    public String findPerson(Model model, @RequestParam("email") String email) {
+
+        PersonDTO person = personService.findByEmailAsDTO(email);
+        model.addAttribute("foundPerson", person);
+        return "adminDashboard";
+    }
+
     @GetMapping("/profile")
     public String getProfile(@RequestParam(value = "id", required = false) Integer id,
                              @AuthenticationPrincipal CustomUserDetails userDetails,
