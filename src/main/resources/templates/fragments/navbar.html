@@ -7,6 +7,7 @@
           integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
+<body>
 <div th:fragment="header(title)" class="container mt-4 mb-4">
     <h1 th:text="${title}">Default Title</h1>
 </div>
@@ -39,7 +40,7 @@
 
             <div sec:authorize="hasAuthority('TEACHER')" class="navbar-text text-light me-3">
                 <span th:unless="${currentUser != null}">User</span>
-                <a th:if="${currentUser != mull}"
+                <a th:if="${currentUser != null}"
                    th:href="@{/teacher/schedule(id=${currentUser.id})}" class="btn btn-outline-light">My Schedule</a>
             </div>
 
@@ -90,4 +91,5 @@
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
 </footer>
+</body>
 </html>

@@ -1,9 +1,12 @@
 package ua.com.foxminded.university_schedule.exeption;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -105,5 +108,20 @@ public class GlobalExceptionHandler {
     public String registrationFacultyException(FacultyExistsException exception, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("error", exception.getMessage());
         return "redirect:/faculty/create";
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public String handleAccessDenied() {
+        return "error/403";
+    }
+
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public String handleNotFound() {
+        return "error/404";
+    }
+
+    @ExceptionHandler(Exception.class)
+    public String handleGeneralError() {
+        return "error/general";
     }
 }
